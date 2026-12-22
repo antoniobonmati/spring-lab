@@ -1,0 +1,17 @@
+<div class="trunk"></div>
+<ul class="branches">
+  @for (group of groups(); track group.title) {
+    <li>
+      <h2>{{ group.title }}</h2>
+      <ul class="leaves">
+        @for (topic of group.topics; track topic.slug) {
+          <li [style.--i]="$index"><app-topic-leaf [topic]="topic" /></li>
+        }
+      </ul>
+    </li>
+  }
+</ul>
+<div class="merge">
+  <div class="trunk"></div>
+  <app-topic-leaf [topic]="finalProject()" />
+</div>

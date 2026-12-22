@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+
+/* Three steps up on desktop; phones get a plain list. */
+ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  --c: var(--one);
+  --step: 0px;
+  position: relative;
+  display: grid;
+  align-content: start;
+  margin-top: calc(64px - var(--step));
+  padding: 22px 24px;
+  border-top: 4px solid var(--c);
+  border-radius: 14px;
+  background: var(--paper);
+  transition: transform 0.2s var(--ease);
+}
+
+li:nth-child(2) {
+  --c: var(--two);
+  --step: 32px;
+}
+
+li:nth-child(3) {
+  --c: var(--three);
+  --step: 64px;
+}
+
+li:hover {
+  transform: translateY(-2px);
+}
+
+li:has(:focus-visible) {
+  outline: 3px solid var(--one);
+  outline-offset: 3px;
+}
+
+b {
+  color: var(--c);
+  font-size: 2.4rem;
+  line-height: 1.1;
+}
+
+h3 {
+  margin-top: 6px;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+a {
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: none;
+}
+
+/* The whole card opens the level. */
+a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+p,
+small {
+  color: var(--soft);
+}
+
+p {
+  margin-top: 4px;
+}
+
+small {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  ol {
+    grid-template-columns: 1fr;
+  }
+
+  li {
+    margin-top: 0;
+  }
+}

@@ -1,0 +1,85 @@
+<app-experiment question="How many objects?" [choices]="[1, 2, 3]" [(choice)]="guess" (run)="run()">
+  <div setup>
+    <p>
+      <b>CartPanel</b> and <b>CartHeader</b> each ask for a <b>CartStore</b> in their constructor.
+      Then three visitors send one request each: the panel adds an apple and the header shows how
+      many there are. Choose the scope, then predict how many CartStore objects Spring creates.
+    </p>
+    <fieldset>
+      <legend>CartStore is a bean with scope</legend>
+      @for (option of scopes; track option) {
+        <label>
+          <input
+            type="radio"
+            name="scope"
+            [value]="option"
+            [checked]="scope() === option"
+            (change)="choose(option)"
+          />
+          {{ option }}
+          @if (option === 'singleton') {
+            <small>the default</small>
+          }
+        </label>
+      }
+    </fieldset>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <p class="startup">
+        <b>Startup</b>
+        @if (result(); as result) {
+          <span>{{ result.run.createdAtStartup }} created before any request</span>
+        } @else {
+          <span>?</span>
+        }
+      </p>
+      <ol>
+        @for (request of requests(); track $index) {
+          <li [style.--turn]="$index">
+            <h3>Request {{ $index + 1 }}</h3>
+            <p class="user" [attr.data-instance]="request?.panelStore">
+              CartPanel adds to <b>{{ request ? '#' + request.panelStore : '?' }}</b>
+            </p>
+            <p class="user" [attr.data-instance]="request?.headerStore">
+              CartHeader reads <b>{{ request ? '#' + request.headerStore : '?' }}</b>
+            </p>
+            <p class="shown">
+              Header shows <output>{{ request ? request.shown : '?' }}</output>
+            </p>
+          </li>
+        }
+      </ol>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}. Each store is numbered when it is
+      created.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.run.created) {
+          Right: {{ result.run.created }}.
+        } @else {
+          You said {{ result.guess }}. Spring made {{ result.run.created }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now choose another scope and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <app-code-sample [code]="configCode()" [mark]="scopeLine()" />
+    <app-code-sample [code]="storeCode" />
+    <app-code-sample [code]="panelCode" mark="CartPanel(CartStore cart)" />
+  </div>
+</section>
+
+<app-in-depth />

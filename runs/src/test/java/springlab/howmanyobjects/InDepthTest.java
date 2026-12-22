@@ -3,6 +3,12 @@ package springlab.howmanyobjects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.support.AopUtils;
@@ -12,9 +18,39 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {
+
+    @RestController
+    static class Meeting {
+        private final CyclicBarrier bothInside = new CyclicBarrier(2);
+
+        @GetMapping("/thread")
+        String thread() throws Exception {
+            // Opens only when two requests are in here at the same time.
+            bothInside.await(5, TimeUnit.SECONDS);
+            return Thread.currentThread().getName();
+        }
+    }
+
+    @Test
+    void requestsAtTheSameTimeRunOneControllerOnDifferentThreads() throws Exception {
+        try (var app = new SpringApplicationBuilder(CartApp.class, SingletonStore.class, Meeting.class)
+                        .run("--server.port=0");
+                var http = HttpClient.newHttpClient()) {
+            var get = HttpRequest.newBuilder(URI.create("http://localhost:"
+                            + app.getEnvironment().getProperty("local.server.port") + "/thread"))
+                    .build();
+            var first = http.sendAsync(get, HttpResponse.BodyHandlers.ofString());
+            var second = http.sendAsync(get, HttpResponse.BodyHandlers.ofString());
+            assertThat(first.get().statusCode()).isEqualTo(200);
+            assertThat(second.get().statusCode()).isEqualTo(200);
+            assertThat(first.get().body()).isNotEqualTo(second.get().body());
+        }
+    }
 
     static class Closeable implements AutoCloseable {
         final AtomicInteger closed;

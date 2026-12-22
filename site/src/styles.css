@@ -1,0 +1,165 @@
+/* Design tokens. Each colour is light-dark(light, dark); color-scheme picks the side. */
+:root {
+  color-scheme: light dark;
+  --fog: light-dark(#e6edef, #0a1a21);
+  --paper: light-dark(#fff, #12272f);
+  --ink: light-dark(#0d2b36, #e4eff2);
+  --soft: light-dark(#48636e, #a3bcc6);
+  --line: light-dark(#8ea4ad, #4f7280);
+  --control: light-dark(#5f7882, #7d9ba7);
+  --one: light-dark(#0b5c9e, #7fc0f2);
+  --two: light-dark(#ab380c, #ffab85);
+  --three: light-dark(#1a713a, #7fd69c);
+  --code: light-dark(#0d2b36, #06131a);
+  --code-ink: #dfeaee;
+  --mark: #f6c65b;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fog);
+  color: var(--ink);
+  font:
+    17px/1.6 'Avenir Next',
+    Avenir,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--one);
+  outline-offset: 3px;
+}
+
+/* Focus lands here after a navigation or the skip link; the content is the cue. */
+h1:focus,
+main:focus {
+  outline: none;
+}
+
+.btn {
+  display: inline-block;
+  min-height: 44px;
+  padding: 9px 22px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--soft);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  z-index: 1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--paper);
+  translate: 0 -200%;
+}
+
+.skip:focus {
+  translate: none;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(16px, 4vw, 56px);
+}
+
+.mark {
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The dot shows the theme in use, even before the app has started. */
+.theme::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: light-dark(transparent, var(--ink));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

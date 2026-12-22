@@ -1,0 +1,35 @@
+<div>
+  <h1 tabindex="-1">One prototype bean, three requests. How many objects?</h1>
+  <p class="lead">
+    CartPanel and CartHeader each ask Spring for a CartStore in their constructor. Its scope is
+    prototype. Then three visitors arrive.
+  </p>
+  <div class="answers" role="group" aria-label="Your answer">
+    @for (choice of choices; track choice) {
+      <button type="button" [attr.aria-pressed]="answer() === choice" (click)="answer.set(choice)">
+        {{ choice }}
+      </button>
+    }
+  </div>
+  <p class="reply" aria-live="polite">
+    @if (answer()) {
+      <strong>{{ verdict() }}</strong> Spring makes a prototype each time something asks, and only
+      the two constructors ask, once each. A request asks for nothing.
+    } @else {
+      Take a guess. Being wrong is the useful part.
+    }
+  </p>
+  @if (answer()) {
+    <a class="btn" routerLink="/learn/beans/how-many-objects">See it run</a>
+  }
+</div>
+<ul class="cast">
+  @for (user of users; track user.name) {
+    <li>
+      <b [attr.data-instance]="answer() ? user.instance : null">
+        {{ answer() ? '#' + user.instance : '?' }}
+      </b>
+      <span>{{ user.name }}<small>in all three requests</small></span>
+    </li>
+  }
+</ul>

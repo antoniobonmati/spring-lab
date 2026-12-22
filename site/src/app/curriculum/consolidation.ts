@@ -1,0 +1,233 @@
+import { Level } from './level';
+
+export const CONSOLIDATION: Level = {
+  slug: 'consolidation',
+  title: 'Consolidation',
+  summary: 'You can build an API. Build a whole application that a team can keep changing.',
+  groups: [
+    {
+      title: 'The data',
+      topics: [
+        {
+          slug: 'schema',
+          title: 'A schema that grows',
+          question: 'How does the database change safely?',
+          lessons: [
+            {
+              slug: 'your-first-migration',
+              title: 'Your first migration',
+            },
+            {
+              slug: 'change-a-table-that-has-data',
+              title: 'Change a table that has data',
+            },
+            {
+              slug: 'let-the-database-say-no',
+              title: 'Let the database say no',
+            },
+          ],
+        },
+        {
+          slug: 'relations',
+          title: 'Related data',
+          question: 'What is loaded, and when?',
+          lessons: [
+            {
+              slug: 'one-to-many',
+              title: 'One to many',
+            },
+            {
+              slug: 'one-query-or-a-hundred',
+              title: 'One query, or a hundred?',
+            },
+            {
+              slug: 'who-owns-the-relation',
+              title: 'Who owns the relation?',
+            },
+            {
+              slug: 'load-only-what-you-show',
+              title: 'Load only what you show',
+            },
+          ],
+        },
+        {
+          slug: 'transactions',
+          title: 'Transactions',
+          question: 'What if it fails halfway?',
+          lessons: [
+            {
+              slug: 'all-of-it-or-none-of-it',
+              title: 'All of it, or none of it',
+            },
+            {
+              slug: 'what-rolls-back',
+              title: 'What rolls back?',
+            },
+            {
+              slug: 'where-does-it-begin',
+              title: 'Where does it begin?',
+            },
+            {
+              slug: 'two-people-edit-the-same-row',
+              title: 'Two people edit the same row',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'The API',
+      topics: [
+        {
+          slug: 'api-design',
+          title: 'API design',
+          question: 'Can somebody use it without asking you?',
+          lessons: [
+            {
+              slug: 'names-for-resources',
+              title: 'Names for resources',
+            },
+            {
+              slug: 'one-page-at-a-time',
+              title: 'One page at a time',
+            },
+            {
+              slug: 'change-it-without-breaking-it',
+              title: 'Change it without breaking it',
+            },
+            {
+              slug: 'document-it-from-the-code',
+              title: 'Document it from the code',
+            },
+          ],
+        },
+        {
+          slug: 'security',
+          title: 'Security',
+          question: 'Who may do this?',
+          lessons: [
+            {
+              slug: 'every-request-passes-a-filter',
+              title: 'Every request passes a filter',
+            },
+            {
+              slug: 'passwords-you-cannot-read-back',
+              title: 'Passwords you cannot read back',
+            },
+            {
+              slug: 'sign-in-with-a-session',
+              title: 'Sign in with a session',
+            },
+            {
+              slug: 'only-the-owner-may-edit',
+              title: 'Only the owner may edit',
+            },
+            {
+              slug: 'let-the-browser-in',
+              title: 'Let the browser in',
+            },
+          ],
+        },
+        {
+          slug: 'other-services',
+          title: 'Other services',
+          question: 'What if the other side is slow?',
+          lessons: [
+            {
+              slug: 'call-another-api',
+              title: 'Call another API',
+            },
+            {
+              slug: 'set-a-limit-on-waiting',
+              title: 'Set a limit on waiting',
+            },
+            {
+              slug: 'try-again-carefully',
+              title: 'Try again, carefully',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'The team',
+      topics: [
+        {
+          slug: 'best-practices',
+          title: 'Best practices',
+          question: 'Where does this class go?',
+          lessons: [
+            {
+              slug: 'a-package-for-each-feature',
+              title: 'A package for each feature',
+            },
+            {
+              slug: 'names-that-explain-themselves',
+              title: 'Names that explain themselves',
+            },
+            {
+              slug: 'what-may-call-what',
+              title: 'What may call what?',
+            },
+            {
+              slug: 'log-what-helps',
+              title: 'Log what helps',
+            },
+          ],
+        },
+        {
+          slug: 'tests-you-trust',
+          title: 'Tests you trust',
+          question: 'Does it work with the real database?',
+          lessons: [
+            {
+              slug: 'start-only-the-part-you-test',
+              title: 'Start only the part you test',
+            },
+            {
+              slug: 'a-real-database-in-a-test',
+              title: 'A real database in a test',
+            },
+            {
+              slug: 'test-who-may-enter',
+              title: 'Test who may enter',
+            },
+            {
+              slug: 'data-for-one-test-only',
+              title: 'Data for one test only',
+            },
+          ],
+        },
+        {
+          slug: 'ready-to-run',
+          title: 'Ready to run',
+          question: 'Does it run anywhere else?',
+          lessons: [
+            {
+              slug: 'one-file-that-runs',
+              title: 'One file that runs',
+            },
+            {
+              slug: 'put-it-in-a-container',
+              title: 'Put it in a container',
+            },
+            {
+              slug: 'is-it-healthy',
+              title: 'Is it healthy?',
+            },
+            {
+              slug: 'stop-without-losing-work',
+              title: 'Stop without losing work',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  finalProject: {
+    slug: 'consolidation-project',
+    title: 'Final project',
+    question: 'One application that needs all nine topics',
+    lessons: [],
+  },
+};

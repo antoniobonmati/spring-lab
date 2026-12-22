@@ -1,0 +1,149 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: center;
+  padding: clamp(18px, 4vw, 48px);
+  border-radius: 22px;
+  background: var(--paper);
+}
+
+h1 {
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 36rem;
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: 1.1rem;
+}
+
+.answers {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+button {
+  flex: 1;
+  max-width: 120px;
+  min-height: 60px;
+  border: 2px solid var(--control);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s var(--ease);
+}
+
+button:hover {
+  border-color: var(--ink);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Room for the explanation, so the page does not jump when it appears. */
+.reply {
+  max-width: 36rem;
+  min-height: 5em;
+  margin-top: 20px;
+}
+
+.cast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  line-height: 1.35;
+  text-align: center;
+  font-weight: 700;
+}
+
+small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+b {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 3px dashed var(--control);
+  border-radius: 50%;
+  font-size: 1.4rem;
+}
+
+b[data-instance='1'] {
+  --instance: var(--one);
+}
+
+b[data-instance='2'] {
+  --instance: var(--two);
+}
+
+b[data-instance] {
+  border: 3px solid var(--instance);
+  background: var(--instance);
+  color: var(--paper);
+  animation: pop 0.45s var(--ease) both;
+}
+
+.btn {
+  margin-top: 12px;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reply {
+    min-height: 0;
+  }
+
+  .cast {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  li {
+    padding: 12px 4px;
+    font-size: 0.9rem;
+  }
+}

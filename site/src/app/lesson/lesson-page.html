@@ -1,0 +1,35 @@
+@if (current(); as current) {
+  <header>
+    <p>
+      <a [routerLink]="['/learn', current.level.slug]">{{ current.level.title }}</a>
+    </p>
+    <p>{{ current.topic.title }}, lesson {{ current.number }}</p>
+    <h1 tabindex="-1">{{ current.lesson.title }}</h1>
+  </header>
+
+  <ng-container *ngComponentOutlet="body(); inputs: { slug: lesson() }" />
+
+  <nav [attr.aria-label]="'Lessons in ' + current.topic.title">
+    <h2>Lessons in {{ current.topic.title }}</h2>
+    <ol>
+      @for (item of current.topic.lessons; track item.slug) {
+        <li>
+          @if (item.load) {
+            <a
+              routerLinkActive
+              ariaCurrentWhenActive="page"
+              [routerLink]="['/learn', current.topic.slug, item.slug]"
+              >{{ item.title }}</a
+            >
+          } @else {
+            <span>{{ item.title }}</span>
+            <small>Coming soon</small>
+          }
+          @if (progress.isDone(item.slug)) {
+            <small>Done</small>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

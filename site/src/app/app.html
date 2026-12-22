@@ -1,0 +1,10 @@
+<a class="skip" href="#main" (click)="skipToContent($event, main)">Skip to content</a>
+<header class="bar">
+  <a class="mark" routerLink="/">Spring Lab</a>
+  <button type="button" class="theme" [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
+    Dark theme
+  </button>
+</header>
+<main #main id="main" tabindex="-1">
+  <router-outlet />
+</main>
