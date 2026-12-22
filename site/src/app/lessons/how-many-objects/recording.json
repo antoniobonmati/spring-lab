@@ -1,0 +1,61 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "singleton" : {
+      "createdAtStartup" : 1,
+      "created" : 1,
+      "requests" : [ {
+        "panelStore" : 1,
+        "headerStore" : 1,
+        "shown" : 1
+      }, {
+        "panelStore" : 1,
+        "headerStore" : 1,
+        "shown" : 2
+      }, {
+        "panelStore" : 1,
+        "headerStore" : 1,
+        "shown" : 3
+      } ],
+      "config" : "@Configuration\npublic class SingletonStore {\n\n    @Bean\n    CartStore cartStore(AtomicInteger created) {\n        return new CartStore(created.incrementAndGet());\n    }\n}"
+    },
+    "prototype" : {
+      "createdAtStartup" : 2,
+      "created" : 2,
+      "requests" : [ {
+        "panelStore" : 1,
+        "headerStore" : 2,
+        "shown" : 0
+      }, {
+        "panelStore" : 1,
+        "headerStore" : 2,
+        "shown" : 0
+      }, {
+        "panelStore" : 1,
+        "headerStore" : 2,
+        "shown" : 0
+      } ],
+      "config" : "@Configuration\npublic class PrototypeStore {\n\n    @Bean\n    @Scope(\"prototype\")\n    CartStore cartStore(AtomicInteger created) {\n        return new CartStore(created.incrementAndGet());\n    }\n}"
+    },
+    "request" : {
+      "createdAtStartup" : 0,
+      "created" : 3,
+      "requests" : [ {
+        "panelStore" : 1,
+        "headerStore" : 1,
+        "shown" : 1
+      }, {
+        "panelStore" : 2,
+        "headerStore" : 2,
+        "shown" : 1
+      }, {
+        "panelStore" : 3,
+        "headerStore" : 3,
+        "shown" : 1
+      } ],
+      "config" : "@Configuration\npublic class RequestStore {\n\n    @Bean\n    @RequestScope\n    CartStore cartStore(AtomicInteger created) {\n        return new CartStore(created.incrementAndGet());\n    }\n}"
+    }
+  },
+  "store" : "public class CartStore {\n\n    private final int number;\n    private final List<String> items = new ArrayList<>();\n\n    public CartStore(int number) {\n        this.number = number;\n    }\n\n    public void add(String item) {\n        items.add(item);\n    }\n\n    public int count() {\n        return items.size();\n    }\n\n    public int number() {\n        return number;\n    }\n}",
+  "panel" : "@Component\npublic class CartPanel {\n\n    private final CartStore cart;\n\n    CartPanel(CartStore cart) {\n        this.cart = cart;\n    }\n\n    int add(String item) {\n        cart.add(item);\n        return cart.number();\n    }\n}"
+}
