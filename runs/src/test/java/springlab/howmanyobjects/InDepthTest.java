@@ -7,12 +7,12 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.support.AopUtils;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -23,6 +23,36 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {
+
+    @RestController
+    static class FirstUse {
+        private final CartStore cart;
+        private final AtomicInteger created;
+
+        FirstUse(CartStore cart, AtomicInteger created) {
+            this.cart = cart;
+            this.created = created;
+        }
+
+        @GetMapping("/first-use")
+        List<Integer> createdBeforeAndAfterUsingTheStore() {
+            int before = created.get();
+            cart.count();
+            return List.of(before, created.get());
+        }
+    }
+
+    @Test
+    void aRequestStoreIsCreatedWhenItsRequestFirstUsesIt() throws Exception {
+        try (var app = new SpringApplicationBuilder(CartApp.class, RequestStore.class, FirstUse.class)
+                        .run("--server.port=0");
+                var http = HttpClient.newHttpClient()) {
+            var get = HttpRequest.newBuilder(URI.create("http://localhost:"
+                            + app.getEnvironment().getProperty("local.server.port") + "/first-use"))
+                    .build();
+            assertThat(http.send(get, HttpResponse.BodyHandlers.ofString()).body()).isEqualTo("[0,1]");
+        }
+    }
 
     @RestController
     static class Meeting {
@@ -89,13 +119,15 @@ class InDepthTest {
     }
 
     @Test
-    void anObjectProviderGivesANewPrototypeEachTime() {
+    void aPanelWithAnObjectProviderUsesANewPrototypeEachTime() {
         try (var app = new AnnotationConfigApplicationContext()) {
             app.registerBean(AtomicInteger.class);
-            app.register(PrototypeStore.class);
+            app.register(PrototypeStore.class, FreshCartPanel.class);
             app.refresh();
-            ObjectProvider<CartStore> carts = app.getBeanProvider(CartStore.class);
-            assertThat(carts.getObject()).isNotSameAs(carts.getObject());
+            FreshCartPanel panel = app.getBean(FreshCartPanel.class);
+            assertThat(app.getBean(AtomicInteger.class)).hasValue(0);
+            assertThat(panel.add("apple")).isEqualTo(1);
+            assertThat(panel.add("apple")).isEqualTo(2);
         }
     }
 
@@ -110,18 +142,9 @@ class InDepthTest {
         }
     }
 
-    @Configuration
-    static class RequestWithoutProxy {
-        @Bean
-        @Scope("request")
-        CartStore cartStore() {
-            return new CartStore(1);
-        }
-    }
-
     @Test
     void withoutAProxyTheApplicationDoesNotStart() {
-        var app = new SpringApplicationBuilder(CartApp.class, RequestWithoutProxy.class);
+        var app = new SpringApplicationBuilder(CartApp.class, RequestStoreWithoutProxy.class);
         assertThatThrownBy(() -> app.run("--server.port=0"))
                 .hasStackTraceContaining("Scope 'request' is not active for the current thread");
     }

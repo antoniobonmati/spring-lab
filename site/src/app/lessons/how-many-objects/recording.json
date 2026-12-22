@@ -57,5 +57,7 @@
     }
   },
   "store" : "public class CartStore {\n\n    private final int number;\n    private final List<String> items = new ArrayList<>();\n\n    public CartStore(int number) {\n        this.number = number;\n    }\n\n    public void add(String item) {\n        items.add(item);\n    }\n\n    public int count() {\n        return items.size();\n    }\n\n    public int number() {\n        return number;\n    }\n}",
-  "panel" : "@Component\npublic class CartPanel {\n\n    private final CartStore cart;\n\n    CartPanel(CartStore cart) {\n        this.cart = cart;\n    }\n\n    int add(String item) {\n        cart.add(item);\n        return cart.number();\n    }\n}"
+  "panel" : "@Component\npublic class CartPanel {\n\n    private final CartStore cart;\n\n    CartPanel(CartStore cart) {\n        this.cart = cart;\n    }\n\n    int add(String item) {\n        cart.add(item);\n        return cart.number();\n    }\n}",
+  "freshPanel" : "@Component\npublic class FreshCartPanel {\n\n    private final ObjectProvider<CartStore> carts;\n\n    FreshCartPanel(ObjectProvider<CartStore> carts) {\n        this.carts = carts;\n    }\n\n    int add(String item) {\n        CartStore cart = carts.getObject();\n        cart.add(item);\n        return cart.number();\n    }\n}",
+  "withoutProxy" : "@Configuration\npublic class RequestStoreWithoutProxy {\n\n    @Bean\n    @Scope(\"request\")\n    CartStore cartStore(AtomicInteger created) {\n        return new CartStore(created.incrementAndGet());\n    }\n}"
 }

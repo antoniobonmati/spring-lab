@@ -19,4 +19,10 @@ export interface RecordedRun {
 }
 
 export const RUNS: Readonly<Record<Scope, RecordedRun>> = recording.runs;
-export const { springBoot: SPRING_BOOT, store: STORE_CODE, panel: PANEL_CODE } = recording;
+export const {
+  springBoot: SPRING_BOOT,
+  store: STORE_CODE,
+  panel: PANEL_CODE,
+  freshPanel: FRESH_PANEL_CODE,
+  withoutProxy: WITHOUT_PROXY_CODE,
+} = recording;

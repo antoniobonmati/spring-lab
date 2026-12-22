@@ -59,6 +59,8 @@ class HowManyObjectsTest {
         recording.put("runs", runs);
         recording.put("store", Recording.source(CartStore.class));
         recording.put("panel", Recording.source(CartPanel.class));
+        recording.put("freshPanel", Recording.source(FreshCartPanel.class));
+        recording.put("withoutProxy", Recording.source(RequestStoreWithoutProxy.class));
         Recording.save("how-many-objects", recording);
     }
 

@@ -2,6 +2,8 @@ import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RUNS } from '../lessons/how-many-objects/recorded-run';
 
+const WORDS = ['none', 'one', 'two', 'three'];
+
 @Component({
   selector: 'app-opening-question',
   imports: [RouterLink],
@@ -21,7 +23,8 @@ export class OpeningQuestion {
 
   protected readonly verdict = computed(() => {
     const answer = this.answer();
-    if (answer === 2) return 'Right, two.';
-    return `It is two, not ${answer === 1 ? 'one' : 'three'}.`;
+    const created = RUNS.prototype.created;
+    if (answer === created) return `Right, ${WORDS[created]}.`;
+    return `It is ${WORDS[created]}, not ${WORDS[answer ?? 0]}.`;
   });
 }

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CodeSample } from '../../lesson/code-sample';
+import { FRESH_PANEL_CODE, WITHOUT_PROXY_CODE } from './recorded-run';
 
 @Component({
   selector: 'app-in-depth',
@@ -35,13 +36,6 @@ import { CodeSample } from '../../lesson/code-sample';
       line-height: 1.3;
     }
 
-    ul {
-      display: grid;
-      gap: 6px;
-      padding-left: 20px;
-      list-style: disc;
-    }
-
     @media (max-width: 860px) {
       div {
         columns: 1;
@@ -50,25 +44,6 @@ import { CodeSample } from '../../lesson/code-sample';
   `,
 })
 export class InDepth {
-  protected readonly providerCode = `@Component
-public class CartPanel {
-
-    private final ObjectProvider<CartStore> carts;
-
-    CartPanel(ObjectProvider<CartStore> carts) {
-        this.carts = carts;
-    }
-
-    void add(String item) {
-        // A new prototype every time.
-        CartStore cart = carts.getObject();
-        cart.add(item);
-    }
-}`;
-
-  protected readonly noProxyCode = `@Bean
-@Scope("request") // no proxy: the application does not start
-CartStore cartStore() {
-    return new CartStore(1);
-}`;
+  protected readonly freshPanelCode = FRESH_PANEL_CODE;
+  protected readonly withoutProxyCode = WITHOUT_PROXY_CODE;
 }

@@ -25,7 +25,7 @@
       it got for as long as it lives. To get a new one each time, ask each time, through an
       <code>ObjectProvider</code>.
     </p>
-    <app-code-sample [code]="providerCode" mark="carts.getObject()" />
+    <app-code-sample [code]="freshPanelCode" mark="carts.getObject()" />
   </section>
 
   <section>
@@ -37,14 +37,14 @@
       request, calling it fails.
     </p>
     <p>Set the scope by name, with no proxy, and the application does not start.</p>
-    <app-code-sample [code]="noProxyCode" [mark]="'@Scope(&quot;request&quot;)'" />
+    <app-code-sample [code]="withoutProxyCode" [mark]="'@Scope(&quot;request&quot;)'" />
   </section>
 
   <section>
     <h3>Spring does not close prototypes</h3>
     <p>
       When the application stops, Spring calls <code>close()</code> on its singletons. It does not
-      keep track of the prototypes it made, so whoever asked for one has to close it.
+      close the prototypes it made, so whoever asked for one has to do it.
     </p>
   </section>
 
