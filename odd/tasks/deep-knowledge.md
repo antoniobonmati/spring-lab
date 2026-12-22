@@ -1,0 +1,74 @@
+# Deep knowledge
+
+The task for one agent: write the 37 lessons and the final project of the Deep knowledge level.
+Branch: `feat/deep-knowledge`, from `feat/three-levels` · Worktree: `../spring-lab-deep-knowledge` · Test port: 4703
+
+## Start
+
+1. Work only inside the worktree. If it is not there:
+
+   ```sh
+   git worktree add ../spring-lab-deep-knowledge -b feat/deep-knowledge feat/three-levels
+   cd ../spring-lab-deep-knowledge/site && npm ci
+   ```
+
+2. Read `AGENTS.md`, `odd/tasks/spring-lab.md` up to its Log, "Adding a lesson" in `README.md`, and the
+   guide lesson: `runs/deep-knowledge/beans/` and `site/src/app/lessons/how-many-objects/`.
+3. Titles and order are in `site/src/app/curriculum/deep-knowledge.ts`. Continue at the first unchecked task.
+
+## Specs
+
+The visitor ships Spring applications and wants to know why they do what they do.
+
+- Each lesson follows the guide: a question the visitor predicts, the recorded run of real Spring that
+  answers it, why, the code behind it, "In depth", and "Now build it" with a solution proven by a test (S11).
+- One question per lesson, and the answer should surprise somebody. Not every question is a number: use
+  the kind of choice that fits it.
+- Each claim about Spring is proven by a test in `runs/` (S8). Results and Java come from the recording (S7).
+- A recording is the same after every run: no times, thread ids, random ports, hashes or generated keys.
+- Explain the mechanism, and show it happening: which object, which query, which thread, which filter.
+- Check claims against the source of the installed version as well as a test. Say when a behaviour is a
+  default that can change, and name the setting.
+- Lessons about isolation, locks and connections run on PostgreSQL through Testcontainers, which needs
+  Docker. Only running them needs it: the site is built from the committed recordings.
+- Thread, lock and timing lessons control the order with latches or barriers, never with sleeps, so each
+  run is the same. Record what happened, not how many milliseconds it took.
+- Tokens and keys are created by the test while it runs. No secret in the repository.
+
+## Working next to the other two levels
+
+- Yours: `runs/deep-knowledge/`, `site/src/app/curriculum/deep-knowledge.ts`, `site/src/app/lessons/<your lessons>/`,
+  `site/e2e/deep-knowledge/`, this file.
+- One Maven module for each topic, `runs/deep-knowledge/<topic-slug>/`, listed in `runs/deep-knowledge/pom.xml`, with only the
+  starters that topic needs (S12).
+- Shared: `site/src/app/lesson/`. Add a new piece in its own file when a lesson needs one. Change an
+  existing piece only when you must, in its own commit, and keep the guide lesson's tests passing.
+- Do not edit `runs/common/`, `runs/pom.xml`, the other levels, `odd/tasks/spring-lab.md`, or a title
+  without the owner's yes.
+- Run browser tests with `E2E_PORT=4703 npm run e2e`, so the agents never test each other's build.
+- While working, test one topic: `./mvnw -pl deep-knowledge/<topic-slug> -am test`.
+
+## Delivery
+
+- One commit per lesson: `feat: add the <title> lesson`, with its tests. All checks in `AGENTS.md` pass.
+- Look at each lesson at 390 and 1440 px, light and dark, before you check it off.
+- Work topic by topic and report at the end of each one. The session that launched the agents checks
+  each topic and commits it.
+- Do not push, open a pull request, or merge. Those are the owner's decisions.
+
+## Tasks
+
+- [ ] D1 Beans and scopes (5 lessons; the first is the guide and is written): life of a bean, two of one type, cycles, fresh objects.
+- [ ] D2 Auto-configuration (4): why a bean is there, how yours wins, your own starter.
+- [ ] D3 Proxies (4): self-invocation, what wraps a bean, aspects, limits.
+- [ ] D4 Persistence context (4): dirty checking, identity, lazy loading, batches.
+- [ ] D5 Transactions in depth (4): propagation, isolation, deadlocks, after the commit.
+- [ ] D6 Concurrency (4): threads and singletons, virtual threads, async, scheduled twice.
+- [ ] D7 Security in depth (4): the filter chain, tokens, other sign-ins, CSRF.
+- [ ] D8 Events and caches (4): events, caching, the same message twice, the outbox.
+- [ ] D9 Performance (4): find it first, the pool, tracing one request, startup.
+- [ ] D10 Final project: one application that needs all nine topics. Propose its scope to the owner first.
+
+## Log
+
+- L1: Created from `odd/tasks/spring-lab.md`, S12 and S13.

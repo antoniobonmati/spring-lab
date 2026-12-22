@@ -32,9 +32,10 @@ npx playwright install chromium
 
 In `runs/`, the Spring code of the lessons:
 
-| Command       | What it does                                            |
-| ------------- | ------------------------------------------------------- |
-| `./mvnw test` | Runs the lessons, checks the facts, rewrites recordings |
+| Command                                    | What it does                                            |
+| ------------------------------------------ | ------------------------------------------------------- |
+| `./mvnw test`                              | Runs the lessons, checks the facts, rewrites recordings |
+| `./mvnw -pl deep-knowledge/beans -am test` | The same, for one topic                                 |
 
 In `site/`, the website:
 
@@ -67,8 +68,10 @@ has no file.
 
 ```
 runs/                      Maven project with the Spring code of the lessons
-  src/main/java/springlab/ one package for each written lesson
-  src/test/java/springlab/ runs and checks each lesson; Recording writes its recording.json
+  common/                  Recording, which writes a lesson's recording.json
+  <level>/<topic>/         one module for each topic, with only the starters it needs
+    src/main/java/         one package for each written lesson
+    src/test/java/         runs and checks each lesson
 site/                      Angular static site
   src/styles.css           design tokens and global styles
   src/app/
@@ -92,9 +95,11 @@ odd/tasks/spring-lab.md    the specification
 
 ## Adding a lesson
 
-1. Write the Spring code in `runs/src/main/java/springlab/<lesson>/` and a test in
-   `runs/src/test/java/springlab/<lesson>/` that runs it, asserts every claim the lesson makes and
-   saves what happened with `Recording.save("<lesson-slug>", ...)`. Run `./mvnw test`.
+1. Write the Spring code in the topic's module, `runs/<level>/<topic>/`, in a package for the lesson,
+   with a test that runs it, asserts every claim the lesson makes and saves what happened with
+   `Recording.save("<lesson-slug>", ...)`. A new topic needs its own `pom.xml` and a line in the
+   level's: a starter changes every application on its classpath, so topics never share a module.
+   Run `./mvnw test`; run it twice, and the recording must not change.
 2. Write its component in `site/src/app/lessons/<lesson-slug>/`. It reads results and code from
    `recording.json`, gets a required `slug` input and calls `Progress.complete(slug())` on its first
    run.

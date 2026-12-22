@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Saves what a lesson's run really did where the site reads it. */
+/** Saves what a lesson's run really did where the site reads it. Call it from a topic's module. */
 public final class Recording {
 
     private static final JsonMapper JSON =
@@ -16,7 +16,7 @@ public final class Recording {
     private Recording() {}
 
     public static void save(String lessonSlug, Object recording) throws IOException {
-        Path file = Path.of("../site/src/app/lessons", lessonSlug, "recording.json");
+        Path file = Path.of("../../../site/src/app/lessons", lessonSlug, "recording.json");
         Files.createDirectories(file.getParent());
         Files.writeString(file, JSON.writeValueAsString(recording) + "\n");
     }

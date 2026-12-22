@@ -11,19 +11,17 @@
 	<groupId>springlab</groupId>
 	<artifactId>runs</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
 	<description>The Spring code of the lessons, run and recorded for the site</description>
 	<properties>
 		<java.version>25</java.version>
 	</properties>
-	<dependencies>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-	</dependencies>
+	<!-- One module for each level, and inside it one for each topic: a starter changes every
+	     application on its classpath, so topics must not share one. -->
+	<modules>
+		<module>common</module>
+		<module>first-steps</module>
+		<module>consolidation</module>
+		<module>deep-knowledge</module>
+	</modules>
 </project>

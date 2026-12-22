@@ -1,0 +1,73 @@
+# First steps
+
+The task for one agent: write the 33 lessons and the final project of the First steps level.
+Branch: `feat/first-steps`, from `feat/three-levels` · Worktree: `../spring-lab-first-steps` · Test port: 4701
+
+## Start
+
+1. Work only inside the worktree. If it is not there:
+
+   ```sh
+   git worktree add ../spring-lab-first-steps -b feat/first-steps feat/three-levels
+   cd ../spring-lab-first-steps/site && npm ci
+   ```
+
+2. Read `AGENTS.md`, `odd/tasks/spring-lab.md` up to its Log, "Adding a lesson" in `README.md`, and the
+   guide lesson: `runs/deep-knowledge/beans/` and `site/src/app/lessons/how-many-objects/`.
+3. Titles and order are in `site/src/app/curriculum/first-steps.ts`. Continue at the first unchecked task.
+
+## Specs
+
+The visitor knows basic Java: classes, interfaces, collections and records (S4). They know nothing about Spring, HTTP or SQL.
+
+- Each lesson follows the guide: a question the visitor predicts, the recorded run of real Spring that
+  answers it, why, the code behind it, "In depth", and "Now build it" with a solution proven by a test (S11).
+- One question per lesson, and the answer should surprise somebody. Not every question is a number: use
+  the kind of choice that fits it.
+- Each claim about Spring is proven by a test in `runs/` (S8). Results and Java come from the recording (S7).
+- A recording is the same after every run: no times, thread ids, random ports, hashes or generated keys.
+- Use a new word only after showing what it means. A lesson uses only what earlier lessons taught.
+- Teach today's Spring Boot 4.2 from the start: constructor injection, records for data, `@RestController`,
+  `ProblemDetail`, Spring Data JPA. No field injection and no XML.
+- Leave scopes, proxies, auto-configuration and transaction rules to the later levels; link nothing unwritten.
+- "Create and run your first application" cannot run a terminal in the browser: the visitor predicts what
+  a new project answers and which file to change. Its commands are run for real before it is done.
+- The database is H2 in memory, so running these lessons needs no Docker.
+
+## Working next to the other two levels
+
+- Yours: `runs/first-steps/`, `site/src/app/curriculum/first-steps.ts`, `site/src/app/lessons/<your lessons>/`,
+  `site/e2e/first-steps/`, this file.
+- One Maven module for each topic, `runs/first-steps/<topic-slug>/`, listed in `runs/first-steps/pom.xml`, with only the
+  starters that topic needs (S12).
+- Shared: `site/src/app/lesson/`. Add a new piece in its own file when a lesson needs one. Change an
+  existing piece only when you must, in its own commit, and keep the guide lesson's tests passing.
+- Do not edit `runs/common/`, `runs/pom.xml`, the other levels, `odd/tasks/spring-lab.md`, or a title
+  without the owner's yes.
+- Run browser tests with `E2E_PORT=4701 npm run e2e`, so the agents never test each other's build.
+- While working, test one topic: `./mvnw -pl first-steps/<topic-slug> -am test`.
+
+## Delivery
+
+- One commit per lesson: `feat: add the <title> lesson`, with its tests. All checks in `AGENTS.md` pass.
+- Look at each lesson at 390 and 1440 px, light and dark, before you check it off.
+- Work topic by topic and report at the end of each one. The session that launched the agents checks
+  each topic and commits it.
+- Do not push, open a pull request, or merge. Those are the owner's decisions.
+
+## Tasks
+
+- [ ] F1 Your first application (4 lessons): from an empty folder to a program that answers.
+- [ ] F2 First beans (4): who creates the objects, and how to ask for one.
+- [ ] F3 First endpoints (5): a URL reaches a method; path, query, JSON in and out.
+- [ ] F4 Check the input (3): reject what makes no sense and say why.
+- [ ] F5 Status codes (3): created, missing, and one place for errors.
+- [ ] F6 Settings (4): values outside the code, one profile for each place, no secrets.
+- [ ] F7 First database (4): save, find, query by method name, change and delete.
+- [ ] F8 Layers (3): controller, service, repository, and what the API shows.
+- [ ] F9 First tests (3): a plain class, an endpoint, a fake.
+- [ ] F10 Final project: a reading list API that needs all nine topics. Propose its scope to the owner first.
+
+## Log
+
+- L1: Created from `odd/tasks/spring-lab.md`, S12 and S13.

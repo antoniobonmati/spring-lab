@@ -1,7 +1,7 @@
 # Spring Lab
 
 Public, free website that teaches Spring Boot 4.2 in depth: predict, run, watch, understand. The sibling of `~/IdeaProjects/angular-lab`.
-Branch: `feat/first-lesson` · Delivery: one reviewed slice at a time, `ask-on-risk` · Test runners: JUnit through `./mvnw test` in `runs/`; Vitest and Playwright in `site/`.
+Branches: `feat/first-lesson` → `feat/three-levels` → one per level · Delivery: one reviewed slice at a time, `ask-on-risk` · Test runners: JUnit through `./mvnw test` in `runs/`; Vitest and Playwright in `site/`.
 
 ## Specs
 
@@ -13,16 +13,22 @@ Branch: `feat/first-lesson` · Delivery: one reviewed slice at a time, `ask-on-r
 - S6 (assumption): the site is an Angular 22 static site, because S3 copies angular-lab's. Visitors are never shown its code.
 - S7 (guide lesson, assumption): "One bean, how many objects?" in Deep knowledge. A panel and a header each get a `CartStore`; three HTTP requests arrive. Singleton, prototype and request scope are run for real. The numbers of the replay, the answers and all the Java shown come from the recording, never typed into the site. Explanations are written by hand; tests in `runs/` prove the facts they state.
 - S8: what a lesson claims about Spring is checked by a test in `runs/`.
-- S9 (syllabus, proposed, waits for the owner): the titles in `site/src/app/curriculum/`.
+- S9 (syllabus, proposed; the owner asked to go on with it): the titles in `site/src/app/curriculum/`.
+- S10 (progress): "Add something to keep track of the proggress locally i do not think is necesary a backend. If it is keep in mind the free hosting." No backend: it stays in `localStorage`, so hosting stays static and free. Home shows how many lessons are done and a link to continue with the next one; each level shows a bar; a topic opens its first lesson that is not done. A new visitor sees none of it until a first lesson is done.
+- S11 (as angular-lab): every lesson ends with "Now build it", a small task for the visitor's own project and editor, how to know it works, and a hidden solution proven by a test in `runs/`. It never changes progress.
+- S12 (technical decision): one Maven module for each topic. A starter changes every application on its classpath: with one shared module, the first lesson with Spring Security would lock the endpoints of all the others.
+- S13 (three agents): "do the same as angular lab divide in 3 pages divide task and launch the agents". Each level has its own task file, branch, worktree and test port, and writing a lesson in one level changes no file that another level has to change.
 
 ## Tasks
 
 - [x] T1 (S2, S7, S8) Spring project that runs and records the guide lesson. Route: parent inline. Commit: `feat: record real bean scope runs`.
 - [x] T2 (S1, S3-S6, S9) Site copied from angular-lab, with the Spring syllabus. Route: parent inline; tests and docs by gentle-ai-worker (context backstop). Commit: `feat: add the site with the Spring syllabus and guide lesson`.
 - [x] T3 (S2, S5, S7) Guide lesson and opening question, replaying the recording. Route: parent inline. Commit: with T2, because the home page needs the lesson.
-- [ ] T4 (S9) The owner reviews the syllabus and the lesson format.
-- [ ] T5 (S5) "Now build it" at the end of lessons, once angular-lab's version is finished.
-- [ ] T6 The remaining lessons, First steps topic by topic. Waits for T4.
+- [x] T8 (S12) One Maven module for each topic; the guide lesson's "Now build it" solution. Route: parent inline. Commit: `refactor: give each topic its own Maven module`.
+- [ ] T5 (S10, S11, S13) Shared site parts: "Now build it", progress, tests that read the registry, a test port that can be chosen. Route: gentle-ai-worker (context backstop). Commit: `feat: keep progress and end lessons with a task to build`.
+- [ ] T9 Write First steps. Own agent: `odd/tasks/first-steps.md`.
+- [ ] T10 Write Consolidation. Own agent: `odd/tasks/consolidation.md`.
+- [ ] T11 Write Deep knowledge. Own agent: `odd/tasks/deep-knowledge.md`.
 - [ ] T7 Deploy. Needs the owner's hosting account and explicit permission to publish.
 
 ## Log
@@ -35,3 +41,4 @@ Branch: `feat/first-lesson` · Delivery: one reviewed slice at a time, `ask-on-r
 - L6: Syllabus proposed: First steps 33 lessons, Consolidation 35, Deep knowledge 37. Next step: the owner reviews it and the guide lesson (T4).
 - L7: Independent verification (item 5: new dependencies and wrapper) passed the clean-clone setup, the lock file and the wrapper, but found S7 and S8 unmet: hand-written Java in "In depth", a typed answer on the home page, and no test that a request store is created on first use. Fixed: both snippets are now classes in `runs/` read from the recording, the answer is read from the recording, and the test exists. S7, an assumption of ours, now says that explanations are prose.
 - L8: The native review of the whole branch was refused as too large (`lens_context_budget_exceeded`). It stays due before publishing.
+- L9 (owner request, verbatim): "Once the first is done. do the same as angular lab divide in 3 pages divide task and launch the agents. Add something to keep track of the proggress locally i do not think is necesary a backend. If it is keep in mind the free hosting. Tell angular lab your choice to replicate". Read as yes to the syllabus and the lesson format, so T4 is done and T6 became T9 to T11.
