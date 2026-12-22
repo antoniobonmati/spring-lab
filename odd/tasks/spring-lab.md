@@ -25,7 +25,7 @@ Branches: `feat/first-lesson` → `feat/three-levels` → one per level · Deliv
 - [x] T2 (S1, S3-S6, S9) Site copied from angular-lab, with the Spring syllabus. Route: parent inline; tests and docs by gentle-ai-worker (context backstop). Commit: `feat: add the site with the Spring syllabus and guide lesson`.
 - [x] T3 (S2, S5, S7) Guide lesson and opening question, replaying the recording. Route: parent inline. Commit: with T2, because the home page needs the lesson.
 - [x] T8 (S12) One Maven module for each topic; the guide lesson's "Now build it" solution. Route: parent inline. Commit: `refactor: give each topic its own Maven module`.
-- [ ] T5 (S10, S11, S13) Shared site parts: "Now build it", progress, tests that read the registry, a test port that can be chosen. Route: gentle-ai-worker (context backstop). Commit: `feat: keep progress and end lessons with a task to build`.
+- [x] T5 (S10, S11, S13) Shared site parts: "Now build it", progress, tests that read the registry, a test port that can be chosen. Route: gentle-ai-worker (context backstop). Commit: `feat: keep progress and end lessons with a task to build`.
 - [ ] T9 Write First steps. Own agent: `odd/tasks/first-steps.md`.
 - [ ] T10 Write Consolidation. Own agent: `odd/tasks/consolidation.md`.
 - [ ] T11 Write Deep knowledge. Own agent: `odd/tasks/deep-knowledge.md`.
@@ -42,3 +42,5 @@ Branches: `feat/first-lesson` → `feat/three-levels` → one per level · Deliv
 - L7: Independent verification (item 5: new dependencies and wrapper) passed the clean-clone setup, the lock file and the wrapper, but found S7 and S8 unmet: hand-written Java in "In depth", a typed answer on the home page, and no test that a request store is created on first use. Fixed: both snippets are now classes in `runs/` read from the recording, the answer is read from the recording, and the test exists. S7, an assumption of ours, now says that explanations are prose.
 - L8: The native review of the whole branch was refused as too large (`lens_context_budget_exceeded`). It stays due before publishing.
 - L9 (owner request, verbatim): "Once the first is done. do the same as angular lab divide in 3 pages divide task and launch the agents. Add something to keep track of the proggress locally i do not think is necesary a backend. If it is keep in mind the free hosting. Tell angular lab your choice to replicate". Read as yes to the syllabus and the lesson format, so T4 is done and T6 became T9 to T11.
+- L10: T5 and T8 checked by the parent: 10 JUnit tests, lint clean, 59 unit tests, 50 Playwright tests. With one extra lesson temporarily written in each level, all of them passed unchanged. Not checked: screen readers, Safari, Firefox, real phones.
+- L11: This session launches T9, T10 and T11, checks each topic and commits it. No push, no deploy.

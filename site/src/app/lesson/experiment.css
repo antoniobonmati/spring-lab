@@ -39,14 +39,18 @@ legend {
   font-weight: 700;
 }
 
+/* Short choices share a row; long ones wrap onto their own. */
 .guess {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 label {
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 input {
@@ -67,6 +71,7 @@ span {
   background: var(--paper);
   font-size: 1.5rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   transition:
     background 0.15s,

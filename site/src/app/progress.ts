@@ -14,9 +14,8 @@ export class Progress {
     afterNextRender(() => this.done.update((done) => new Set([...done, ...this.saved()])));
   }
 
-  isDone(slug: string): boolean {
-    return this.done().has(slug);
-  }
+  /** A property, so it can be passed to the functions in syllabus-progress.ts. */
+  readonly isDone = (slug: string): boolean => this.done().has(slug);
 
   complete(slug: string): void {
     this.done.update((done) => new Set([...done, ...this.saved(), slug]));

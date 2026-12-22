@@ -13,9 +13,14 @@ There are three levels, each with nine topics and its own final project:
 | Deep knowledge | ships Spring apps and wants to know why | 37      |
 
 Lessons become available as they are written: a lesson with `load` in the curriculum is
-prerendered and linked; every other lesson says "Coming soon" and is never a link. A lesson counts
-as done after its first run; that is remembered in the browser's `localStorage`, and lessons still
-work without it.
+prerendered and linked; every other lesson says "Coming soon" and is never a link. Every lesson ends
+with "Now build it": a task for your own project, how to know it works, and a hidden solution.
+
+A lesson counts as done after its first run; that is remembered in the browser's `localStorage`
+(key `spring-lab:done`), and lessons still work without it. Once a first lesson is done, the home
+page shows how many are done and a link to continue with the next written one, each level with a
+done lesson shows a bar, and a topic opens its first lesson that is not done. There is no backend,
+account or cookie, and the prerendered pages show none of it.
 
 ## Setup
 
@@ -46,6 +51,8 @@ In `site/`, the website:
 | `npm run lint`  | ESLint and a Prettier format check                                 |
 | `npm test`      | Unit tests, once (Vitest through `ng test`)                        |
 | `npm run e2e`   | Builds, then runs Playwright against the static output (port 4700) |
+
+To run browser tests in two checkouts at once, give one another port: `E2E_PORT=4701 npm run e2e`.
 
 ## How recordings work
 
@@ -80,16 +87,19 @@ site/                      Angular static site
     curriculum.ts          the only list of levels, topics and lessons
     curriculum/            one file per level: first-steps, consolidation, deep-knowledge
     progress.ts            done lessons, saved in this browser
+    syllabus-progress.ts   what they add up to: counts, and which lesson comes next
     theme.ts               device theme, until the visitor chooses
-    home/                  opening question and the three levels
+    home/                  opening question, your progress and the three levels
     level/                 level page and its topic tree
     lesson/                lesson page and the pieces lessons are built from
       lesson-page          link to the level, heading, lesson body, lessons of the topic
       experiment           predict, run, answer
       code-sample          code with one piece marked
+      build-it             "Now build it": the task, and the solution in a <details>
     lessons/               one folder for each written lesson, with its recording.json
     not-found-page.ts
-  e2e/                     browser tests and the static server they run against
+  e2e/                     browser tests and the static server they run against; registry.ts
+                           tells them which lessons are written
 odd/tasks/spring-lab.md    the specification
 ```
 
@@ -105,7 +115,9 @@ odd/tasks/spring-lab.md    the specification
    run.
 3. The lesson page is a two-column grid, so give the component `:host { display: contents }`. Inside
    `<app-experiment>`, mark what goes above the question with `setup` and what the visitor watches
-   with `stage`; the rest is the answer. Anything after it takes `grid-column: 1 / -1`.
+   with `stage`; the rest is the answer. `choices` are numbers or short texts. Anything after it
+   takes `grid-column: 1 / -1`. The component's styles also reach what it puts inside the shared
+   pieces, so scope element selectors such as `ol` or `li` to the part they are for.
 4. Add `load` to the lesson's entry in the level's file, `site/src/app/curriculum/<level-slug>.ts`:
 
    ```ts
@@ -113,4 +125,10 @@ odd/tasks/spring-lab.md    the specification
    ```
 
    That is what makes it available: its page is prerendered, and the level page and the lesson list
-   link to it. Without `load` it says "Coming soon".
+   link to it. Without `load` it says "Coming soon". The tests read this from the curriculum, so
+   writing a lesson changes no shared test.
+
+5. End the lesson with `<app-build-it>`: a `task` for the visitor's own project, a `done-when` they
+   can see with their own eyes, and a `solution`, hidden until asked for. The solution's Java comes
+   from `recording.json` too, and a test in `runs/` proves that it does what `done-when` says.
+   `how-many-objects` and its `BuildItTest` are the example.

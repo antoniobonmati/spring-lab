@@ -21,6 +21,12 @@ These apply to `site/`. Visitors are never shown its code, but keep it idiomatic
 - Follow `site/node_modules/@angular/core/resources/best-practices.md` of the installed version.
 - Signals, `computed()` and `input()`; native control flow; `host` bindings; `@Service()`.
 - Do not set `standalone` or `changeDetection`; the defaults are what we want.
+- Every lesson ends with `<app-build-it>`; its solution comes from `recording.json` and a test in
+  `runs/` proves it.
+- Counts of done lessons and the next lesson come only from `src/app/syllabus-progress.ts`.
+  Progress stays in `localStorage` and is read after the first render.
+- Tests never repeat which lessons are written: they read the registry (`e2e/registry.ts`), or use
+  a small one of their own.
 - Levels, topics and lessons come only from `src/app/curriculum.ts`, which keeps one file per
   level in `src/app/curriculum/`. Topic and lesson slugs are unique across levels. A lesson is
   available when its entry has `load`; an unavailable lesson is never a link.
@@ -44,3 +50,5 @@ npm run lint
 npm test
 npm run e2e
 ```
+
+`E2E_PORT` gives the browser tests another port than 4700.

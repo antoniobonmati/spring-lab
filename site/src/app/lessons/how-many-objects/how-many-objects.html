@@ -83,3 +83,26 @@
 </section>
 
 <app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot web project, write a <code>VisitCounter</code> bean whose
+      <code>next()</code> returns how many times it was called. Then write two controllers,
+      <code>LeftPage</code> at <code>/left</code> and <code>RightPage</code> at <code>/right</code>,
+      that each take it in the constructor and return <code>next()</code>.
+    </p>
+    <p><b>Step 1:</b> make both pages count together.</p>
+    <p><b>Step 2:</b> add one line so each page has its own count.</p>
+  </ng-container>
+  <ng-container done-when>
+    You open <code>/left</code> twice and then <code>/right</code> once: step 1 shows 1, 2, 3, and
+    step 2 shows 1, 2, 1.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="visitCounterCode" [mark]="'@Scope(&quot;prototype&quot;)'" />
+    <app-code-sample [code]="leftPageCode" />
+    <app-code-sample [code]="rightPageCode" />
+    <p>Step 1 is this code without the marked line.</p>
+  </ng-container>
+</app-build-it>

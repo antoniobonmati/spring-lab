@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { LEVELS, lessonsOf, topicsOnPage } from './registry';
 
 const bodyBackground = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -39,9 +40,9 @@ test('each level card holds all its text', async ({ page }) => {
   }
 });
 
-for (const level of ['first-steps', 'consolidation', 'deep-knowledge']) {
-  test(`the ${level} page has no horizontal overflow`, async ({ page }) => {
-    await page.goto(`/learn/${level}`);
+for (const level of LEVELS) {
+  test(`the ${level.slug} page has no horizontal overflow`, async ({ page }) => {
+    await page.goto(`/learn/${level.slug}`);
     await expect(page.getByRole('region', { name: 'Topics' })).toBeVisible();
     expect(
       await page.evaluate(
@@ -112,34 +113,40 @@ test.describe('without JavaScript', () => {
     await page.goto('/');
     const levels = page.getByRole('region', { name: 'Levels' });
 
-    await expect(levels.getByRole('link')).toHaveText([
-      'First steps',
-      'Consolidation',
-      'Deep knowledge',
-    ]);
-    await expect(levels.getByText('33 lessons, coming soon')).toBeVisible();
-    await expect(levels.getByText('35 lessons, coming soon')).toBeVisible();
-    await expect(levels.getByText('0 of 37 lessons done')).toBeVisible();
+    await expect(levels.getByRole('link')).toHaveText(LEVELS.map((level) => level.title));
+    for (const level of LEVELS) {
+      const lessons = lessonsOf(level);
+      const note = lessons.some((lesson) => lesson.load)
+        ? `0 of ${lessons.length} lessons done`
+        : `${lessons.length} lessons, coming soon`;
+      await expect(levels.getByText(note)).toBeVisible();
+    }
+    // Progress is read in the browser, so the prerendered page shows none of it.
+    await expect(page.getByRole('region', { name: 'Your progress' })).toHaveCount(0);
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
   });
 
-  for (const { name, first, links } of [
-    { name: 'First steps', first: 'Your first application', links: [] },
-    { name: 'Consolidation', first: 'A schema that grows', links: [] },
-    { name: 'Deep knowledge', first: 'Beans and scopes', links: ['Beans and scopes'] },
-  ]) {
-    test(`${name} has its own readable topic list`, async ({ page }) => {
-      await page.goto('/');
-      await page.getByRole('link', { name }).click();
+  for (const level of LEVELS) {
+    const topicsOnThePage = topicsOnPage(level);
+    const linked = topicsOnThePage
+      .filter((topic) => topic.lessons.some((lesson) => lesson.load))
+      .map((topic) => topic.title);
 
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
-      await expect(page).toHaveTitle(`${name} · Spring Lab`);
+    test(`${level.title} has its own readable topic list`, async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('link', { name: level.title }).click();
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(level.title);
+      await expect(page).toHaveTitle(`${level.title} · Spring Lab`);
       const topics = page.getByRole('region', { name: 'Topics' });
-      await expect(topics.locator('strong')).toHaveCount(10);
-      await expect(topics.locator('strong').first()).toHaveText(first);
-      await expect(topics.locator('strong').last()).toHaveText('Final project');
-      await expect(topics.getByText('Coming soon')).toHaveCount(10 - links.length);
-      await expect(topics.getByRole('link')).toHaveText(links);
-      await expect(topics.locator('a, button, [tabindex]')).toHaveCount(links.length);
+      await expect(topics.locator('strong')).toHaveCount(topicsOnThePage.length);
+      await expect(topics.locator('strong').first()).toHaveText(topicsOnThePage[0].title);
+      await expect(topics.locator('strong').last()).toHaveText(level.finalProject.title);
+      await expect(topics.getByText('Coming soon')).toHaveCount(
+        topicsOnThePage.length - linked.length,
+      );
+      await expect(topics.getByRole('link')).toHaveText(linked);
+      await expect(topics.locator('a, button, [tabindex]')).toHaveCount(linked.length);
     });
   }
 });

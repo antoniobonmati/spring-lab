@@ -1,6 +1,13 @@
 import { expect, Page, test } from '@playwright/test';
+import { LEVELS, lessonsOf, topicsOf } from './registry';
 
 const lesson = '/learn/beans/how-many-objects';
+
+// The numbers the lesson page shows come from the registry, not from this file.
+const deepKnowledge = LEVELS.find((level) => level.slug === 'deep-knowledge')!;
+const beans = topicsOf(deepKnowledge).find((topic) => topic.slug === 'beans')!;
+const written = beans.lessons.filter((lesson) => lesson.load).length;
+const comingSoon = beans.lessons.length - written;
 
 const replay = (page: Page) => page.getByRole('region', { name: 'What happened' });
 const shown = (page: Page) => replay(page).locator('output');
@@ -20,7 +27,7 @@ test('the whole lesson works by keyboard', async ({ page }) => {
   await expect(heading).toBeFocused();
   await expect(page).toHaveTitle('One bean, how many objects? · Spring Lab');
   await expect(run(page)).toBeDisabled();
-  await expect(page.getByText('Pick a number first.')).toBeVisible();
+  await expect(page.getByText('Pick an answer first.')).toBeVisible();
 
   // The scope, then the prediction.
   await page.keyboard.press('Tab');
@@ -96,6 +103,9 @@ test('the lesson has no horizontal overflow and no console errors', async ({ pag
     await expect(shown(page)).toHaveText(shows);
     expect(await overflow(), name).toBeLessThanOrEqual(0);
   }
+  await page.locator('app-build-it summary').click();
+  await expect(page.locator('app-build-it code').first()).toBeVisible();
+  expect(await overflow(), 'solution').toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 
@@ -153,9 +163,11 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
   await page.goto('/');
   const levels = page.getByRole('region', { name: 'Levels' });
   const topics = page.getByRole('region', { name: 'Topics' });
-  await expect(levels.getByText('0 of 37 lessons done')).toBeVisible();
+  await expect(
+    levels.getByText(`0 of ${lessonsOf(deepKnowledge).length} lessons done`),
+  ).toBeVisible();
   await levels.getByRole('link', { name: 'Deep knowledge' }).click();
-  await expect(topics.getByText('0 of 5 lessons done')).toBeVisible();
+  await expect(topics.getByText(`0 of ${beans.lessons.length} lessons done`)).toBeVisible();
   await topics.getByRole('link', { name: 'Beans and scopes' }).click();
 
   await prediction(page, 1).check();
@@ -166,26 +178,77 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
   await page.reload();
   await expect(lessons.getByText('Done', { exact: true })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Deep knowledge' }).click();
-  await expect(topics.getByText('1 of 5 lessons done')).toBeVisible();
+  await expect(topics.getByText(`1 of ${beans.lessons.length} lessons done`)).toBeVisible();
   await page.goto('/');
-  await expect(levels.getByText('1 of 37 lessons done')).toBeVisible();
+  await expect(
+    levels.getByText(`1 of ${lessonsOf(deepKnowledge).length} lessons done`),
+  ).toBeVisible();
 });
 
-test('the lesson list links only the written lesson', async ({ page }) => {
+test('a first done lesson brings up progress on the home page', async ({ page }) => {
+  const total = LEVELS.flatMap(lessonsOf).length;
+  // The next written lesson after the guide one, or else the first other one.
+  const all = LEVELS.flatMap(lessonsOf).filter((item) => item.load);
+  const guide = all.findIndex((item) => item.slug === 'how-many-objects');
+  const next = all[guide + 1] ?? all.find((item) => item.slug !== 'how-many-objects');
+  const yours = page.getByRole('region', { name: 'Your progress' });
+  const home = async () => {
+    await expect(yours.getByText(`1 of ${total} lessons done`)).toBeVisible();
+    const bar = page.getByRole('progressbar', { name: 'Deep knowledge progress' });
+    await expect(bar).toHaveAttribute('value', '1');
+    await expect(bar).toHaveAttribute('max', String(lessonsOf(deepKnowledge).length));
+    await expect(page.getByRole('progressbar')).toHaveCount(1);
+    if (next) {
+      await expect(yours.getByRole('link', { name: `Continue: ${next.title}` })).toBeVisible();
+    } else {
+      await expect(yours.getByText('You have done every lesson written so far.')).toBeVisible();
+      await expect(yours.getByRole('link')).toHaveCount(0);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+  };
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('region', { name: 'Levels' })).toBeVisible();
+  await expect(yours).toHaveCount(0);
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+
+  await page.goto(lesson, { waitUntil: 'networkidle' });
+  await prediction(page, 1).check();
+  await run(page).click();
+  await page.getByRole('link', { name: 'Spring Lab' }).click();
+  await home();
+
+  await page.reload();
+  await home();
+
+  if (next) {
+    await yours.getByRole('link').press('Enter');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(next.title);
+  }
+});
+
+test('the lesson list links only the written lessons', async ({ page }) => {
   await page.goto(lesson);
   const lessons = page.getByRole('navigation', { name: 'Lessons in Beans and scopes' });
 
-  await expect(lessons.getByRole('link')).toHaveCount(1);
-  await expect(lessons.getByRole('link')).toHaveAttribute('aria-current', 'page');
-  await expect(lessons.getByText('Coming soon')).toHaveCount(4);
+  await expect(lessons.getByRole('link')).toHaveCount(written);
+  await expect(lessons.locator('[aria-current="page"]')).toHaveText('One bean, how many objects?');
+  await expect(lessons.getByText('Coming soon')).toHaveCount(comingSoon);
   await expect(lessons.locator('button, [tabindex]')).toHaveCount(0);
 });
 
-for (const url of [
-  '/learn/beans/born-used-destroyed',
-  '/learn/proxies/how-many-objects',
-  '/learn/no-such-level',
-]) {
+// A lesson that is not written yet, for as long as there is one.
+const unwritten = LEVELS.flatMap(topicsOf)
+  .flatMap(({ slug, lessons }) =>
+    lessons.filter((lesson) => !lesson.load).map((lesson) => `/learn/${slug}/${lesson.slug}`),
+  )
+  .slice(0, 1);
+
+for (const url of [...unwritten, '/learn/proxies/how-many-objects', '/learn/no-such-level']) {
   test(`${url} shows the not-found page`, async ({ page }) => {
     const response = await page.goto(url, { waitUntil: 'networkidle' });
 
@@ -207,5 +270,17 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('heading', { name: 'In depth' })).toBeVisible();
     await expect(page.getByText('A bean definition is a recipe')).toBeVisible();
     await expect(page.getByText('public class CartStore').first()).toBeVisible();
+  });
+
+  test('the solution opens and closes without JavaScript', async ({ page }) => {
+    await page.goto(lesson);
+    const solution = page.locator('app-build-it details');
+
+    await expect(solution).not.toHaveAttribute('open');
+    await page.locator('app-build-it summary').click();
+    await expect(solution).toHaveAttribute('open');
+    await expect(solution.getByText('public class VisitCounter')).toBeVisible();
+    await page.locator('app-build-it summary').click();
+    await expect(solution).not.toHaveAttribute('open');
   });
 });

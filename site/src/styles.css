@@ -95,6 +95,11 @@ main:focus {
   transform: none;
 }
 
+/* A lesson's task can take several paragraphs. */
+app-build-it p + p {
+  margin-top: 8px;
+}
+
 .skip {
   position: absolute;
   left: 16px;

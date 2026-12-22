@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LEVELS } from '../curriculum';
 import { Progress } from '../progress';
+import { countDone, lessonsOf } from '../syllabus-progress';
 
 @Component({
   selector: 'app-level-list',
@@ -23,6 +24,13 @@ import { Progress } from '../progress';
               {{ level.total }} lessons, coming soon
             }
           </small>
+          @if (level.done) {
+            <progress
+              [attr.aria-label]="level.title + ' progress'"
+              [max]="level.total"
+              [value]="level.done"
+            ></progress>
+          }
         </li>
       }
     </ol>
@@ -33,14 +41,15 @@ export class LevelList {
   private readonly progress = inject(Progress);
 
   protected readonly levels = computed(() =>
-    LEVELS.map(({ slug, title, summary, groups }) => {
-      const lessons = groups.flatMap((group) => group.topics).flatMap((topic) => topic.lessons);
+    LEVELS.map((level) => {
+      const { slug, title, summary } = level;
+      const lessons = lessonsOf(level);
       return {
         slug,
         title,
         summary,
         started: lessons.some((lesson) => lesson.load),
-        done: lessons.filter((lesson) => this.progress.isDone(lesson.slug)).length,
+        done: countDone(lessons, this.progress.isDone),
         total: lessons.length,
       };
     }),

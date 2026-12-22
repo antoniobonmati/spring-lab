@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { LevelList } from './level-list';
 import { OpeningQuestion } from './opening-question';
+import { YourProgress } from './your-progress';
 
 @Component({
   selector: 'app-home-page',
-  imports: [LevelList, OpeningQuestion],
+  imports: [LevelList, OpeningQuestion, YourProgress],
   template: `
     <app-opening-question />
     <div class="intro">
@@ -14,6 +15,7 @@ import { OpeningQuestion } from './opening-question';
         progress stays in this browser.
       </p>
     </div>
+    <app-your-progress />
     <app-level-list />
   `,
   styles: `

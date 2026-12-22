@@ -1,16 +1,20 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import { InDepth } from './in-depth';
 import {
+  LEFT_PAGE_CODE,
   PANEL_CODE,
   RecordedRun,
+  RIGHT_PAGE_CODE,
   RUNS,
   Scope,
   SCOPES,
   SPRING_BOOT,
   STORE_CODE,
+  VISIT_COUNTER_CODE,
 } from './recorded-run';
 
 interface Result {
@@ -37,7 +41,7 @@ const SCOPE_LINES: Record<Scope, string> = {
 
 @Component({
   selector: 'app-how-many-objects',
-  imports: [CodeSample, Experiment, InDepth],
+  imports: [BuildIt, CodeSample, Experiment, InDepth],
   templateUrl: './how-many-objects.html',
   styleUrl: './how-many-objects.css',
 })
@@ -50,6 +54,9 @@ export class HowManyObjects {
   protected readonly springBoot = SPRING_BOOT;
   protected readonly storeCode = STORE_CODE;
   protected readonly panelCode = PANEL_CODE;
+  protected readonly visitCounterCode = VISIT_COUNTER_CODE;
+  protected readonly leftPageCode = LEFT_PAGE_CODE;
+  protected readonly rightPageCode = RIGHT_PAGE_CODE;
 
   protected readonly scope = signal<Scope>('singleton');
   protected readonly guess = signal<number | null>(null);

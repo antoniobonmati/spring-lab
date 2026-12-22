@@ -25,4 +25,7 @@ export const {
   panel: PANEL_CODE,
   freshPanel: FRESH_PANEL_CODE,
   withoutProxy: WITHOUT_PROXY_CODE,
+  visitCounter: VISIT_COUNTER_CODE,
+  leftPage: LEFT_PAGE_CODE,
+  rightPage: RIGHT_PAGE_CODE,
 } = recording;

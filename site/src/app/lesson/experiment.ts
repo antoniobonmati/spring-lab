@@ -38,7 +38,7 @@ import { Component, input, model, output } from '@angular/core';
         </button>
         <p id="run-hint">
           @if (choice() === null) {
-            Pick a number first.
+            Pick an answer first.
           }
         </p>
       </div>
@@ -50,9 +50,9 @@ import { Component, input, model, output } from '@angular/core';
   `,
   styleUrl: './experiment.css',
 })
-export class Experiment {
+export class Experiment<T extends string | number> {
   readonly question = input.required<string>();
-  readonly choices = input.required<readonly number[]>();
-  readonly choice = model<number | null>(null);
+  readonly choices = input.required<readonly T[]>();
+  readonly choice = model<T | null>(null);
   readonly run = output();
 }

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Progress } from '../../progress';
 import { HowManyObjects } from './how-many-objects';
+import recording from './recording.json';
 
 async function render() {
   const fixture = TestBed.createComponent(HowManyObjects);
@@ -16,6 +17,13 @@ async function render() {
   };
   const run = () => host.querySelector<HTMLButtonElement>('.run');
   return {
+    solution: () => host.querySelector<HTMLDetailsElement>('app-build-it details'),
+    openSolution: () => click('app-build-it summary'),
+    solutionCode: () =>
+      [...host.querySelectorAll('app-build-it details code')].map((code) => code.textContent),
+    solutionMarks: () => all('app-build-it mark'),
+    task: () => clean(host.querySelector('app-build-it .task')),
+    doneWhen: () => clean(host.querySelector('app-build-it .done')),
     choose: (scope: string) => click(`input[name="scope"][value="${scope}"]`),
     predict: (guess: number) => click(`input[name="prediction"][value="${guess}"]`),
     run: () => click('.run'),
@@ -86,7 +94,7 @@ describe('How many objects', () => {
 
     expect(lesson.scope()).toBe('singleton');
     expect(lesson.runDisabled()).toBe(true);
-    expect(lesson.hint()).toBe('Pick a number first.');
+    expect(lesson.hint()).toBe('Pick an answer first.');
     expect(lesson.result()).toBe('');
     expect(lesson.startup()).toBe('?');
     expect(lesson.panel()).toEqual(unknown);
@@ -148,6 +156,33 @@ describe('How many objects', () => {
     expect(lesson.panel()).toEqual(unknown);
     expect(lesson.header()).toEqual(unknown);
     expect(lesson.shown()).toEqual(unknown);
+  });
+
+  it('ends with a task to build, whose hidden solution is the recorded code', async () => {
+    const lesson = await render();
+
+    expect(lesson.task()).toContain('Step 1: make both pages count together.');
+    expect(lesson.task()).toContain('Step 2: add one line so each page has its own count.');
+    expect(lesson.doneWhen()).toContain('/left twice and then /right once');
+    expect(lesson.doneWhen()).toContain('1, 2, 3');
+    expect(lesson.doneWhen()).toContain('1, 2, 1');
+    expect(lesson.solution()?.open).toBe(false);
+    expect(lesson.solutionCode()).toEqual([
+      recording.visitCounter,
+      recording.leftPage,
+      recording.rightPage,
+    ]);
+    expect(lesson.solutionMarks()).toEqual(['@Scope("prototype")']);
+  });
+
+  it('does not count the lesson as done when the solution is opened', async () => {
+    const lesson = await render();
+
+    await lesson.openSolution();
+
+    expect(lesson.solution()?.open).toBe(true);
+    expect(TestBed.inject(Progress).isDone('how-many-objects')).toBe(false);
+    expect(localStorage.getItem('spring-lab:done')).toBeNull();
   });
 
   it('counts the lesson as done on the first run, not before', async () => {
