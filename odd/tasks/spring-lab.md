@@ -17,9 +17,9 @@ Branch: `feat/first-lesson` · Delivery: one reviewed slice at a time, `ask-on-r
 
 ## Tasks
 
-- [ ] T1 (S2, S7, S8) Spring project that runs and records the guide lesson. Route: parent inline. Commit: `feat: record real bean scope runs`.
-- [ ] T2 (S1, S3-S6, S9) Site copied from angular-lab, with the Spring syllabus. Route: parent inline. Commit: `feat: add the site with the Spring syllabus`.
-- [ ] T3 (S2, S5, S7) Guide lesson and opening question, replaying the recording. Route: parent inline. Commit: with T2, because the home page needs the lesson.
+- [x] T1 (S2, S7, S8) Spring project that runs and records the guide lesson. Route: parent inline. Commit: `feat: record real bean scope runs`.
+- [x] T2 (S1, S3-S6, S9) Site copied from angular-lab, with the Spring syllabus. Route: parent inline; tests and docs by gentle-ai-worker (context backstop). Commit: `feat: add the site with the Spring syllabus and guide lesson`.
+- [x] T3 (S2, S5, S7) Guide lesson and opening question, replaying the recording. Route: parent inline. Commit: with T2, because the home page needs the lesson.
 - [ ] T4 (S9) The owner reviews the syllabus and the lesson format.
 - [ ] T5 (S5) "Now build it" at the end of lessons, once angular-lab's version is finished.
 - [ ] T6 The remaining lessons, First steps topic by topic. Waits for T4.
@@ -30,3 +30,6 @@ Branch: `feat/first-lesson` · Delivery: one reviewed slice at a time, `ask-on-r
 - L1 (original request, verbatim): "i want the same in doing for angular lab but for springboot"
 - L2 (owner answers, verbatim): "Recorded real runs (Recommended)"; "New repo: spring-lab (Recommended)"; "Basic Java (Recommended)".
 - L3: The site starts from angular-lab commit b454a87. Its uncommitted "Now build it" work was left out.
+- L4: T1 to T3 checked: 7 JUnit tests on JDK 27 (compiled for 25); lint clean, 33 unit tests, 6 prerendered routes and 46 Playwright tests at 390 and 1440 px on Node 24.22.3. Real runs: singleton 1 object (header shows 1, 2, 3), prototype 2 (0, 0, 0), request 3 (1, 1, 1). Playwright uses port 4700 so it never meets angular-lab's 4600. The Angular favicon was replaced. Not checked: screen readers, Safari, Firefox, real phones.
+- L5: The slice is far past 400 lines because it copies the site, its lock file and the Maven wrapper; the slice boundary is this branch.
+- L6: Syllabus proposed: First steps 33 lessons, Consolidation 35, Deep knowledge 37. Next step: the owner reviews it and the guide lesson (T4).
