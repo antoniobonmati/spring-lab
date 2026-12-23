@@ -37,8 +37,8 @@ async function render() {
     shown: () => all('li output'),
     verdict: () => clean(host.querySelector('.why[aria-live="polite"] h2')),
     result: () => clean(host.querySelector('.why[aria-live="polite"]')),
-    config: () => clean(host.querySelector('.code app-code-sample code')),
-    marked: () => all('.code mark'),
+    config: () => clean(host.querySelector('app-code-behind app-code-sample code')),
+    marked: () => all('app-code-behind mark'),
   };
 }
 

@@ -13,6 +13,8 @@ external requests, and no UI, animation or state library.
 - The results and the code of a lesson's runs come from its `recording.json`, never typed into the
   site. `./mvnw test` in `runs/` writes it; never edit it by hand. Commit it with the code that
   produced it.
+- A test that calls a web server on a random port starts it with `--server.address=127.0.0.1` and
+  calls `127.0.0.1`: another program may already hold that port there.
 
 ## Angular practices
 
@@ -32,6 +34,8 @@ These apply to `site/`. Visitors are never shown its code, but keep it idiomatic
   available when its entry has `load`; an unavailable lesson is never a link.
 - A lesson lives in `src/app/lessons/<slug>/` and is built from the pieces in `src/app/lesson/`.
   "Adding a lesson" and "Structure" in `README.md` say how.
+- Use those pieces. Add a new shared one only when two lessons need it, and never a second version
+  of an existing one.
 - Colours come from the tokens in `src/styles.css` and must work in both themes.
 - Keep `inlineCritical` off in `angular.json`: inlined CSS drops the saved-theme rules.
 

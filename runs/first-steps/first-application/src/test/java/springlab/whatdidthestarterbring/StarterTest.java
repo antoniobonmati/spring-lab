@@ -103,10 +103,10 @@ class StarterTest {
 
     /** "Now build it": a record comes back as JSON, with a library nobody asked for by name. */
     private static String book() throws Exception {
-        try (var app = new SpringApplicationBuilder(HelloApplication.class).run("--server.port=0");
+        try (var app = new SpringApplicationBuilder(HelloApplication.class).run("--server.address=127.0.0.1", "--server.port=0");
                 var http = HttpClient.newHttpClient()) {
             var request = HttpRequest.newBuilder(URI.create(
-                            "http://localhost:" + app.getEnvironment().getProperty("local.server.port") + "/book"))
+                            "http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port") + "/book"))
                     .build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
             assertThat(response.statusCode()).isEqualTo(200);

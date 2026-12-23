@@ -5,24 +5,13 @@
       Then three visitors send one request each: the panel adds an apple and the header shows how
       many there are. Choose the scope, then predict how many CartStore objects Spring creates.
     </p>
-    <fieldset>
-      <legend>CartStore is a bean with scope</legend>
-      @for (option of scopes; track option) {
-        <label>
-          <input
-            type="radio"
-            name="scope"
-            [value]="option"
-            [checked]="scope() === option"
-            (change)="choose(option)"
-          />
-          {{ option }}
-          @if (option === 'singleton') {
-            <small>the default</small>
-          }
-        </label>
-      }
-    </fieldset>
+    <app-setting
+      legend="CartStore is a bean with scope"
+      name="scope"
+      [options]="scopes"
+      [value]="scope()"
+      (valueChange)="choose($event)"
+    />
   </div>
 
   <div stage>
@@ -73,16 +62,77 @@
   }
 </app-experiment>
 
-<section class="code" aria-labelledby="code-title">
-  <h2 id="code-title">The code behind it</h2>
-  <div>
-    <app-code-sample [code]="configCode()" [mark]="scopeLine()" />
-    <app-code-sample [code]="storeCode" />
-    <app-code-sample [code]="panelCode" mark="CartPanel(CartStore cart)" />
-  </div>
-</section>
+<app-code-behind>
+  <app-code-sample [code]="configCode()" [mark]="scopeLine()" />
+  <app-code-sample [code]="storeCode" />
+  <app-code-sample [code]="panelCode" mark="CartPanel(CartStore cart)" />
+</app-code-behind>
 
-<app-in-depth />
+<app-deep-dive>
+  <section>
+    <h3>A scope answers “the same one, or a new one?”</h3>
+    <p>
+      A bean definition is a recipe. The scope tells Spring what to do when something asks for the
+      bean: hand over the object it already has, or make another.
+    </p>
+  </section>
+
+  <section>
+    <h3>Singleton does not mean one per program</h3>
+    <p>
+      It means one for each bean definition in each container. Two <code>@Bean</code> methods that
+      return a <code>CartStore</code> give two objects, and so do two application contexts in the
+      same test run.
+    </p>
+  </section>
+
+  <section>
+    <h3>A constructor asks only once</h3>
+    <p>
+      <code>CartPanel</code> is a singleton, so its constructor runs once and it keeps the prototype
+      it got for as long as it lives. To get a new one each time, ask each time, through an
+      <code>ObjectProvider</code>.
+    </p>
+    <app-code-sample [code]="freshPanelCode" mark="carts.getObject()" />
+  </section>
+
+  <section>
+    <h3>What a request-scoped bean really injects</h3>
+    <p>
+      At startup there is no request, but the constructor needs something. With
+      <code>@RequestScope</code> Spring injects a proxy: an object that looks like a
+      <code>CartStore</code> and passes each call to the store of the current request. Outside a
+      request, calling it fails.
+    </p>
+    <p>Set the scope by name, with no proxy, and the application does not start.</p>
+    <app-code-sample [code]="withoutProxyCode" [mark]="'@Scope(&quot;request&quot;)'" />
+  </section>
+
+  <section>
+    <h3>Spring does not close prototypes</h3>
+    <p>
+      When the application stops, Spring calls <code>close()</code> on its singletons. It does not
+      close the prototypes it made, so whoever asked for one has to do it.
+    </p>
+  </section>
+
+  <section>
+    <h3>When one object is a bug</h3>
+    <p>
+      A singleton with data about one visitor in a field shows it to everybody, as the first run
+      did. Requests also run on different threads at the same time, and an
+      <code>ArrayList</code> is not safe for that. Keep singletons free of visitor data.
+    </p>
+  </section>
+
+  <section>
+    <h3>When one object is what you want</h3>
+    <p>
+      Almost always. Controllers, services and repositories hold only what they need to work, not
+      whose request it is, so one of each serves everybody. That is why singleton is the default.
+    </p>
+  </section>
+</app-deep-dive>
 
 <app-build-it>
   <ng-container task>

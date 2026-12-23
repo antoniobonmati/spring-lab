@@ -90,13 +90,6 @@ h2 {
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
 /* Phones: the tree becomes an indented list. */
 @media (max-width: 860px) {
   .trunk,

@@ -1,8 +1,3 @@
-/* No box of its own: the parts are placed by the grid of the lesson page. */
-:host {
-  display: contents;
-}
-
 .terminals {
   display: grid;
   gap: 14px;

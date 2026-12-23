@@ -3,6 +3,7 @@ package springlab.readthestartuplog;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -115,6 +116,7 @@ class StartupLogTest {
                         System.getProperty("java.class.path"),
                         HelloApplication.class.getName(),
                         argument,
+                        "--server.address=127.0.0.1",
                         "--spring.application.name=hello",
                         "--spring.output.ansi.enabled=never")
                 .redirectErrorStream(true)
@@ -131,13 +133,13 @@ class StartupLogTest {
     }
 
     private static int freePort() throws IOException {
-        try (var socket = new ServerSocket(0)) {
+        try (var socket = new ServerSocket(0, 0, InetAddress.getByName("127.0.0.1"))) {
             return socket.getLocalPort();
         }
     }
 
     private static int status(int port) throws Exception {
-        var address = URI.create("http://localhost:" + port + "/");
+        var address = URI.create("http://127.0.0.1:" + port + "/");
         try (var http = HttpClient.newHttpClient()) {
             return http.send(HttpRequest.newBuilder(address).build(), HttpResponse.BodyHandlers.discarding())
                     .statusCode();

@@ -38,9 +38,9 @@ class BuildItTest {
     }
 
     private static List<String> visitLeftLeftRight(SpringApplicationBuilder builder) throws Exception {
-        try (var app = builder.run("--server.port=0");
+        try (var app = builder.run("--server.address=127.0.0.1", "--server.port=0");
                 var http = HttpClient.newHttpClient()) {
-            String root = "http://localhost:" + app.getEnvironment().getProperty("local.server.port");
+            String root = "http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port");
             List<String> shown = new ArrayList<>();
             for (String page : List.of("/left", "/left", "/right")) {
                 var get = HttpRequest.newBuilder(URI.create(root + page)).build();

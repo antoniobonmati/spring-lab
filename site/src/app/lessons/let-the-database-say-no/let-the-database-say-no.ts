@@ -1,14 +1,16 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
-import { Variant, VariantPicker } from '../../lesson/variant-picker';
+import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
 type Version = keyof typeof recording.runs;
 
-const VERSIONS: readonly Variant<Version>[] = [
+const VERSIONS: readonly SettingOption<Version>[] = [
   { value: 'check', label: 'checks, then saves' },
   { value: 'transaction', label: 'does both in one @Transactional method' },
   { value: 'unique', label: 'also has a UNIQUE column' },
@@ -47,9 +49,9 @@ const accounts = (count: number) => `${count} ${count === 1 ? 'account' : 'accou
 
 @Component({
   selector: 'app-let-the-database-say-no',
-  imports: [BuildIt, CodeSample, Experiment, VariantPicker],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment, Setting],
   templateUrl: './let-the-database-say-no.html',
-  styleUrls: ['../../lesson/lesson-body.css', './let-the-database-say-no.css'],
+  styleUrls: ['../../lesson/lesson.css', './let-the-database-say-no.css'],
 })
 export class LetTheDatabaseSayNo {
   readonly slug = input.required<string>();

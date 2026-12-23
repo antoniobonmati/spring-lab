@@ -26,7 +26,7 @@
   color: var(--soft);
 }
 
-h3 {
+[stage] h3 {
   font-size: 1.05rem;
 }
 
@@ -74,13 +74,6 @@ ul {
 .never .call {
   flex: 1 1 6rem;
   color: var(--soft);
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
 }
 
 @media (max-width: 860px) {

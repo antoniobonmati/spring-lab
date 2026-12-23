@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { expectNoSidewaysScroll } from './lesson-checks';
 import { LEVELS, lessonsOf, topicsOnPage } from './registry';
 
 const bodyBackground = (page: Page) =>
@@ -16,17 +17,13 @@ test('home answers the opening question by keyboard', async ({ page }) => {
 });
 
 test('home has no horizontal overflow', async ({ page }) => {
-  const overflow = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  expect(await overflow()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page, 'before an answer');
 
   await page.getByRole('button', { name: '1', exact: true }).click();
   await expect(page.locator('[aria-live="polite"]')).toContainText('not one');
-  expect(await overflow()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page, 'with the answer');
 });
 
 test('each level card holds all its text', async ({ page }) => {
@@ -44,11 +41,7 @@ for (const level of LEVELS) {
   test(`the ${level.slug} page has no horizontal overflow`, async ({ page }) => {
     await page.goto(`/learn/${level.slug}`);
     await expect(page.getByRole('region', { name: 'Topics' })).toBeVisible();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      ),
-    ).toBeLessThanOrEqual(0);
+    await expectNoSidewaysScroll(page, level.slug);
   });
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { consoleProblems, expectNoOverflow } from './lesson-checks';
+import { consoleProblems, expectNoSidewaysScroll } from '../lesson-checks';
 
 test('every change can be run by keyboard, without overflow or console errors', async ({
   page,
@@ -14,7 +14,7 @@ test('every change can be run by keyboard, without overflow or console errors', 
   const column = page.getByRole('radio', { name: 'add a price column inside V1' });
   await expect(column).toBeChecked();
   await expect(run).toBeDisabled();
-  await expectNoOverflow(page, 'before the run');
+  await expectNoSidewaysScroll(page, 'before the run');
 
   // What changed, then the prediction.
   await column.focus();
@@ -28,7 +28,7 @@ test('every change can be run by keyboard, without overflow or console errors', 
   await page.keyboard.press('Enter');
   await expect(answer).toContainText('Right: it does not start.');
   await expect(what).toContainText('The application did not start.');
-  await expectNoOverflow(page, 'column in V1');
+  await expectNoSidewaysScroll(page, 'column in V1');
 
   await column.focus();
   await page.keyboard.press('ArrowDown');
@@ -38,7 +38,7 @@ test('every change can be run by keyboard, without overflow or console errors', 
   await expect(run).toBeEnabled();
   await run.press('Enter');
   await expect(answer).toContainText('In fact it does not start.');
-  await expectNoOverflow(page, 'comment in V1');
+  await expectNoSidewaysScroll(page, 'comment in V1');
 
   await page.getByRole('radio', { name: 'add the column in a new file, V2' }).check();
   await expect(run).toBeDisabled();
@@ -47,10 +47,10 @@ test('every change can be run by keyboard, without overflow or console errors', 
   await expect(answer).toContainText('Right: it starts, with the new column.');
   await expect(what).toContainText('The application started.');
   await expect(what.getByRole('listitem').filter({ hasText: 'price' }).last()).toBeVisible();
-  await expectNoOverflow(page, 'new file');
+  await expectNoSidewaysScroll(page, 'new file');
 
   await page.locator('app-build-it summary').click();
   await expect(page.locator('app-build-it code').first()).toBeVisible();
-  await expectNoOverflow(page, 'solution');
+  await expectNoSidewaysScroll(page, 'solution');
   expect(problems).toEqual([]);
 });

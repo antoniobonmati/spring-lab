@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import recording from './recording.json';
@@ -17,9 +19,9 @@ const annotationsOf = (code: string) => code.match(/@\w+(\(.*\))?/g) ?? [];
 
 @Component({
   selector: 'app-one-class-one-job',
-  imports: [BuildIt, CodeSample, Experiment],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment],
   templateUrl: './one-class-one-job.html',
-  styleUrls: ['../../lesson/lesson-text.css', './one-class-one-job.css'],
+  styleUrls: ['../../lesson/lesson.css', './one-class-one-job.css'],
 })
 export class OneClassOneJob {
   readonly slug = input.required<string>();

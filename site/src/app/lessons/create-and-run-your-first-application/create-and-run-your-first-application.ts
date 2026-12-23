@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import recording from './recording.json';
@@ -19,9 +21,9 @@ type Place = keyof typeof PLACES;
 
 @Component({
   selector: 'app-create-and-run-your-first-application',
-  imports: [BuildIt, CodeSample, Experiment],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment],
   templateUrl: './create-and-run-your-first-application.html',
-  styleUrls: ['../../lesson/lesson-text.css', './create-and-run-your-first-application.css'],
+  styleUrls: ['../../lesson/lesson.css', './create-and-run-your-first-application.css'],
 })
 export class CreateAndRunYourFirstApplication {
   readonly slug = input.required<string>();

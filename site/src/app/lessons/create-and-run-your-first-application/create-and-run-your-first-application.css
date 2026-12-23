@@ -1,8 +1,3 @@
-/* No box of its own: the parts are placed by the grid of the lesson page. */
-:host {
-  display: contents;
-}
-
 .project ul {
   display: flex;
   flex-wrap: wrap;
@@ -60,7 +55,7 @@
   font-weight: 700;
 }
 
-.status {
+.reply-status {
   padding: 8px 14px;
   border-top: 2px solid var(--line);
   color: var(--soft);
@@ -109,6 +104,22 @@ output[data-status='200'] {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
+}
+
+/* "Do it on your computer", between the experiment and the code. */
+.block {
+  grid-column: 1 / -1;
+  margin-top: 40px;
+}
+
+.block h2 {
+  margin-bottom: 12px;
+  font-size: 1.35rem;
+}
+
+.block p {
+  max-width: 42rem;
+  margin-bottom: 12px;
 }
 
 .steps {

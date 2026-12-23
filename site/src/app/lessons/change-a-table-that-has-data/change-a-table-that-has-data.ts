@@ -1,14 +1,16 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
-import { Variant, VariantPicker } from '../../lesson/variant-picker';
+import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
 type Migration = keyof typeof recording.runs;
 
-const MIGRATIONS: readonly Variant<Migration>[] = [
+const MIGRATIONS: readonly SettingOption<Migration>[] = [
   { value: 'notNull', label: 'only NOT NULL' },
   { value: 'withDefault', label: 'NOT NULL, with a default' },
   { value: 'fill', label: 'add, fill, then require' },
@@ -48,9 +50,9 @@ function outcomeOf(migration: Migration): Outcome {
 
 @Component({
   selector: 'app-change-a-table-that-has-data',
-  imports: [BuildIt, CodeSample, Experiment, VariantPicker],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment, Setting],
   templateUrl: './change-a-table-that-has-data.html',
-  styleUrls: ['../../lesson/lesson-body.css', './change-a-table-that-has-data.css'],
+  styleUrls: ['../../lesson/lesson.css', './change-a-table-that-has-data.css'],
 })
 export class ChangeATableThatHasData {
   readonly slug = input.required<string>();

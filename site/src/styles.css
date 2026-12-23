@@ -168,3 +168,11 @@ app-build-it p + p {
     animation: none !important;
   }
 }
+
+/* Global, because Angular scopes a component's keyframes to the file that declares them. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

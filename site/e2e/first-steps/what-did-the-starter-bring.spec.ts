@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { consoleProblems, expectNoSidewaysScroll } from './lesson-checks';
+import { consoleProblems, expectNoSidewaysScroll } from '../lesson-checks';
 
 const lesson = '/learn/first-application/what-did-the-starter-bring';
 

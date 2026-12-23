@@ -86,18 +86,18 @@ class OneJobTest {
     @Test
     void theSolutionAnswersTheSameWithThreeClasses() throws Exception {
         var builder = new SpringApplicationBuilder(Web.class, springlab.oneclassonejob.buildit.HelloController.class);
-        try (var app = builder.run("--server.port=0")) {
+        try (var app = builder.run("--server.address=127.0.0.1", "--server.port=0")) {
             assertThat(hello(app)).isEqualTo("Hello, Ada and Grace!");
         }
     }
 
     private static ConfigurableApplicationContext start(SpringApplication.Augmented main) {
-        return main.run("--server.port=0").getApplicationContext();
+        return main.run("--server.address=127.0.0.1", "--server.port=0").getApplicationContext();
     }
 
     private static String hello(ConfigurableApplicationContext app) throws Exception {
         var address = URI.create(
-                "http://localhost:" + app.getEnvironment().getProperty("local.server.port") + "/hello");
+                "http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port") + "/hello");
         try (var http = HttpClient.newHttpClient()) {
             var response = http.send(HttpRequest.newBuilder(address).build(), HttpResponse.BodyHandlers.ofString());
             assertThat(response.statusCode()).isEqualTo(200);

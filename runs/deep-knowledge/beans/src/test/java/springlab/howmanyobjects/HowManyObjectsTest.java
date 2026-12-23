@@ -68,12 +68,12 @@ class HowManyObjectsTest {
     }
 
     private static Run run(Class<?> store) throws Exception {
-        try (var app = new SpringApplicationBuilder(CartApp.class, store).run("--server.port=0");
+        try (var app = new SpringApplicationBuilder(CartApp.class, store).run("--server.address=127.0.0.1", "--server.port=0");
                 var http = HttpClient.newHttpClient()) {
             AtomicInteger created = app.getBean(AtomicInteger.class);
             int createdAtStartup = created.get();
             var address = URI.create(
-                    "http://localhost:" + app.getEnvironment().getProperty("local.server.port") + "/cart");
+                    "http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port") + "/cart");
             var post = HttpRequest.newBuilder(address)
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();

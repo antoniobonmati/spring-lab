@@ -39,7 +39,7 @@
           <p>?</p>
         }
       </div>
-      <p class="status">
+      <p class="reply-status">
         Status <output [attr.data-status]="page()?.status">{{ page()?.status ?? '?' }}</output>
       </p>
     </section>
@@ -110,60 +110,54 @@
   </ol>
 </section>
 
-<section class="block" aria-labelledby="code-title">
-  <h2 id="code-title">The code behind it</h2>
-  <p>
+<app-code-behind>
+  <p intro>
     The words that start with <code>&#64;</code> are <b>annotations</b>: labels that Spring reads.
     The first file came with the project. <code>&#64;SpringBootApplication</code> marks the class
     that starts it.
   </p>
-  <p>
+  <p intro>
     The second file is the new one. Put it in the same folder, then stop the program and run it
     again. <code>&#64;RestController</code> says that this class answers requests, and that what a
     method returns is the response. Such a class is called a <b>controller</b>.
     <code>&#64;GetMapping("/hello")</code> says which address. Your editor adds the
     <code>import</code> lines, which are not shown here.
   </p>
-  <div class="samples">
-    <app-code-sample [code]="applicationCode" [mark]="'@SpringBootApplication'" />
-    <app-code-sample [code]="controllerCode" [mark]="'@GetMapping(&quot;/hello&quot;)'" />
-  </div>
-</section>
+  <app-code-sample [code]="applicationCode" [mark]="'@SpringBootApplication'" />
+  <app-code-sample [code]="controllerCode" [mark]="'@GetMapping(&quot;/hello&quot;)'" />
+</app-code-behind>
 
-<section class="block" aria-labelledby="depth-title">
-  <h2 id="depth-title">In depth</h2>
-  <div class="depth">
-    <section>
-      <h3><code>main</code> ends, the program does not</h3>
-      <p>
-        <code>SpringApplication.run</code> starts the server and returns. The server keeps running
-        on its own, so the program stays alive until you stop it.
-      </p>
-    </section>
-    <section>
-      <h3>You installed no web server</h3>
-      <p>
-        It is inside your project. It is called Tomcat, and it came as a library. Running your class
-        runs the server too.
-      </p>
-    </section>
-    <section>
-      <h3>8080 is only the usual port</h3>
-      <p>
-        A new project listens on 8080 because nothing says otherwise. A setting can move it, and
-        only one program can use a port at a time.
-      </p>
-    </section>
-    <section>
-      <h3>The error page is for browsers</h3>
-      <p>
-        “Whitelabel Error Page” is Spring Boot’s plain page for errors. A program that does not ask
-        for a page gets the same 404 as data, written as JSON: a text format that programs read
-        easily.
-      </p>
-    </section>
-  </div>
-</section>
+<app-deep-dive>
+  <section>
+    <h3><code>main</code> ends, the program does not</h3>
+    <p>
+      <code>SpringApplication.run</code> starts the server and returns. The server keeps running on
+      its own, so the program stays alive until you stop it.
+    </p>
+  </section>
+  <section>
+    <h3>You installed no web server</h3>
+    <p>
+      It is inside your project. It is called Tomcat, and it came as a library. Running your class
+      runs the server too.
+    </p>
+  </section>
+  <section>
+    <h3>8080 is only the usual port</h3>
+    <p>
+      A new project listens on 8080 because nothing says otherwise. A setting can move it, and only
+      one program can use a port at a time.
+    </p>
+  </section>
+  <section>
+    <h3>The error page is for browsers</h3>
+    <p>
+      “Whitelabel Error Page” is Spring Boot’s plain page for errors. A program that does not ask
+      for a page gets the same 404 as data, written as JSON: a text format that programs read
+      easily.
+    </p>
+  </section>
+</app-deep-dive>
 
 <app-build-it>
   <ng-container task>

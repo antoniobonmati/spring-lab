@@ -4,9 +4,10 @@ import { Component, ViewEncapsulation } from '@angular/core';
 @Component({
   selector: 'app-deep-dive',
   template: `
-    <h2>In depth</h2>
+    <h2 id="depth-title">In depth</h2>
     <div class="columns"><ng-content /></div>
   `,
+  host: { role: 'region', 'aria-labelledby': 'depth-title' },
   // The sections belong to the lesson, so the rules start at this element instead.
   encapsulation: ViewEncapsulation.None,
   styles: `

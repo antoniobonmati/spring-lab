@@ -38,7 +38,7 @@ async function render() {
       [...host.querySelectorAll('[aria-labelledby="code-title"] app-code-sample code')].map(
         (code) => code.textContent,
       ),
-    wholeLine: () => host.querySelector('.depth app-code-sample code')?.textContent,
+    wholeLine: () => host.querySelector('app-deep-dive app-code-sample code')?.textContent,
     solutionCode: () =>
       [...host.querySelectorAll('app-build-it details app-code-sample code')].map(
         (code) => code.textContent,

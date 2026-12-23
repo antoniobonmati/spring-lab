@@ -1,6 +1,7 @@
+// What every lesson page must hold to, in the browser.
 import { expect, Page } from '@playwright/test';
 
-/** Collects what the page complains about, from before it loads. */
+/** Collects what the console complains about, from now on. */
 export function consoleProblems(page: Page): string[] {
   const problems: string[] = [];
   page.on('console', (message) => {
@@ -10,7 +11,7 @@ export function consoleProblems(page: Page): string[] {
   return problems;
 }
 
-export async function expectNoOverflow(page: Page, when: string) {
+export async function expectNoSidewaysScroll(page: Page, when: string): Promise<void> {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

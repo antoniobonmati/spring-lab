@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import recording from './recording.json';
@@ -53,9 +55,9 @@ const MEANINGS: readonly (readonly [piece: string, meaning: string])[] = [
 
 @Component({
   selector: 'app-read-the-startup-log',
-  imports: [BuildIt, CodeSample, Experiment],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment],
   templateUrl: './read-the-startup-log.html',
-  styleUrls: ['../../lesson/lesson-text.css', './read-the-startup-log.css'],
+  styleUrls: ['../../lesson/lesson.css', './read-the-startup-log.css'],
 })
 export class ReadTheStartupLog {
   readonly slug = input.required<string>();

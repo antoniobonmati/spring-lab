@@ -45,9 +45,9 @@ class InDepthTest {
     @Test
     void aRequestStoreIsCreatedWhenItsRequestFirstUsesIt() throws Exception {
         try (var app = new SpringApplicationBuilder(CartApp.class, RequestStore.class, FirstUse.class)
-                        .run("--server.port=0");
+                        .run("--server.address=127.0.0.1", "--server.port=0");
                 var http = HttpClient.newHttpClient()) {
-            var get = HttpRequest.newBuilder(URI.create("http://localhost:"
+            var get = HttpRequest.newBuilder(URI.create("http://127.0.0.1:"
                             + app.getEnvironment().getProperty("local.server.port") + "/first-use"))
                     .build();
             assertThat(http.send(get, HttpResponse.BodyHandlers.ofString()).body()).isEqualTo("[0,1]");
@@ -69,9 +69,9 @@ class InDepthTest {
     @Test
     void requestsAtTheSameTimeRunOneControllerOnDifferentThreads() throws Exception {
         try (var app = new SpringApplicationBuilder(CartApp.class, SingletonStore.class, Meeting.class)
-                        .run("--server.port=0");
+                        .run("--server.address=127.0.0.1", "--server.port=0");
                 var http = HttpClient.newHttpClient()) {
-            var get = HttpRequest.newBuilder(URI.create("http://localhost:"
+            var get = HttpRequest.newBuilder(URI.create("http://127.0.0.1:"
                             + app.getEnvironment().getProperty("local.server.port") + "/thread"))
                     .build();
             var first = http.sendAsync(get, HttpResponse.BodyHandlers.ofString());

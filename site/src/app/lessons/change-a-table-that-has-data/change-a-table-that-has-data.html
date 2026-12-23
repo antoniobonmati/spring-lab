@@ -10,11 +10,12 @@
       country, so you write <b>V2__add_country.sql</b>.
     </p>
     <p>Your tests run the migrations on an empty database. They pass with all three versions.</p>
-    <app-variant-picker
+    <app-setting
       legend="V2 says"
-      [variants]="migrations"
-      [selected]="migration()"
-      (picked)="choose($event)"
+      name="variant"
+      [options]="migrations"
+      [value]="migration()"
+      (valueChange)="choose($event)"
     />
     <figure>
       <figcaption>{{ run().v2.file }}</figcaption>
@@ -82,80 +83,74 @@
   }
 </app-experiment>
 
-<section class="code" aria-labelledby="code-title">
-  <h2 id="code-title">The code behind it</h2>
-  <div>
-    <figure>
-      <figcaption>{{ recording.v1.file }}, the table before V2</figcaption>
-      <app-code-sample [code]="recording.v1.sql" mark="create table customer" />
-    </figure>
-    <figure>
-      <figcaption>The three customers, added after V1 and before V2</figcaption>
-      <app-code-sample [code]="recording.customers" />
-    </figure>
-  </div>
-</section>
+<app-code-behind>
+  <figure>
+    <figcaption>{{ recording.v1.file }}, the table before V2</figcaption>
+    <app-code-sample [code]="recording.v1.sql" mark="create table customer" />
+  </figure>
+  <figure>
+    <figcaption>The three customers, added after V1 and before V2</figcaption>
+    <app-code-sample [code]="recording.customers" />
+  </figure>
+</app-code-behind>
 
-<section class="in-depth" aria-labelledby="in-depth-title">
-  <h2 id="in-depth-title">In depth</h2>
-  <div>
-    <section>
-      <h3>A failed file leaves nothing behind</h3>
-      <p>
-        On PostgreSQL, Flyway runs a migration in a transaction. If the second statement of a file
-        fails, the first is undone, and the history gets no row.
-      </p>
-      <p>So you may correct that file and start again. It never ran there.</p>
-    </section>
+<app-deep-dive>
+  <section>
+    <h3>A failed file leaves nothing behind</h3>
+    <p>
+      On PostgreSQL, Flyway runs a migration in a transaction. If the second statement of a file
+      fails, the first is undone, and the history gets no row.
+    </p>
+    <p>So you may correct that file and start again. It never ran there.</p>
+  </section>
 
-    <section>
-      <h3>One row you forgot</h3>
-      <p>
-        Add, fill and require is strict. A customer from a city your update does not name keeps an
-        empty country, the last statement fails, and the whole file is undone. That is better than a
-        wrong value.
-      </p>
-    </section>
+  <section>
+    <h3>One row you forgot</h3>
+    <p>
+      Add, fill and require is strict. A customer from a city your update does not name keeps an
+      empty country, the last statement fails, and the whole file is undone. That is better than a
+      wrong value.
+    </p>
+  </section>
 
-    <section>
-      <h3>A default stays</h3>
-      <p>
-        After the second version, an insert without a country is accepted and says
-        <code>unknown</code>. After the third, the same insert is refused. Keep a default only when
-        it is what a new row should get.
-      </p>
-    </section>
+  <section>
+    <h3>A default stays</h3>
+    <p>
+      After the second version, an insert without a country is accepted and says
+      <code>unknown</code>. After the third, the same insert is refused. Keep a default only when it
+      is what a new row should get.
+    </p>
+  </section>
 
-    <section>
-      <h3>Test a migration against rows</h3>
-      <p>
-        Start with the old migrations, insert rows that look like the real ones, then start with the
-        new one. This page was recorded that way, and only the runs with rows could tell the three
-        versions apart.
-      </p>
-    </section>
+  <section>
+    <h3>Test a migration against rows</h3>
+    <p>
+      Start with the old migrations, insert rows that look like the real ones, then start with the
+      new one. This page was recorded that way, and only the runs with rows could tell the three
+      versions apart.
+    </p>
+  </section>
 
-    <section>
-      <h3>Renaming a column is two releases</h3>
-      <p>
-        A query that uses the old name fails as soon as the column is renamed. While you deploy, the
-        old version of your application may still be running.
-      </p>
-      <p>
-        Add the new column and copy the data. Deploy code that uses it. Drop the old column in a
-        later release.
-      </p>
-    </section>
+  <section>
+    <h3>Renaming a column is two releases</h3>
+    <p>
+      A query that uses the old name fails as soon as the column is renamed. While you deploy, the
+      old version of your application may still be running.
+    </p>
+    <p>
+      Add the new column and copy the data. Deploy code that uses it. Drop the old column in a later
+      release.
+    </p>
+  </section>
 
-    <section>
-      <h3>When a default is enough</h3>
-      <p>
-        If every old row really has the same value, such as <code>false</code> for a new flag, write
-        one statement with a default. The three steps are for values that differ from row to row.
-      </p>
-    </section>
-  </div>
-</section>
+  <section>
+    <h3>When a default is enough</h3>
+    <p>
+      If every old row really has the same value, such as <code>false</code> for a new flag, write
+      one statement with a default. The three steps are for values that differ from row to row.
+    </p>
+  </section>
+</app-deep-dive>
 
 <app-build-it>
   <ng-container task>

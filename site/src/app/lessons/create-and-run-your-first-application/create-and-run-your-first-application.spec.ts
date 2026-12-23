@@ -31,7 +31,7 @@ async function render() {
     files: () => all('.project li'),
     address: () => clean(host.querySelector('.address')),
     page: () => all('.page p'),
-    status: () => clean(host.querySelector('.status output')),
+    status: () => clean(host.querySelector('.reply-status output')),
     verdict: () => clean(host.querySelector('.why[aria-live="polite"] h2')),
     result: () => clean(host.querySelector('.why[aria-live="polite"]')),
     code: () =>

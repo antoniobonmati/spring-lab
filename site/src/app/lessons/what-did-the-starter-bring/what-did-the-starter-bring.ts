@@ -1,6 +1,8 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import recording from './recording.json';
@@ -25,9 +27,9 @@ const SHELF_NOTES: Record<string, { readonly title: string; readonly why: string
 
 @Component({
   selector: 'app-what-did-the-starter-bring',
-  imports: [BuildIt, CodeSample, Experiment],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment],
   templateUrl: './what-did-the-starter-bring.html',
-  styleUrls: ['../../lesson/lesson-text.css', './what-did-the-starter-bring.css'],
+  styleUrls: ['../../lesson/lesson.css', './what-did-the-starter-bring.css'],
 })
 export class WhatDidTheStarterBring {
   readonly slug = input.required<string>();

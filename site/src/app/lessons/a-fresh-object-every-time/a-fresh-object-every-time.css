@@ -27,7 +27,7 @@
   border-radius: 14px;
 }
 
-h3 {
+[stage] h3 {
   font-size: 1.05rem;
 }
 
@@ -94,11 +94,4 @@ output {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
 }

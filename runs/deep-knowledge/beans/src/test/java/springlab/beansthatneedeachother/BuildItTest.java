@@ -36,9 +36,9 @@ class BuildItTest {
     void step2WithLazyItStartsAndAnswers() throws Exception {
         try (var app = new SpringApplicationBuilder(
                                 App.class, OrderService.class, InvoiceService.class, OrderController.class)
-                        .run("--server.port=0");
+                        .run("--server.address=127.0.0.1", "--server.port=0");
                 var http = HttpClient.newHttpClient()) {
-            var get = HttpRequest.newBuilder(URI.create("http://localhost:"
+            var get = HttpRequest.newBuilder(URI.create("http://127.0.0.1:"
                             + app.getEnvironment().getProperty("local.server.port") + "/orders/1/invoice"))
                     .build();
             assertThat(http.send(get, HttpResponse.BodyHandlers.ofString()).body())

@@ -33,6 +33,9 @@ npm ci
 npx playwright install chromium
 ```
 
+`./mvnw test` in `runs/` also needs Docker: the Consolidation lessons run against PostgreSQL in a
+container. The site does not need it.
+
 ## Commands
 
 In `runs/`, the Spring code of the lessons:
@@ -94,8 +97,12 @@ site/                      Angular static site
     lesson/                lesson page and the pieces lessons are built from
       lesson-page          link to the level, heading, lesson body, lessons of the topic
       experiment           predict, run, answer
+      setting              one thing the visitor changes before a run, as a group of radios
       code-sample          code with one piece marked
+      code-behind          "The code behind it": the samples, under any "intro" paragraphs
+      deep-dive            "In depth": sections in two columns, one on phones
       build-it             "Now build it": the task, and the solution in a <details>
+      lesson.css           styles of the words around a run, captioned code and start status
     lessons/               one folder for each written lesson, with its recording.json
     not-found-page.ts
   e2e/                     browser tests and the static server they run against; registry.ts
@@ -113,11 +120,26 @@ odd/tasks/spring-lab.md    the specification
 2. Write its component in `site/src/app/lessons/<lesson-slug>/`. It reads results and code from
    `recording.json`, gets a required `slug` input and calls `Progress.complete(slug())` on its first
    run.
-3. The lesson page is a two-column grid, so give the component `:host { display: contents }`. Inside
-   `<app-experiment>`, mark what goes above the question with `setup` and what the visitor watches
-   with `stage`; the rest is the answer. `choices` are numbers or short texts. Anything after it
-   takes `grid-column: 1 / -1`. The component's styles also reach what it puts inside the shared
-   pieces, so scope element selectors such as `ol` or `li` to the part they are for.
+3. Build it from the pieces in `site/src/app/lesson/`, and list `lesson.css` first in `styleUrls`:
+
+   - `<app-experiment>`: predict, run, answer. Mark what goes above the question with `setup` and
+     what the visitor watches with `stage`; the rest is the answer, in an element with class
+     `answer`. `choices` are numbers or short texts.
+   - `<app-setting>`: each thing the visitor changes before a run.
+   - `<app-code-sample>`: every piece of code. To caption one, put it in a `<figure>` with a
+     `<figcaption>`.
+   - `<app-code-behind>`: "The code behind it", after the experiment. Paragraphs marked `intro` go
+     above its samples.
+   - `<app-deep-dive>`: "In depth", one `<section>` with an `<h3>` for each point.
+   - `<app-build-it>`: "Now build it", last (step 5).
+   - `lesson.css`: the lesson page's grid, the `setup` text, `answer`, the `note` under the stage,
+     captions, and `status` for whether an application started.
+
+   The lesson page is a two-column grid: anything else after the experiment takes
+   `grid-column: 1 / -1`. The component's styles also reach what it puts inside the shared pieces,
+   so scope element selectors such as `h3`, `ol` or `li` to the part they are for. The
+   `rise` animation is global, in `styles.css`.
+
 4. Add `load` to the lesson's entry in the level's file, `site/src/app/curriculum/<level-slug>.ts`:
 
    ```ts

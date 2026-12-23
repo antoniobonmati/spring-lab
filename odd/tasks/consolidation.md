@@ -41,8 +41,9 @@ The visitor finished First steps, or can already build an API with a database an
   `site/e2e/consolidation/`, this file.
 - One Maven module for each topic, `runs/consolidation/<topic-slug>/`, listed in `runs/consolidation/pom.xml`, with only the
   starters that topic needs (S12).
-- Shared: `site/src/app/lesson/`. Add a new piece in its own file when a lesson needs one. Change an
-  existing piece only when you must, in its own commit, and keep the guide lesson's tests passing.
+- Shared: `site/src/app/lesson/` and `site/e2e/lesson-checks.ts`. Build every lesson from these pieces.
+  Add a new one, in its own file, only when two of your lessons need it, never a second version of an
+  existing one. Change an existing piece only when you must, and say so in your report.
 - Do not edit `runs/common/`, `runs/pom.xml`, the other levels, `odd/tasks/spring-lab.md`, or a title
   without the owner's yes.
 - Run browser tests with `E2E_PORT=4702 npm run e2e`, so the agents never test each other's build.

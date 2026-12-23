@@ -1,14 +1,16 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
-import { Variant, VariantPicker } from '../../lesson/variant-picker';
+import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
 type Change = keyof typeof recording.runs;
 
-const CHANGES: readonly Variant<Change>[] = [
+const CHANGES: readonly SettingOption<Change>[] = [
   { value: 'columnInV1', label: 'add a price column inside V1' },
   { value: 'commentInV1', label: 'only fix a typo in a comment of V1' },
   { value: 'newFile', label: 'add the column in a new file, V2' },
@@ -49,9 +51,9 @@ function outcomeOf(change: Change): Outcome {
 
 @Component({
   selector: 'app-your-first-migration',
-  imports: [BuildIt, CodeSample, Experiment, VariantPicker],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment, Setting],
   templateUrl: './your-first-migration.html',
-  styleUrls: ['../../lesson/lesson-body.css', './your-first-migration.css'],
+  styleUrls: ['../../lesson/lesson.css', './your-first-migration.css'],
 })
 export class YourFirstMigration {
   readonly slug = input.required<string>();

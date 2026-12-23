@@ -13,11 +13,12 @@
       Yesterday the shop started with <b>V1__create_product.sql</b> and got two products. Today you
       change something and start it again.
     </p>
-    <app-variant-picker
+    <app-setting
       legend="Today you"
-      [variants]="changes"
-      [selected]="change()"
-      (picked)="choose($event)"
+      name="variant"
+      [options]="changes"
+      [value]="change()"
+      (valueChange)="choose($event)"
     />
     <figure>
       <figcaption>{{ changedFile().file }}</figcaption>
@@ -89,84 +90,77 @@
   }
 </app-experiment>
 
-<section class="code" aria-labelledby="code-title">
-  <h2 id="code-title">The code behind it</h2>
-  <div>
+<app-code-behind>
+  <figure>
+    <figcaption>{{ recording.v1.file }}, as it ran yesterday</figcaption>
+    <app-code-sample [code]="recording.v1.sql" mark="create table product" />
+  </figure>
+  <figure>
+    <figcaption>The whole application: no line of Java calls Flyway</figcaption>
+    <app-code-sample [code]="recording.app" mark="@EnableAutoConfiguration" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The history is the memory</h3>
+    <p>
+      Flyway keeps a table in your database with one row for each file it ran. At every start it
+      compares your files with those rows. Start again with the same files and it runs nothing.
+    </p>
+  </section>
+
+  <section>
+    <h3>The name decides</h3>
+    <p>
+      <code>V2__add_price.sql</code> is: <code>V</code>, a version, <b>two</b> underscores, a
+      description. With one underscore, Flyway does not see a migration. The application starts, no
+      column appears, and nothing fails.
+    </p>
     <figure>
-      <figcaption>{{ recording.v1.file }}, as it ran yesterday</figcaption>
-      <app-code-sample [code]="recording.v1.sql" mark="create table product" />
+      <figcaption>{{ recording.oneUnderscore.file }}, ignored</figcaption>
+      <app-code-sample [code]="recording.oneUnderscore.sql" />
     </figure>
-    <figure>
-      <figcaption>The whole application: no line of Java calls Flyway</figcaption>
-      <app-code-sample [code]="recording.app" mark="@EnableAutoConfiguration" />
-    </figure>
-  </div>
-</section>
+  </section>
 
-<section class="in-depth" aria-labelledby="in-depth-title">
-  <h2 id="in-depth-title">In depth</h2>
-  <div>
-    <section>
-      <h3>The history is the memory</h3>
-      <p>
-        Flyway keeps a table in your database with one row for each file it ran. At every start it
-        compares your files with those rows. Start again with the same files and it runs nothing.
-      </p>
-    </section>
+  <section>
+    <h3>Where the files go</h3>
+    <p>
+      In <code>src/main/resources/db/migration</code>. That is where Flyway looks when you set
+      nothing.
+    </p>
+  </section>
 
-    <section>
-      <h3>The name decides</h3>
-      <p>
-        <code>V2__add_price.sql</code> is: <code>V</code>, a version, <b>two</b> underscores, a
-        description. With one underscore, Flyway does not see a migration. The application starts,
-        no column appears, and nothing fails.
-      </p>
-      <figure>
-        <figcaption>{{ recording.oneUnderscore.file }}, ignored</figcaption>
-        <app-code-sample [code]="recording.oneUnderscore.sql" />
-      </figure>
-    </section>
+  <section>
+    <h3>When you may edit a file</h3>
+    <p>
+      While it has run only on a database you can throw away. A new, empty database has no history,
+      so it takes the edited file. Once a database you care about has run it, write a new file.
+    </p>
+  </section>
 
-    <section>
-      <h3>Where the files go</h3>
-      <p>
-        In <code>src/main/resources/db/migration</code>. That is where Flyway looks when you set
-        nothing.
-      </p>
-    </section>
+  <section>
+    <h3>Repair does not run your change</h3>
+    <p>
+      Flyway has a <code>repair</code> command that accepts the changed file. It only rewrites the
+      checksum in the history. The application starts again, and the price column you added to V1 is
+      still not there.
+    </p>
+  </section>
 
-    <section>
-      <h3>When you may edit a file</h3>
-      <p>
-        While it has run only on a database you can throw away. A new, empty database has no
-        history, so it takes the edited file. Once a database you care about has run it, write a new
-        file.
-      </p>
-    </section>
-
-    <section>
-      <h3>Repair does not run your change</h3>
-      <p>
-        Flyway has a <code>repair</code> command that accepts the changed file. It only rewrites the
-        checksum in the history. The application starts again, and the price column you added to V1
-        is still not there.
-      </p>
-    </section>
-
-    <section>
-      <h3>A database that already has tables</h3>
-      <p>
-        Add Flyway to an application whose database already has tables, and it does not start: there
-        is no history to compare with.
-      </p>
-      <p>
-        <code>spring.flyway.baseline-on-migrate=true</code> makes it start. Flyway then notes that
-        the database is already at version 1, so <b>your V1 never runs there</b>. Number your first
-        new file 2 or higher.
-      </p>
-    </section>
-  </div>
-</section>
+  <section>
+    <h3>A database that already has tables</h3>
+    <p>
+      Add Flyway to an application whose database already has tables, and it does not start: there
+      is no history to compare with.
+    </p>
+    <p>
+      <code>spring.flyway.baseline-on-migrate=true</code> makes it start. Flyway then notes that the
+      database is already at version 1, so <b>your V1 never runs there</b>. Number your first new
+      file 2 or higher.
+    </p>
+  </section>
+</app-deep-dive>
 
 <app-build-it>
   <ng-container task>

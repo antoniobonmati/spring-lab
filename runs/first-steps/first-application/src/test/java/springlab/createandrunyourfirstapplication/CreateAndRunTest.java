@@ -82,7 +82,7 @@ class CreateAndRunTest {
         var application = new SpringApplicationBuilder(
                 springlab.createandrunyourfirstapplication.newproject.HelloApplication.class,
                 HelloController.class);
-        try (var app = application.run("--server.port=0")) {
+        try (var app = application.run("--server.address=127.0.0.1", "--server.port=0")) {
             assertThat(page(open(app, "/bye", BROWSER))).isEqualTo(new Page(200, List.of("Bye!")));
             assertThat(page(open(app, "/hello", BROWSER))).isEqualTo(new Page(200, List.of("Hello!")));
         }
@@ -93,13 +93,13 @@ class CreateAndRunTest {
     }
 
     private static ConfigurableApplicationContext start(Main main) {
-        return SpringApplication.from(main::run).run("--server.port=0").getApplicationContext();
+        return SpringApplication.from(main::run).run("--server.address=127.0.0.1", "--server.port=0").getApplicationContext();
     }
 
     private static HttpResponse<String> open(ConfigurableApplicationContext app, String path, String accept)
             throws Exception {
         var address = URI.create(
-                "http://localhost:" + app.getEnvironment().getProperty("local.server.port") + path);
+                "http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port") + path);
         try (var http = HttpClient.newHttpClient()) {
             var request = HttpRequest.newBuilder(address).header("Accept", accept).build();
             return http.send(request, HttpResponse.BodyHandlers.ofString());

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { consoleProblems, expectNoOverflow } from './lesson-checks';
+import { consoleProblems, expectNoSidewaysScroll } from '../lesson-checks';
 
 test('each application can be run, without overflow or console errors', async ({ page }) => {
   const problems = consoleProblems(page);
@@ -12,7 +12,7 @@ test('each application can be run, without overflow or console errors', async ({
   const run = page.getByRole('button', { name: 'Run it' });
   await expect(run).toBeDisabled();
   await expect(what).toContainText('No rows yet.');
-  await expectNoOverflow(page, 'before the run');
+  await expectNoSidewaysScroll(page, 'before the run');
 
   for (const { name, rows, says, shows } of [
     { name: 'checks, then saves', rows: 2, says: 'Right: 2 accounts.', shows: '201 Created' },
@@ -33,11 +33,11 @@ test('each application can be run, without overflow or console errors', async ({
     await expect(answer).toContainText(says);
     await expect(accounts).toHaveCount(rows);
     await expect(what.getByRole('table')).toContainText(shows);
-    await expectNoOverflow(page, name);
+    await expectNoSidewaysScroll(page, name);
   }
 
   await page.locator('app-build-it summary').click();
   await expect(page.locator('app-build-it code').first()).toBeVisible();
-  await expectNoOverflow(page, 'solution');
+  await expectNoSidewaysScroll(page, 'solution');
   expect(problems).toEqual([]);
 });

@@ -1,20 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { consoleProblems, expectNoSidewaysScroll } from '../lesson-checks';
 
 test('born, used, destroyed replays each declaration', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
-  });
-  page.on('pageerror', (error) => errors.push(error.message));
-  const overflow = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+  const problems = consoleProblems(page);
   const destroyed = page.locator('.destroyed .call');
   const run = page.getByRole('button', { name: 'Run it' });
 
   await page.goto('/learn/beans/born-used-destroyed', { waitUntil: 'networkidle' });
-  expect(await overflow()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page, 'before the run');
 
   for (const { declaration, answer, shows } of [
     { declaration: 'a @Bean method', answer: 'close()', shows: 'close()' },
@@ -28,11 +21,11 @@ test('born, used, destroyed replays each declaration', async ({ page }) => {
     await run.click();
     await expect(destroyed).toHaveText([shows]);
     await expect(page.locator('.why')).toContainText(`Right: ${answer}.`);
-    expect(await overflow(), declaration).toBeLessThanOrEqual(0);
+    await expectNoSidewaysScroll(page, declaration);
   }
 
   await page.locator('app-build-it summary').click();
   await expect(page.locator('app-build-it code').first()).toBeVisible();
-  expect(await overflow(), 'solution').toBeLessThanOrEqual(0);
-  expect(errors).toEqual([]);
+  await expectNoSidewaysScroll(page, 'solution');
+  expect(problems).toEqual([]);
 });

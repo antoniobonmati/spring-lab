@@ -74,52 +74,45 @@
   }
 </app-experiment>
 
-<section class="block" aria-labelledby="code-title">
-  <h2 id="code-title">The code behind it</h2>
-  <p>
+<app-code-behind>
+  <p intro>
     The same project as in the first lesson. That one call starts everything the log tells you
     about. With <code>./mvnw spring-boot:run</code>, Maven first writes its own lines, which begin
     with <code>[INFO]</code>. The log of your program starts at the banner, the large word Spring.
   </p>
-  <div class="samples">
-    <app-code-sample [code]="applicationCode" mark="SpringApplication.run" />
-  </div>
-</section>
+  <app-code-sample [code]="applicationCode" mark="SpringApplication.run" />
+</app-code-behind>
 
-<section class="block" aria-labelledby="depth-title">
-  <h2 id="depth-title">In depth</h2>
-  <div class="depth">
-    <section>
-      <h3>One whole line</h3>
-      <p>This is how a line really looks. Scroll it sideways.</p>
-      <app-code-sample [code]="wholeLine" />
-      <p>
-        The time; the level; the number your computer gave the process, which is the running
-        program;
-        <code>[hello]</code>, the name in <code>application.properties</code>; <code>[main]</code>,
-        the thread, or line of work, that wrote it; the class that wrote it; and the message.
-      </p>
-    </section>
-    <section>
-      <h3>INFO, WARN, ERROR</h3>
-      <p>
-        That is the level: how serious a line is. <code>INFO</code> is news. <code>WARN</code> says
-        something looks wrong. <code>ERROR</code> says something failed.
-      </p>
-    </section>
-    <section>
-      <h3>“Initialized” is not “started”</h3>
-      <p>
-        The second copy also wrote “Tomcat initialized with port 8080”, and still failed. Only
-        “Tomcat started” tells you that the port is yours.
-      </p>
-    </section>
-    <section>
-      <h3>One failure does not spread</h3>
-      <p>The second copy ended. The first one did not notice: it still answers requests.</p>
-    </section>
-  </div>
-</section>
+<app-deep-dive>
+  <section>
+    <h3>One whole line</h3>
+    <p>This is how a line really looks. Scroll it sideways.</p>
+    <app-code-sample [code]="wholeLine" />
+    <p>
+      The time; the level; the number your computer gave the process, which is the running program;
+      <code>[hello]</code>, the name in <code>application.properties</code>; <code>[main]</code>,
+      the thread, or line of work, that wrote it; the class that wrote it; and the message.
+    </p>
+  </section>
+  <section>
+    <h3>INFO, WARN, ERROR</h3>
+    <p>
+      That is the level: how serious a line is. <code>INFO</code> is news. <code>WARN</code> says
+      something looks wrong. <code>ERROR</code> says something failed.
+    </p>
+  </section>
+  <section>
+    <h3>“Initialized” is not “started”</h3>
+    <p>
+      The second copy also wrote “Tomcat initialized with port 8080”, and still failed. Only “Tomcat
+      started” tells you that the port is yours.
+    </p>
+  </section>
+  <section>
+    <h3>One failure does not spread</h3>
+    <p>The second copy ended. The first one did not notice: it still answers requests.</p>
+  </section>
+</app-deep-dive>
 
 <app-build-it>
   <ng-container task>

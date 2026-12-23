@@ -66,9 +66,9 @@ class BuildItTest {
     }
 
     private static String greet(Class<?> greeters, Class<?> controller) throws Exception {
-        try (var app = new SpringApplicationBuilder(Web.class, greeters, controller).run("--server.port=0");
+        try (var app = new SpringApplicationBuilder(Web.class, greeters, controller).run("--server.address=127.0.0.1", "--server.port=0");
                 var http = HttpClient.newHttpClient()) {
-            var get = HttpRequest.newBuilder(URI.create("http://localhost:"
+            var get = HttpRequest.newBuilder(URI.create("http://127.0.0.1:"
                             + app.getEnvironment().getProperty("local.server.port") + "/greet"))
                     .build();
             return http.send(get, HttpResponse.BodyHandlers.ofString()).body();

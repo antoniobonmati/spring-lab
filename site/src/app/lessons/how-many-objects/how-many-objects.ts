@@ -1,10 +1,13 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
+import { CodeBehind } from '../../lesson/code-behind';
 import { CodeSample } from '../../lesson/code-sample';
+import { DeepDive } from '../../lesson/deep-dive';
 import { Experiment } from '../../lesson/experiment';
+import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
-import { InDepth } from './in-depth';
 import {
+  FRESH_PANEL_CODE,
   LEFT_PAGE_CODE,
   PANEL_CODE,
   RecordedRun,
@@ -15,6 +18,7 @@ import {
   SPRING_BOOT,
   STORE_CODE,
   VISIT_COUNTER_CODE,
+  WITHOUT_PROXY_CODE,
 } from './recorded-run';
 
 interface Result {
@@ -32,6 +36,12 @@ const EXPLANATIONS: Record<Scope, string> = {
     'Each request gets its own CartStore, and the panel and the header share it. None existed at startup: Spring created each one when its request first used it.',
 };
 
+const SCOPE_OPTIONS: readonly SettingOption<Scope>[] = SCOPES.map((scope) => ({
+  value: scope,
+  label: scope,
+  note: scope === 'singleton' ? 'the default' : undefined,
+}));
+
 // The line that sets each scope in the recorded code. A singleton needs none.
 const SCOPE_LINES: Record<Scope, string> = {
   singleton: '',
@@ -41,19 +51,21 @@ const SCOPE_LINES: Record<Scope, string> = {
 
 @Component({
   selector: 'app-how-many-objects',
-  imports: [BuildIt, CodeSample, Experiment, InDepth],
+  imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment, Setting],
   templateUrl: './how-many-objects.html',
-  styleUrl: './how-many-objects.css',
+  styleUrls: ['../../lesson/lesson.css', './how-many-objects.css'],
 })
 export class HowManyObjects {
   readonly slug = input.required<string>();
 
   private readonly progress = inject(Progress);
 
-  protected readonly scopes = SCOPES;
+  protected readonly scopes = SCOPE_OPTIONS;
   protected readonly springBoot = SPRING_BOOT;
   protected readonly storeCode = STORE_CODE;
   protected readonly panelCode = PANEL_CODE;
+  protected readonly freshPanelCode = FRESH_PANEL_CODE;
+  protected readonly withoutProxyCode = WITHOUT_PROXY_CODE;
   protected readonly visitCounterCode = VISIT_COUNTER_CODE;
   protected readonly leftPageCode = LEFT_PAGE_CODE;
   protected readonly rightPageCode = RIGHT_PAGE_CODE;

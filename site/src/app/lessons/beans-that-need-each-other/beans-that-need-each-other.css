@@ -46,7 +46,7 @@
   border-radius: 14px;
 }
 
-h3 {
+[stage] h3 {
   font-size: 1.05rem;
   overflow-wrap: anywhere;
 }
@@ -100,16 +100,4 @@ ol {
     Consolas,
     monospace;
   overflow-wrap: anywhere;
-}
-
-/* A property name reads better whole, and wraps only where it must. */
-.setting {
-  overflow-wrap: anywhere;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
 }

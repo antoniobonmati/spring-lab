@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { consoleProblems, expectNoSidewaysScroll } from './lesson-checks';
 import { LEVELS, lessonsOf, topicsOf } from './registry';
 
 const lesson = '/learn/beans/how-many-objects';
@@ -77,18 +78,10 @@ test('the whole lesson works by keyboard', async ({ page }) => {
 });
 
 test('the lesson has no horizontal overflow and no console errors', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
-  });
-  page.on('pageerror', (error) => errors.push(error.message));
-  const overflow = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+  const problems = consoleProblems(page);
 
   await page.goto(lesson, { waitUntil: 'networkidle' });
-  expect(await overflow()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page, 'before the run');
 
   for (const { name, shows } of [
     { name: 'singleton', shows: ['1', '2', '3'] },
@@ -101,12 +94,12 @@ test('the lesson has no horizontal overflow and no console errors', async ({ pag
     await prediction(page, 3).check();
     await run(page).click();
     await expect(shown(page)).toHaveText(shows);
-    expect(await overflow(), name).toBeLessThanOrEqual(0);
+    await expectNoSidewaysScroll(page, name);
   }
   await page.locator('app-build-it summary').click();
   await expect(page.locator('app-build-it code').first()).toBeVisible();
-  expect(await overflow(), 'solution').toBeLessThanOrEqual(0);
-  expect(errors).toEqual([]);
+  await expectNoSidewaysScroll(page, 'solution');
+  expect(problems).toEqual([]);
 });
 
 test('the diagram stops before the code and the text below it', async ({ page }) => {
@@ -127,7 +120,7 @@ test('the diagram stops before the code and the text below it', async ({ page })
 test('the text after the experiment uses the desktop width in readable lines', async ({ page }) => {
   await page.goto(lesson);
   const code = (await page.getByRole('region', { name: 'The code behind it' }).boundingBox())!;
-  const topics = page.locator('app-in-depth section');
+  const topics = page.locator('app-deep-dive section');
   await expect(topics).toHaveCount(7);
   const boxes = await topics.evaluateAll((all) =>
     all.map((topic) => {
@@ -204,11 +197,7 @@ test('a first done lesson brings up progress on the home page', async ({ page })
       await expect(yours.getByText('You have done every lesson written so far.')).toBeVisible();
       await expect(yours.getByRole('link')).toHaveCount(0);
     }
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      ),
-    ).toBeLessThanOrEqual(0);
+    await expectNoSidewaysScroll(page, 'progress on the home page');
   };
 
   await page.goto('/', { waitUntil: 'networkidle' });

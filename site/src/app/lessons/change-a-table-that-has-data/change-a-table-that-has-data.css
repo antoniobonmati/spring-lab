@@ -53,10 +53,3 @@ th {
   color: var(--soft);
   text-align: center;
 }
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}

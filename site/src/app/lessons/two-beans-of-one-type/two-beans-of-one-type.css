@@ -82,7 +82,7 @@
   border-color: var(--two);
 }
 
-h3 {
+[stage] h3 {
   font-size: 1.05rem;
 }
 
@@ -108,11 +108,4 @@ output {
 
 .flag {
   white-space: nowrap;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
 }

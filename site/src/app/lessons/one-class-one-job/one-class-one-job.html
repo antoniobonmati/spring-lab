@@ -74,60 +74,54 @@
   }
 </app-experiment>
 
-<section class="block" aria-labelledby="code-title">
-  <h2 id="code-title">The code behind it</h2>
-  <p>
+<app-code-behind>
+  <p intro>
     First, one class with both jobs. Then the two that replace it. Look for where
     <code>String.join</code> went: it puts the names together with “and” between them.
   </p>
-  <div class="samples">
-    <app-code-sample [code]="before.controller" mark="String.join" />
-    <app-code-sample [code]="after.controller" mark="new Greeter()" />
-    <app-code-sample [code]="greeterCode" mark="String.join" />
-  </div>
-</section>
+  <app-code-sample [code]="before.controller" mark="String.join" />
+  <app-code-sample [code]="after.controller" mark="new Greeter()" />
+  <app-code-sample [code]="greeterCode" mark="String.join" />
+</app-code-behind>
 
-<section class="block" aria-labelledby="depth-title">
-  <h2 id="depth-title">In depth</h2>
-  <div class="depth">
-    <section>
-      <h3>What is one job?</h3>
-      <p>
-        One reason to change. A new address changes the controller. New words change Greeter. When
-        one change never touches the other, they are two jobs.
-      </p>
-    </section>
-    <section>
-      <h3>Try the words with nothing started</h3>
-      <p>
-        Greeter needs no Spring, so a small <code>main</code> method in the same folder can create
-        one and call <code>greet</code>: no server and no browser. That is a quick way to see
-        whether the words are right.
-      </p>
-    </section>
-    <section>
-      <h3>One address, one method</h3>
-      <p>
-        Splitting is safe, copying is not. If two methods claim <code>/hello</code>, Spring does not
-        pick one: the application does not start, and the log says “Ambiguous mapping”.
-      </p>
-    </section>
-    <section>
-      <h3>Small is not the goal</h3>
-      <p>
-        A class for every method only spreads one job over many files. Split when you can name two
-        jobs, as here: the web and the words.
-      </p>
-    </section>
-    <section>
-      <h3>Who creates the Greeter?</h3>
-      <p>
-        Here your controller does, with <code>new</code>. That is not the only way. The next topic,
-        about who creates your objects, starts from there.
-      </p>
-    </section>
-  </div>
-</section>
+<app-deep-dive>
+  <section>
+    <h3>What is one job?</h3>
+    <p>
+      One reason to change. A new address changes the controller. New words change Greeter. When one
+      change never touches the other, they are two jobs.
+    </p>
+  </section>
+  <section>
+    <h3>Try the words with nothing started</h3>
+    <p>
+      Greeter needs no Spring, so a small <code>main</code> method in the same folder can create one
+      and call <code>greet</code>: no server and no browser. That is a quick way to see whether the
+      words are right.
+    </p>
+  </section>
+  <section>
+    <h3>One address, one method</h3>
+    <p>
+      Splitting is safe, copying is not. If two methods claim <code>/hello</code>, Spring does not
+      pick one: the application does not start, and the log says “Ambiguous mapping”.
+    </p>
+  </section>
+  <section>
+    <h3>Small is not the goal</h3>
+    <p>
+      A class for every method only spreads one job over many files. Split when you can name two
+      jobs, as here: the web and the words.
+    </p>
+  </section>
+  <section>
+    <h3>Who creates the Greeter?</h3>
+    <p>
+      Here your controller does, with <code>new</code>. That is not the only way. The next topic,
+      about who creates your objects, starts from there.
+    </p>
+  </section>
+</app-deep-dive>
 
 <app-build-it>
   <ng-container task>
