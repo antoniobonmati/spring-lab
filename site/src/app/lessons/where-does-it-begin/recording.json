@@ -1,0 +1,36 @@
+{
+  "springBoot" : "4.2.0",
+  "student" : "Ana",
+  "runs" : {
+    "directly" : {
+      "path" : [ "SignUpController.signUp", "proxy", "Directly.signUp", "Billing.invoice" ],
+      "began" : "Directly.signUp",
+      "enrolled" : [ ]
+    },
+    "sameClass" : {
+      "path" : [ "SignUpController.signUp", "FromTheSameClass.signUp", "FromTheSameClass.enrol", "Billing.invoice" ],
+      "began" : null,
+      "enrolled" : [ "Ana" ]
+    },
+    "annotated" : {
+      "path" : [ "SignUpController.signUp", "proxy", "CallerAnnotatedToo.signUp", "CallerAnnotatedToo.enrol", "Billing.invoice" ],
+      "began" : "CallerAnnotatedToo.signUp",
+      "enrolled" : [ ]
+    },
+    "otherBean" : {
+      "path" : [ "SignUpController.signUp", "FromAnotherBean.signUp", "proxy", "Enroller.enrol", "Billing.invoice" ],
+      "began" : "Enroller.enrol",
+      "enrolled" : [ ]
+    }
+  },
+  "directly" : "@Service\npublic class Directly implements SignUp {\n\n    private final JdbcClient database;\n    private final Billing billing;\n\n    Directly(JdbcClient database, Billing billing) {\n        this.database = database;\n        this.billing = billing;\n    }\n\n    @Override\n    @Transactional\n    public void signUp(String student) {\n        database.sql(\"insert into enrolment (student) values (?)\")\n                .param(student)\n                .update();\n        billing.invoice(student);\n    }\n}",
+  "sameClass" : "@Service\npublic class FromTheSameClass implements SignUp {\n\n    private final JdbcClient database;\n    private final Billing billing;\n\n    FromTheSameClass(JdbcClient database, Billing billing) {\n        this.database = database;\n        this.billing = billing;\n    }\n\n    @Override\n    public void signUp(String student) {\n        enrol(student);\n    }\n\n    @Transactional\n    public void enrol(String student) {\n        database.sql(\"insert into enrolment (student) values (?)\")\n                .param(student)\n                .update();\n        billing.invoice(student);\n    }\n}",
+  "annotated" : "@Service\npublic class CallerAnnotatedToo implements SignUp {\n\n    private final JdbcClient database;\n    private final Billing billing;\n\n    CallerAnnotatedToo(JdbcClient database, Billing billing) {\n        this.database = database;\n        this.billing = billing;\n    }\n\n    @Override\n    @Transactional\n    public void signUp(String student) {\n        enrol(student);\n    }\n\n    @Transactional\n    public void enrol(String student) {\n        database.sql(\"insert into enrolment (student) values (?)\")\n                .param(student)\n                .update();\n        billing.invoice(student);\n    }\n}",
+  "otherBean" : "@Service\npublic class FromAnotherBean implements SignUp {\n\n    private final Enroller enroller;\n\n    FromAnotherBean(Enroller enroller) {\n        this.enroller = enroller;\n    }\n\n    @Override\n    public void signUp(String student) {\n        enroller.enrol(student);\n    }\n}",
+  "enroller" : "@Service\npublic class Enroller {\n\n    private final JdbcClient database;\n    private final Billing billing;\n\n    Enroller(JdbcClient database, Billing billing) {\n        this.database = database;\n        this.billing = billing;\n    }\n\n    @Transactional\n    public void enrol(String student) {\n        database.sql(\"insert into enrolment (student) values (?)\")\n                .param(student)\n                .update();\n        billing.invoice(student);\n    }\n}",
+  "controller" : "@RestController\npublic class SignUpController {\n\n    private final SignUp signUps;\n\n    SignUpController(SignUp signUps) {\n        this.signUps = signUps;\n    }\n\n    @PostMapping(\"/enrolments\")\n    void signUp(@RequestParam String student) {\n        signUps.signUp(student);\n    }\n}",
+  "billing" : "/** Sends the invoice. Today it cannot. */\n@Component\npublic class Billing {\n\n    public void invoice(String student) {\n        throw new IllegalStateException(\"Billing is down\");\n    }\n}",
+  "migration" : "create table book (\n    title text primary key check (title <> '')\n);",
+  "importService" : "@Service\npublic class ImportService {\n\n    private final JdbcClient database;\n\n    ImportService(JdbcClient database) {\n        this.database = database;\n    }\n\n    /** The boundary is here, on the method that others call. */\n    @Transactional\n    public void importAll(List<String> titles) {\n        titles.forEach(this::save);\n    }\n\n    private void save(String title) {\n        database.sql(\"insert into book (title) values (?)\")\n                .param(title)\n                .update();\n    }\n}",
+  "importController" : "@RestController\npublic class ImportController {\n\n    private final ImportService imports;\n\n    ImportController(ImportService imports) {\n        this.imports = imports;\n    }\n\n    @PostMapping(\"/books/import\")\n    void importAll(@RequestParam List<String> title) {\n        imports.importAll(title);\n    }\n}"
+}

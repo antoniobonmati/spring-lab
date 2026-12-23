@@ -1,0 +1,140 @@
+<app-experiment
+  question="How much does Ana have afterwards?"
+  [choices]="balances"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Ana has 100 and sends Ben <b>30</b>. The method takes the money from Ana, then gives it to
+      Ben.
+    </p>
+    <p>
+      But <b>Ben’s account is closed</b>. The second step changes nothing, and the method throws an
+      exception.
+    </p>
+    <app-setting
+      legend="The send method"
+      name="variant"
+      [options]="methods"
+      [value]="method()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <div class="accounts">
+        @for (account of accounts(); track account.owner) {
+          <div>
+            <span>{{ account.owner === 'Ben' ? 'Ben, closed' : account.owner }}</span>&ngsp;
+            <b>{{ account.balance }}</b>
+          </div>
+        }
+      </div>
+      <p class="total" [class.lost]="lost()">In both accounts: {{ total() }}</p>
+
+      @if (run(); as run) {
+        <ol class="events">
+          @for (event of run.transaction; track event.kind) {
+            <li [attr.data-kind]="event.kind">{{ event.kind }} {{ event.text }}</li>
+          } @empty {
+            <li>No transaction of yours</li>
+          }
+          <li [attr.data-kind]="run.status === 200 ? 'ok' : 'failed'">
+            The client gets {{ run.status }}
+          </li>
+        </ol>
+      }
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the method and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The two updates</figcaption>
+    <app-code-sample [code]="recording.noTransaction" mark="where owner = ? and open" />
+  </figure>
+  <figure>
+    <figcaption>The request</figcaption>
+    <app-code-sample [code]="recording.controller" mark="transfers.send(from, to, amount);" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Nobody sees half of it</h3>
+    <p>
+      The changes are saved when the method returns. Until then, other requests still read the old
+      balances: they see all of the transfer or none of it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Catch, log, and throw again</h3>
+    <p>
+      If you catch an exception to log it, throw it again. If you must return normally, mark the
+      transaction as rollback-only, and Spring rolls back without an exception.
+    </p>
+  </section>
+
+  <section>
+    <h3>When the database refuses</h3>
+    <p>
+      The exception here came from your Java. If PostgreSQL itself refuses a statement, catching it
+      cannot save the other half: PostgreSQL drops the whole transaction, even though your method
+      ends without an error.
+    </p>
+  </section>
+
+  <section>
+    <h3>One statement needs nothing</h3>
+    <p>
+      A single SQL statement is already all or nothing, even when it changes many rows.
+      <code>&#64;Transactional</code> is for steps that belong together.
+    </p>
+  </section>
+
+  <section>
+    <h3>It undoes the database only</h3>
+    <p>
+      A rollback takes back changes in the database. It cannot unsend an email or a message already
+      handed to another system. Do those after the transaction has committed.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make <code>POST /loans?book=1&amp;member=Cleo</code> do two things: write
+      the borrower on the book, and add one to the member's count of loans. A blocked member may not
+      borrow, and you only find out at the second step.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With Cleo blocked, the request answers 500 and book 1 still has no borrower.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The tables, one book and a blocked member</figcaption>
+      <app-code-sample [code]="recording.migration" />
+    </figure>
+    <app-code-sample [code]="recording.lending" mark="@Transactional" />
+    <app-code-sample [code]="recording.loans" />
+  </ng-container>
+</app-build-it>

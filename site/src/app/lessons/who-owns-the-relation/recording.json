@@ -1,0 +1,71 @@
+{
+  "springBoot" : "4.2.0",
+  "product" : "Grinder",
+  "runs" : {
+    "list" : {
+      "inMethod" : 4,
+      "nextLoad" : 3,
+      "rows" : [ {
+        "product" : "Coffee",
+        "orderId" : 1
+      }, {
+        "product" : "Filters",
+        "orderId" : 1
+      }, {
+        "product" : "Mug",
+        "orderId" : 1
+      }, {
+        "product" : "Grinder",
+        "orderId" : null
+      } ],
+      "statements" : [ "select o1_0.id,o1_0.customer from orders o1_0 where o1_0.id=?", "select l1_0.order_id,l1_0.id,l1_0.product from order_line l1_0 where l1_0.order_id=?", "insert into order_line (order_id,product) values (?,?)" ]
+    },
+    "owner" : {
+      "inMethod" : 4,
+      "nextLoad" : 4,
+      "rows" : [ {
+        "product" : "Coffee",
+        "orderId" : 1
+      }, {
+        "product" : "Filters",
+        "orderId" : 1
+      }, {
+        "product" : "Mug",
+        "orderId" : 1
+      }, {
+        "product" : "Grinder",
+        "orderId" : 1
+      } ],
+      "statements" : [ "select o1_0.id,o1_0.customer from orders o1_0 where o1_0.id=?", "insert into order_line (order_id,product) values (?,?)", "select l1_0.order_id,l1_0.id,l1_0.product from order_line l1_0 where l1_0.order_id=?" ]
+    },
+    "both" : {
+      "inMethod" : 4,
+      "nextLoad" : 4,
+      "rows" : [ {
+        "product" : "Coffee",
+        "orderId" : 1
+      }, {
+        "product" : "Filters",
+        "orderId" : 1
+      }, {
+        "product" : "Mug",
+        "orderId" : 1
+      }, {
+        "product" : "Grinder",
+        "orderId" : 1
+      } ],
+      "statements" : [ "select o1_0.id,o1_0.customer from orders o1_0 where o1_0.id=?", "select l1_0.order_id,l1_0.id,l1_0.product from order_line l1_0 where l1_0.order_id=?", "insert into order_line (order_id,product) values (?,?)" ]
+    }
+  },
+  "order" : "@Entity\n@Table(name = \"orders\")\npublic class Order {\n\n    @Id\n    private Long id;\n\n    private String customer;\n\n    @OneToMany(\n            mappedBy = \"order\",\n            cascade = CascadeType.ALL)\n    private List<OrderLine> lines = new ArrayList<>();\n\n    public List<OrderLine> getLines() {\n        return lines;\n    }\n\n    /** Sets both sides of the relation. */\n    public void addLine(OrderLine line) {\n        lines.add(line);\n        line.setOrder(this);\n    }\n}",
+  "orderLine" : "@Entity\n@Table(name = \"order_line\")\npublic class OrderLine {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    @JoinColumn(name = \"order_id\")\n    private Order order;\n\n    private String product;\n\n    protected OrderLine() {}\n\n    public OrderLine(String product) {\n        this.product = product;\n    }\n\n    public void setOrder(Order order) {\n        this.order = order;\n    }\n}",
+  "addToList" : "@Service\npublic class AddToList implements LineAdder {\n\n    private final OrderRepository orders;\n\n    AddToList(OrderRepository orders) {\n        this.orders = orders;\n    }\n\n    @Override\n    @Transactional\n    public int add(long orderId, String product) {\n        Order order = orders.findById(orderId).orElseThrow();\n        order.getLines().add(new OrderLine(product));\n        return order.getLines().size();\n    }\n}",
+  "setOrder" : "@Service\npublic class SetOrder implements LineAdder {\n\n    private final OrderRepository orders;\n    private final OrderLineRepository lines;\n\n    SetOrder(OrderRepository orders, OrderLineRepository lines) {\n        this.orders = orders;\n        this.lines = lines;\n    }\n\n    @Override\n    @Transactional\n    public int add(long orderId, String product) {\n        Order order = orders.findById(orderId).orElseThrow();\n        OrderLine line = new OrderLine(product);\n        line.setOrder(order);\n        lines.save(line);\n        return order.getLines().size();\n    }\n}",
+  "addBoth" : "@Service\npublic class AddBoth implements LineAdder {\n\n    private final OrderRepository orders;\n\n    AddBoth(OrderRepository orders) {\n        this.orders = orders;\n    }\n\n    @Override\n    @Transactional\n    public int add(long orderId, String product) {\n        Order order = orders.findById(orderId).orElseThrow();\n        order.addLine(new OrderLine(product));\n        return order.getLines().size();\n    }\n}",
+  "notNull" : "alter table order_line\n    alter column order_id set not null;",
+  "migration" : "create table book (\n    id    bigint primary key,\n    title text not null\n);\n\ncreate table review (\n    id      bigint primary key\n            generated always as identity,\n    book_id bigint not null references book (id),\n    text    text not null\n);\n\ninsert into book values (1, 'Emma');",
+  "book" : "@Entity\npublic class Book {\n\n    @Id\n    private Long id;\n\n    private String title;\n\n    @OneToMany(mappedBy = \"book\", cascade = CascadeType.ALL)\n    private List<Review> reviews = new ArrayList<>();\n\n    List<Review> getReviews() {\n        return reviews;\n    }\n\n    void addReview(String text) {\n        reviews.add(new Review(this, text));\n    }\n}",
+  "review" : "@Entity\npublic class Review {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    private Book book;\n\n    private String text;\n\n    protected Review() {}\n\n    Review(Book book, String text) {\n        this.book = book;\n        this.text = text;\n    }\n\n    String getText() {\n        return text;\n    }\n}",
+  "reviewService" : "@Service\npublic class ReviewService {\n\n    private final BookRepository books;\n\n    ReviewService(BookRepository books) {\n        this.books = books;\n    }\n\n    @Transactional\n    public void review(long bookId, String text) {\n        books.findById(bookId).orElseThrow().addReview(text);\n    }\n\n    @Transactional(readOnly = true)\n    public List<String> reviews(long bookId) {\n        return books.findById(bookId).orElseThrow()\n                .getReviews()\n                .stream()\n                .map(Review::getText)\n                .toList();\n    }\n}",
+  "reviewController" : "@RestController\npublic class ReviewController {\n\n    private final ReviewService reviews;\n\n    ReviewController(ReviewService reviews) {\n        this.reviews = reviews;\n    }\n\n    @PostMapping(\"/books/{id}/reviews\")\n    @ResponseStatus(HttpStatus.CREATED)\n    void review(@PathVariable long id, @RequestParam String text) {\n        reviews.review(id, text);\n    }\n\n    @GetMapping(\"/books/{id}/reviews\")\n    List<String> reviews(@PathVariable long id) {\n        return reviews.reviews(id);\n    }\n}"
+}

@@ -1,0 +1,124 @@
+{
+  "springBoot" : "4.2.0",
+  "before" : {
+    "name" : "Mug",
+    "price" : 10,
+    "version" : 0
+  },
+  "runs" : {
+    "unversioned" : {
+      "ana" : {
+        "opened" : {
+          "name" : "Mug",
+          "price" : 10,
+          "version" : null
+        },
+        "sent" : {
+          "name" : "Mug",
+          "price" : 12,
+          "version" : null
+        },
+        "status" : 200,
+        "updates" : [ "update product set name=?,price=? where id=?" ]
+      },
+      "ben" : {
+        "opened" : {
+          "name" : "Mug",
+          "price" : 10,
+          "version" : null
+        },
+        "sent" : {
+          "name" : "Big mug",
+          "price" : 10,
+          "version" : null
+        },
+        "status" : 200,
+        "updates" : [ "update product set name=?,price=? where id=?" ]
+      },
+      "row" : {
+        "name" : "Big mug",
+        "price" : 10,
+        "version" : 0
+      }
+    },
+    "ignored" : {
+      "ana" : {
+        "opened" : {
+          "name" : "Mug",
+          "price" : 10,
+          "version" : 0
+        },
+        "sent" : {
+          "name" : "Mug",
+          "price" : 12,
+          "version" : 0
+        },
+        "status" : 200,
+        "updates" : [ "update product set name=?,price=?,version=? where id=? and version=?" ]
+      },
+      "ben" : {
+        "opened" : {
+          "name" : "Mug",
+          "price" : 10,
+          "version" : 0
+        },
+        "sent" : {
+          "name" : "Big mug",
+          "price" : 10,
+          "version" : 0
+        },
+        "status" : 200,
+        "updates" : [ "update product set name=?,price=?,version=? where id=? and version=?" ]
+      },
+      "row" : {
+        "name" : "Big mug",
+        "price" : 10,
+        "version" : 2
+      }
+    },
+    "carried" : {
+      "ana" : {
+        "opened" : {
+          "name" : "Mug",
+          "price" : 10,
+          "version" : 0
+        },
+        "sent" : {
+          "name" : "Mug",
+          "price" : 12,
+          "version" : 0
+        },
+        "status" : 200,
+        "updates" : [ "update product set name=?,price=?,version=? where id=? and version=?" ]
+      },
+      "ben" : {
+        "opened" : {
+          "name" : "Mug",
+          "price" : 10,
+          "version" : 0
+        },
+        "sent" : {
+          "name" : "Big mug",
+          "price" : 10,
+          "version" : 0
+        },
+        "status" : 409,
+        "updates" : [ ]
+      },
+      "row" : {
+        "name" : "Mug",
+        "price" : 12,
+        "version" : 1
+      }
+    }
+  },
+  "unversioned" : "@Service\npublic class CopiesTheForm implements ProductForms {\n\n    private final ProductRepository products;\n\n    CopiesTheForm(ProductRepository products) {\n        this.products = products;\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public ProductForm open(long id) {\n        Product product = products.findById(id).orElseThrow();\n        return new ProductForm(\n                product.getName(), product.getPrice(), null);\n    }\n\n    @Override\n    @Transactional\n    public void save(long id, ProductForm form) {\n        Product product = products.findById(id).orElseThrow();\n        product.change(\n                form.name(), form.price());\n    }\n}",
+  "versioned" : "@Service\npublic class CopiesTheForm implements ProductForms {\n\n    private final ProductRepository products;\n\n    CopiesTheForm(ProductRepository products) {\n        this.products = products;\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public ProductForm open(long id) {\n        Product product = products.findById(id).orElseThrow();\n        return new ProductForm(\n                product.getName(),\n                product.getPrice(),\n                product.getVersion());\n    }\n\n    @Override\n    @Transactional\n    public void save(long id, ProductForm form) {\n        Product product = products.findById(id).orElseThrow();\n        product.change(\n                form.name(), form.price());\n    }\n}",
+  "carried" : "@Service\npublic class SavesTheVersion extends CopiesTheForm {\n\n    private final ProductRepository products;\n\n    SavesTheVersion(ProductRepository products) {\n        super(products);\n        this.products = products;\n    }\n\n    @Override\n    @Transactional\n    public void save(long id, ProductForm form) {\n        // The version is the one the browser was given.\n        products.save(new Product(\n                id,\n                form.name(),\n                form.price(),\n                form.version()));\n    }\n}",
+  "entity" : "@Entity\npublic class Product {\n\n    @Id\n    private Long id;\n\n    private String name;\n\n    private int price;\n\n    @Version\n    private Long version;\n\n    protected Product() {}\n\n    Product(Long id, String name, int price, Long version) {\n        this.id = id;\n        this.name = name;\n        this.price = price;\n        this.version = version;\n    }\n\n    String getName() {\n        return name;\n    }\n\n    int getPrice() {\n        return price;\n    }\n\n    Long getVersion() {\n        return version;\n    }\n\n    void change(String name, int price) {\n        this.name = name;\n        this.price = price;\n    }\n}",
+  "controller" : "@RestController\npublic class ProductController {\n\n    private final ProductForms products;\n\n    ProductController(ProductForms products) {\n        this.products = products;\n    }\n\n    @GetMapping(\"/products/{id}\")\n    ProductForm open(@PathVariable long id) {\n        return products.open(id);\n    }\n\n    @PutMapping(\"/products/{id}\")\n    void save(@PathVariable long id, @RequestBody ProductForm form) {\n        products.save(id, form);\n    }\n}",
+  "handler" : "@RestControllerAdvice\npublic class StaleForm {\n\n    @ExceptionHandler(OptimisticLockingFailureException.class)\n    @ResponseStatus(HttpStatus.CONFLICT)\n    void somebodyElseSavedFirst() {}\n}",
+  "migration" : "create table book (\n    id      bigint primary key,\n    title   text   not null,\n    version bigint not null default 0\n);\n\ninsert into book (id, title) values (1, 'Emma');",
+  "book" : "@Entity\npublic class Book {\n\n    @Id\n    private Long id;\n\n    private String title;\n\n    @Version\n    private Long version;\n\n    protected Book() {}\n\n    Book(Long id, String title, Long version) {\n        this.id = id;\n        this.title = title;\n        this.version = version;\n    }\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    /** A request without a version is refused: it cannot be null. */\n    record BookForm(String title, long version) {}\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PutMapping(\"/books/{id}\")\n    void save(@PathVariable long id, @RequestBody BookForm form) {\n        books.save(new Book(id, form.title(), form.version()));\n    }\n\n    @ExceptionHandler(OptimisticLockingFailureException.class)\n    @ResponseStatus(HttpStatus.CONFLICT)\n    void somebodyElseSavedFirst() {}\n}"
+}

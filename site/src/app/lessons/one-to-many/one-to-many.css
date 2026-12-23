@@ -1,0 +1,61 @@
+/* What ran, from top to bottom. A transaction is a box around what ran inside it. */
+.timeline {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.timeline li:nth-child(2) {
+  animation-delay: 0.45s;
+}
+
+.timeline li:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+.transaction {
+  padding: 10px;
+  border: 2px solid var(--one);
+  border-radius: 14px;
+}
+
+.name {
+  color: var(--one);
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.moment code {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--code);
+  color: var(--code-ink);
+  font-size: 0.85rem;
+}
+
+.moment[data-kind='error'] code {
+  border: 2px solid var(--two);
+  background: var(--paper);
+  color: var(--two);
+}
+
+.empty {
+  margin-top: 16px;
+  padding: 24px 14px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  color: var(--soft);
+  text-align: center;
+}

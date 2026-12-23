@@ -1,0 +1,144 @@
+<app-experiment
+  question="Where does the transaction begin?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A sign-up saves an enrolment, then sends the invoice. Today <b>billing is down</b>, and the
+      invoice throws. Without a transaction, the enrolment stays.
+    </p>
+    <p>The controller calls <b>signUp</b>. Somewhere there is an <b>&#64;Transactional</b>.</p>
+    <app-setting
+      legend="signUp"
+      name="variant"
+      [options]="paths"
+      [value]="path()"
+      (valueChange)="choose($event)"
+    />
+    @for (sample of code(); track $index) {
+      <figure>
+        <app-code-sample [code]="sample.code" [mark]="sample.mark" />
+      </figure>
+    }
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <h3>The calls, in order</h3>
+      <ol class="path">
+        @for (call of calls().before; track $index) {
+          <li class="call">{{ call }}</li>
+        }
+        @if (calls().inside.length) {
+          <li class="transaction">
+            <p>The proxy begins a transaction</p>
+            <ol class="path">
+              @for (call of calls().inside; track $index) {
+                <li class="call">{{ call }}</li>
+              }
+            </ol>
+          </li>
+        }
+      </ol>
+
+      <h3>The <code>enrolment</code> table</h3>
+      <ul class="rows">
+        @for (student of run()?.enrolled; track student) {
+          <li>{{ student }}</li>
+        }
+      </ul>
+      @if (run() && run()!.enrolled.length === 0) {
+        <p class="empty">No rows.</p>
+      }
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }} on PostgreSQL. The calls
+      are read from the stack of the exception.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change signUp and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The controller</figcaption>
+    <app-code-sample [code]="recording.controller" mark="signUps.signUp(student);" />
+  </figure>
+  <figure>
+    <figcaption>The step that fails</figcaption>
+    <app-code-sample [code]="recording.billing" mark="throw new IllegalStateException" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The proxy</h3>
+    <p>
+      Other beans do not get your object. They get a proxy around it, which begins the transaction
+      and then calls your method. <code>this.enrol()</code> never leaves your object, so it never
+      meets the proxy.
+    </p>
+  </section>
+
+  <section>
+    <h3>Private methods are never heard</h3>
+    <p>
+      <code>&#64;Transactional</code> on a private method does nothing, with no error. A method that
+      others call, public or package-visible, is where it works.
+    </p>
+  </section>
+
+  <section>
+    <h3>Where to put it</h3>
+    <p>
+      On the service method that does the whole job, the one the controller calls. Then the calls
+      inside it are all covered, whatever class they are in.
+    </p>
+  </section>
+
+  <section>
+    <h3>A boundary inside one class</h3>
+    <p>
+      When only part of a method must be in a transaction, <code>TransactionTemplate</code> begins
+      one by hand, without a proxy.
+    </p>
+  </section>
+
+  <section>
+    <h3>Check it, do not guess</h3>
+    <p>
+      In a test, <code>TransactionSynchronizationManager.isActualTransactionActive()</code> says
+      whether the code is running in a transaction.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, import a list of books with <code>POST /books/import</code>. Save them
+      one by one in a helper method, and refuse an empty title in the database. One bad title must
+      import nothing.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>POST /books/import?title=Emma&amp;title=</code> answers 500 and the table stays empty.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The table refuses an empty title</figcaption>
+      <app-code-sample [code]="recording.migration" mark="check (title <> '')" />
+    </figure>
+    <app-code-sample [code]="recording.importService" mark="@Transactional" />
+    <app-code-sample [code]="recording.importController" />
+  </ng-container>
+</app-build-it>

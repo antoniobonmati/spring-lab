@@ -1,0 +1,64 @@
+{
+  "springBoot" : "4.2.0",
+  "before" : [ {
+    "owner" : "Ana",
+    "balance" : 100
+  }, {
+    "owner" : "Ben",
+    "balance" : 50
+  } ],
+  "runs" : {
+    "none" : {
+      "status" : 500,
+      "transaction" : [ ],
+      "accounts" : [ {
+        "owner" : "Ana",
+        "balance" : 70
+      }, {
+        "owner" : "Ben",
+        "balance" : 50
+      } ]
+    },
+    "one" : {
+      "status" : 500,
+      "transaction" : [ {
+        "kind" : "begin",
+        "text" : "OneTransaction.send"
+      }, {
+        "kind" : "rollback",
+        "text" : "OneTransaction.send"
+      } ],
+      "accounts" : [ {
+        "owner" : "Ana",
+        "balance" : 100
+      }, {
+        "owner" : "Ben",
+        "balance" : 50
+      } ]
+    },
+    "caught" : {
+      "status" : 200,
+      "transaction" : [ {
+        "kind" : "begin",
+        "text" : "CatchesInside.send"
+      }, {
+        "kind" : "commit",
+        "text" : "CatchesInside.send"
+      } ],
+      "accounts" : [ {
+        "owner" : "Ana",
+        "balance" : 70
+      }, {
+        "owner" : "Ben",
+        "balance" : 50
+      } ]
+    }
+  },
+  "noTransaction" : "@Service\npublic class NoTransaction implements Transfers {\n\n    private final JdbcClient database;\n\n    NoTransaction(JdbcClient database) {\n        this.database = database;\n    }\n\n    @Override\n    public void send(String from, String to, int amount) {\n        database.sql(\"update account \"\n                        + \"set balance = balance - ? \"\n                        + \"where owner = ?\")\n                .params(amount, from)\n                .update();\n        int credited = database\n                .sql(\"update account \"\n                        + \"set balance = balance + ? \"\n                        + \"where owner = ? and open\")\n                .params(amount, to)\n                .update();\n        if (credited == 0) {\n            throw new IllegalStateException(\n                    \"The account of \" + to + \" is closed\");\n        }\n    }\n}",
+  "oneTransaction" : "/** The same two updates, now in one transaction. */\n@Service\npublic class OneTransaction extends NoTransaction {\n\n    OneTransaction(JdbcClient database) {\n        super(database);\n    }\n\n    @Override\n    @Transactional\n    public void send(String from, String to, int amount) {\n        super.send(from, to, amount);\n    }\n}",
+  "catchesInside" : "/** The same transaction, with a catch \"so that nothing breaks\". */\n@Service\npublic class CatchesInside extends NoTransaction {\n\n    private static final Logger LOG =\n            LoggerFactory.getLogger(CatchesInside.class);\n\n    CatchesInside(JdbcClient database) {\n        super(database);\n    }\n\n    @Override\n    @Transactional\n    public void send(String from, String to, int amount) {\n        try {\n            super.send(from, to, amount);\n        } catch (IllegalStateException failure) {\n            LOG.warn(\"Transfer failed\", failure);\n        }\n    }\n}",
+  "controller" : "@RestController\npublic class TransferController {\n\n    private final Transfers transfers;\n\n    TransferController(Transfers transfers) {\n        this.transfers = transfers;\n    }\n\n    @PostMapping(\"/transfers\")\n    void send(\n            @RequestParam String from,\n            @RequestParam String to,\n            @RequestParam int amount) {\n        transfers.send(from, to, amount);\n    }\n}",
+  "migration" : "create table book (\n    id       bigint primary key,\n    borrower text\n);\n\ncreate table member (\n    name    text primary key,\n    loans   int not null,\n    blocked boolean not null\n);\n\ninsert into book (id) values (1);\ninsert into member values ('Cleo', 0, true);",
+  "lending" : "@Service\npublic class LendingService {\n\n    private final JdbcClient database;\n\n    LendingService(JdbcClient database) {\n        this.database = database;\n    }\n\n    @Transactional\n    public void lend(long book, String member) {\n        database.sql(\"update book set borrower = ? where id = ?\")\n                .params(member, book)\n                .update();\n        int counted = database\n                .sql(\"update member set loans = loans + 1 \"\n                        + \"where name = ? and not blocked\")\n                .param(member)\n                .update();\n        if (counted == 0) {\n            throw new IllegalStateException(member + \" may not borrow\");\n        }\n    }\n}",
+  "loans" : "@RestController\npublic class LoanController {\n\n    private final LendingService lending;\n\n    LoanController(LendingService lending) {\n        this.lending = lending;\n    }\n\n    @PostMapping(\"/loans\")\n    void lend(@RequestParam long book, @RequestParam String member) {\n        lending.lend(book, member);\n    }\n}"
+}

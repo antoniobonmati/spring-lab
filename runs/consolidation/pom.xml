@@ -11,6 +11,8 @@
 	<packaging>pom</packaging>
 	<modules>
 		<module>schema</module>
+		<module>relations</module>
+		<module>transactions</module>
 	</modules>
 	<dependencies>
 		<dependency>

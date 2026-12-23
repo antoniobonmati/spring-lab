@@ -1,0 +1,134 @@
+<app-experiment
+  question="Is the order in the database?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      An <b>&#64;Transactional</b> method saves an order, and then finds there is no
+      {{ recording.product }} left. It throws an exception.
+    </p>
+    <p>The client gets an error. What about the order?</p>
+    <app-setting
+      legend="The method throws"
+      name="variant"
+      [options]="methods"
+      [value]="method()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <h3>What is thrown</h3>
+      <ul class="family">
+        @for (row of family(); track row.name) {
+          <li [style.margin-left.rem]="row.depth * 1.4" [class.thrown]="row.thrown">
+            <b>{{ row.name }}</b>
+            @if (row.thrown) {
+              &ngsp;<span>thrown</span>
+            } @else if (row.rule) {
+              &ngsp;<span [attr.data-rule]="row.rule">{{ row.rule }}</span>
+            }
+          </li>
+        }
+      </ul>
+
+      <h3>The <code>orders</code> table</h3>
+      <ul class="orders">
+        @for (order of run()?.orders; track $index) {
+          <li>{{ order }}</li>
+        }
+      </ul>
+      @if (run() && run()!.orders.length === 0) {
+        <p class="empty">No rows.</p>
+      }
+      <p class="outcome">
+        @if (run(); as run) {
+          <b>{{ run.transaction[1].kind === 'commit' ? 'Committed' : 'Rolled back' }}.</b> The
+          client gets {{ run.status }}.
+        } @else {
+          Not run yet.
+        }
+      </p>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the exception and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The exception of the second and third methods</figcaption>
+    <app-code-sample [code]="recording.exception" mark="extends Exception" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Change the rule for every method</h3>
+    <p>
+      One line on a configuration class makes checked exceptions roll back too:
+      <code>&#64;EnableTransactionManagement(rollbackOn = RollbackOn.ALL_EXCEPTIONS)</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>And the other way round</h3>
+    <p>
+      <code>noRollbackFor</code> keeps the changes although an unchecked exception leaves the
+      method. An <code>Error</code> rolls back like a RuntimeException.
+    </p>
+  </section>
+
+  <section>
+    <h3>A caught failure can still roll back</h3>
+    <p>
+      If another transactional method throws, and yours catches the exception, the transaction is
+      already marked to roll back. Yours ends with <code>UnexpectedRollbackException</code>, and
+      nothing is saved. How methods share a transaction belongs to Deep knowledge.
+    </p>
+  </section>
+
+  <section>
+    <h3>The simple rule</h3>
+    <p>
+      Make your own exceptions extend <code>RuntimeException</code>. Then they roll back without
+      anything to remember on each method.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make <code>POST /orders?product=Mug</code> save an order and take one
+      unit from the stock. When nothing is left, answer <code>409 Conflict</code> and keep no order.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With a stock of 0, the request answers 409 and the <code>orders</code> table stays empty.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The tables, with no mug left</figcaption>
+      <app-code-sample [code]="recording.migration" />
+    </figure>
+    <app-code-sample [code]="recording.stockException" mark="extends RuntimeException" />
+    <app-code-sample [code]="recording.orderService" mark="throw new OutOfStockException();" />
+    <app-code-sample [code]="recording.orderController" />
+  </ng-container>
+</app-build-it>

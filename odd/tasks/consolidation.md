@@ -60,8 +60,8 @@ The visitor finished First steps, or can already build an API with a database an
 ## Tasks
 
 - [x] C1 A schema that grows (3 lessons): migrations with Flyway, and constraints.
-- [ ] C2 Related data (4): relations, and how many queries they cost.
-- [ ] C3 Transactions (4): all or nothing, what rolls back, where it begins, two editors.
+- [x] C2 Related data (4): relations, and how many queries they cost.
+- [x] C3 Transactions (4): all or nothing, what rolls back, where it begins, two editors.
 - [ ] C4 API design (4): names, pages, versions, documentation.
 - [ ] C5 Security (5): filters, passwords, sessions, ownership, CORS.
 - [ ] C6 Other services (3): call, time out, retry.
@@ -74,3 +74,5 @@ The visitor finished First steps, or can already build an API with a database an
 
 - L1: Created from `odd/tasks/spring-lab.md`, S12 and S13.
 - C1: three lessons in `runs/consolidation/schema/`, on `postgres:17.12-alpine`; `./mvnw test` now needs Docker.
+- C2: four lessons in `runs/consolidation/relations/` (JPA on PostgreSQL); each records the real SQL Hibernate sent.
+- C3: four lessons in `runs/consolidation/transactions/`; transaction begin, commit and rollback are recorded with a `TransactionExecutionListener`.

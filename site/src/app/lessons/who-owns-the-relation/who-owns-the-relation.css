@@ -1,0 +1,83 @@
+.replay h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+table,
+.counts,
+.statements {
+  margin: 0 0 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+/* The new row, and its empty foreign key. */
+.added {
+  font-weight: 700;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.added td {
+  color: var(--three);
+}
+
+.added td.null {
+  border: 3px solid var(--two);
+  color: var(--two);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+
+.counts div {
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+
+dt {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.statements {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.statements code {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--code);
+  color: var(--code-ink);
+  font-size: 0.85rem;
+}

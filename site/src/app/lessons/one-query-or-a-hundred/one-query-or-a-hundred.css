@@ -1,0 +1,66 @@
+/* One square for each query: the count is seen before it is read. */
+.total {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.queries {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  animation: rise 0.3s var(--ease) both;
+}
+
+i[data-kind='0'] {
+  background: var(--one);
+}
+
+i[data-kind='1'] {
+  background: var(--two);
+}
+
+.statements {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* The side of each statement has the colour of its squares. */
+.statements li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--one);
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.statements li[data-kind='1'] {
+  border-left-color: var(--two);
+}
+
+.statements b {
+  white-space: nowrap;
+}
+
+.empty {
+  margin-top: 16px;
+  padding: 24px 14px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  color: var(--soft);
+  text-align: center;
+}

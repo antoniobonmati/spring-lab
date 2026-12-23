@@ -1,0 +1,66 @@
+/* The two accounts, and what they add up to. */
+.accounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.accounts div {
+  display: grid;
+  justify-items: center;
+  padding: 14px 8px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.accounts b {
+  font-size: 2.6rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  margin-top: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.total.lost {
+  color: var(--two);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.events {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.events li {
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.events li:nth-child(2) {
+  animation-delay: 0.35s;
+}
+
+.events li:nth-child(3) {
+  animation-delay: 0.7s;
+}
+
+.events [data-kind='rollback'],
+.events [data-kind='failed'] {
+  border-color: var(--two);
+}
+
+.events [data-kind='commit'],
+.events [data-kind='ok'] {
+  border-color: var(--three);
+}
