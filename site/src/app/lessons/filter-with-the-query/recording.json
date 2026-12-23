@@ -1,0 +1,51 @@
+{
+  "springBoot" : "4.2.0",
+  "books" : [ {
+    "title" : "Emma",
+    "author" : "Austen"
+  }, {
+    "title" : "Kindred",
+    "author" : "Butler"
+  }, {
+    "title" : "Persuasion",
+    "author" : "Austen"
+  } ],
+  "required" : [ {
+    "path" : "/books",
+    "status" : 400,
+    "titles" : null
+  }, {
+    "path" : "/books?author=Austen",
+    "status" : 200,
+    "titles" : [ "Emma", "Persuasion" ]
+  }, {
+    "path" : "/books?author=Tolkien",
+    "status" : 200,
+    "titles" : [ ]
+  }, {
+    "path" : "/books?autor=Austen",
+    "status" : 400,
+    "titles" : null
+  } ],
+  "optional" : [ {
+    "path" : "/books",
+    "status" : 200,
+    "titles" : [ "Emma", "Kindred", "Persuasion" ]
+  }, {
+    "path" : "/books?author=Austen",
+    "status" : 200,
+    "titles" : [ "Emma", "Persuasion" ]
+  }, {
+    "path" : "/books?author=Tolkien",
+    "status" : 200,
+    "titles" : [ ]
+  }, {
+    "path" : "/books?autor=Austen",
+    "status" : 200,
+    "titles" : [ "Emma", "Kindred", "Persuasion" ]
+  } ],
+  "requiredController" : "@RestController\npublic class BookController {\n\n    private final List<Book> books = List.of(\n            new Book(\"Emma\", \"Austen\"),\n            new Book(\"Kindred\", \"Butler\"),\n            new Book(\"Persuasion\", \"Austen\"));\n\n    @GetMapping(\"/books\")\n    List<String> books(@RequestParam String author) {\n        return books.stream()\n                .filter(book -> book.author().equals(author))\n                .map(Book::title)\n                .toList();\n    }\n}",
+  "optionalController" : "@RestController\npublic class BookController {\n\n    private final List<Book> books = List.of(\n            new Book(\"Emma\", \"Austen\"),\n            new Book(\"Kindred\", \"Butler\"),\n            new Book(\"Persuasion\", \"Austen\"));\n\n    @GetMapping(\"/books\")\n    List<String> books(@RequestParam(required = false) String author) {\n        return books.stream()\n                .filter(book -> author == null || book.author().equals(author))\n                .map(Book::title)\n                .toList();\n    }\n}",
+  "book" : "public record Book(String title, String author) {}",
+  "solution" : "@RestController\npublic class BookController {\n\n    private final List<Book> books = List.of(\n            new Book(\"Emma\", \"Austen\"),\n            new Book(\"Kindred\", \"Butler\"),\n            new Book(\"Persuasion\", \"Austen\"));\n\n    @GetMapping(\"/books\")\n    List<String> books(@RequestParam(defaultValue = \"10\") int limit) {\n        return books.stream()\n                .limit(limit)\n                .map(Book::title)\n                .toList();\n    }\n}"
+}

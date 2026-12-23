@@ -1,0 +1,136 @@
+<app-experiment
+  question="A program sends POST /hello. What comes back?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A request says two things: a <b>method</b>, what you want to do, and a <b>path</b>, where.
+      Opening an address in a browser sends the method <b>GET</b>: “give me this”. Another method is
+      <b>POST</b>: “here is something for you”.
+    </p>
+    <p>
+      You know what <code>&#64;GetMapping("/hello")</code> does when a browser asks. A different
+      program now sends a POST to the same path.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="exchange" aria-label="The exchange">
+      <div class="request">
+        <p class="label">Request</p>
+        <code>{{ sent().method }} {{ sent().path }}</code>
+      </div>
+      <p class="arrow" aria-hidden="true">↓</p>
+      <div class="response" [attr.data-status]="response()?.status">
+        <p class="label">Response</p>
+        <p class="code">
+          <output>{{ response()?.status ?? '?' }}</output>
+          @if (response()) {
+            <span>{{ reason() }}</span>
+          }
+        </p>
+        @if (response(); as response) {
+          @if (response.allow) {
+            <p>
+              <code>Allow: {{ response.allow }}</code>
+            </p>
+          }
+          @if (response.body) {
+            <p class="body">{{ response.body }}</p>
+          }
+        }
+      </div>
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="Send another request"
+        name="request"
+        [options]="options"
+        [value]="picked()"
+        (valueChange)="picked.set($event)"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}. Only the text of a successful
+      response is shown.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 405.
+        } @else {
+          Not quite: it is 405.
+        }
+      </h2>
+      <p>
+        Spring found <code>/hello</code>, but your method is for GET only:
+        <code>&#64;GetMapping</code> means “GET at this path”. So the answer is
+        <b>405 Method Not Allowed</b>, and the <code>Allow</code> line says which method works.
+      </p>
+      <p>Send the other requests. A small change in the path gets a different answer.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>One method, one annotation. All five requests went to this controller.</p>
+  <app-code-sample [code]="controllerCode" [mark]="'@GetMapping(&quot;/hello&quot;)'" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Why two parts?</h3>
+    <p>
+      The path names a thing and the method says what to do with it. The same path can then be read
+      with GET and written with POST, by two methods of your controller.
+    </p>
+  </section>
+  <section>
+    <h3>GET only looks</h3>
+    <p>
+      Programs and browsers expect that a GET changes nothing, so they repeat it freely. Keep that
+      promise: put changes behind other methods.
+    </p>
+  </section>
+  <section>
+    <h3>The path must match exactly</h3>
+    <p>
+      <code>/hello/</code>, with a slash at the end, and <code>/Hello</code>, with a capital, are
+      other paths. Both got 404.
+    </p>
+  </section>
+  <section>
+    <h3>Read the first digit</h3>
+    <p>
+      A status that starts with 2 means it worked. One that starts with 4 means something is wrong
+      with the request. One that starts with 5 means the server failed.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write a second controller, <code>MenuController</code>, that answers
+      <code>GET /menu</code> with today’s food.
+    </p>
+    <p>
+      A browser only sends GET from the address bar. To send a POST, use <b>curl</b>, a program that
+      sends requests from a terminal: <code>curl -i -X POST http://localhost:8080/menu</code>. In
+      Windows PowerShell, write <code>curl.exe</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The browser shows your menu at <code>localhost:8080/menu</code>, and the first line curl prints
+    for the POST says 405.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" [mark]="'@GetMapping(&quot;/menu&quot;)'" />
+  </ng-container>
+</app-build-it>

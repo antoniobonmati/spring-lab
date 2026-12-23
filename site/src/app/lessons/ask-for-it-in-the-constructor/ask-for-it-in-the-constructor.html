@@ -1,0 +1,137 @@
+<app-experiment
+  question="Which constructor prints its line first?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Now your controller stops using <code>new</code>. It <b>asks</b> for a Greeter: the Greeter is
+      a parameter of its constructor.
+    </p>
+    <p>
+      The names have moved to a class of their own, <b>GuestList</b>, and Greeter asks for one the
+      same way. All three classes are beans. Each constructor prints a line, and nothing in your
+      code calls any of them.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="chain" aria-label="Who needs whom">
+      <ol>
+        @for (item of classes; track item.name) {
+          <li [style.--turn]="answered() ? item.turn : 0" [class.made]="answered()">
+            <code>{{ item.constructor }}</code>
+            <span class="turn">
+              @if (answered()) {
+                made <output>{{ item.turn }}</output>
+              } @else {
+                made <output>?</output>
+              }
+            </span>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="console" aria-label="The application printed">
+      <h3>Printed while starting</h3>
+      <ul>
+        @if (answered()) {
+          @for (line of printed; track line) {
+            <li [style.--turn]="$index + 1">{{ line }}</li>
+          }
+        } @else {
+          <li>?</li>
+        }
+      </ul>
+    </section>
+    <p class="reply">
+      /hello answers <output>{{ answered() ? answer : '?' }}</output>
+    </p>
+    <p class="note">Recorded from a real run of Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: GuestList.
+        } @else {
+          Not quite: GuestList is first.
+        }
+      </h2>
+      <p>
+        <b>Spring calls your constructors.</b> To call the controller’s it needs a Greeter, and to
+        make a Greeter it needs a GuestList. So it starts with the one that needs nothing, and
+        passes each object to the next.
+      </p>
+      <p>
+        You only say what a class needs. This is called <b>dependency injection</b>: a class is
+        given what it needs instead of making it. There is one Greeter now, and your controller uses
+        it.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    Read the three constructors: they are all Spring needs to know. Look for <code>new</code>: there
+    is none.
+  </p>
+  <app-code-sample [code]="controllerCode" mark="HelloController(Greeter greeter)" />
+  <app-code-sample [code]="greeterCode" mark="Greeter(GuestList guestList)" />
+  <app-code-sample [code]="guestListCode" [mark]="'@Component'" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>No annotation on the constructor</h3>
+    <p>
+      A class with one constructor needs nothing more: Spring uses that one. Older code often writes
+      <code>&#64;Autowired</code> above it. You can leave it out.
+    </p>
+  </section>
+  <section>
+    <h3>What if Spring has no Greeter?</h3>
+    <p>
+      Then it cannot call the controller’s constructor, and the application does not start. The
+      error names the type it could not find. The next lesson runs into it.
+    </p>
+  </section>
+  <section>
+    <h3>Why the field is <code>final</code></h3>
+    <p>
+      The constructor sets it once and nothing changes it. Java checks that for you: a
+      <code>final</code> field that a constructor forgets does not compile.
+    </p>
+  </section>
+  <section>
+    <h3>Order comes from needs</h3>
+    <p>
+      You did not say which to make first, and the file names do not decide it either: the Greeter
+      cannot exist before its GuestList.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make Greeter and GuestList beans that ask for what they need, as above. Then
+      write a class <code>Farewell</code> that says goodbye to the guests: it asks for the
+      GuestList. Let your controller ask for the Greeter and the Farewell, and answer
+      <code>/bye</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>localhost:8080/bye</code> shows Bye, Ada and Grace! and your code has no
+    <code>new</code> for any of your classes.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="Farewell(GuestList guestList)" />
+    <app-code-sample [code]="solutionControllerCode" mark="Greeter greeter, Farewell farewell" />
+    <p>Greeter and GuestList are the ones shown above.</p>
+  </ng-container>
+</app-build-it>

@@ -55,18 +55,34 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'let-spring-create-it',
               title: 'Let Spring create it',
+              load: () =>
+                import('../lessons/let-spring-create-it/let-spring-create-it').then(
+                  (m) => m.LetSpringCreateIt,
+                ),
             },
             {
               slug: 'ask-for-it-in-the-constructor',
               title: 'Ask for it in the constructor',
+              load: () =>
+                import('../lessons/ask-for-it-in-the-constructor/ask-for-it-in-the-constructor').then(
+                  (m) => m.AskForItInTheConstructor,
+                ),
             },
             {
               slug: 'where-does-spring-look',
               title: 'Where does Spring look?',
+              load: () =>
+                import('../lessons/where-does-spring-look/where-does-spring-look').then(
+                  (m) => m.WhereDoesSpringLook,
+                ),
             },
             {
               slug: 'why-not-just-use-new',
               title: 'Why not just use new?',
+              load: () =>
+                import('../lessons/why-not-just-use-new/why-not-just-use-new').then(
+                  (m) => m.WhyNotJustUseNew,
+                ),
             },
           ],
         },
@@ -78,22 +94,36 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'answer-a-get',
               title: 'Answer a GET',
+              load: () => import('../lessons/answer-a-get/answer-a-get').then((m) => m.AnswerAGet),
             },
             {
               slug: 'a-value-from-the-path',
               title: 'A value from the path',
+              load: () =>
+                import('../lessons/a-value-from-the-path/a-value-from-the-path').then(
+                  (m) => m.AValueFromThePath,
+                ),
             },
             {
               slug: 'filter-with-the-query',
               title: 'Filter with the query',
+              load: () =>
+                import('../lessons/filter-with-the-query/filter-with-the-query').then(
+                  (m) => m.FilterWithTheQuery,
+                ),
             },
             {
               slug: 'receive-json',
               title: 'Receive JSON',
+              load: () => import('../lessons/receive-json/receive-json').then((m) => m.ReceiveJson),
             },
             {
               slug: 'object-in-json-out',
               title: 'Object in, JSON out',
+              load: () =>
+                import('../lessons/object-in-json-out/object-in-json-out').then(
+                  (m) => m.ObjectInJsonOut,
+                ),
             },
           ],
         },

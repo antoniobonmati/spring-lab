@@ -1,0 +1,145 @@
+<app-experiment
+  question="How many fields does the JSON have?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A method can return an object instead of a text. Spring turns it into JSON. Here a POST brings
+      a title and pages, and your method returns a <code>Book</code>: an <b>id</b> that you give it,
+      the title and the pages.
+    </p>
+    <p>
+      For your own Java code, the record also has a method <code>isLong()</code>: is it over 400
+      pages?
+    </p>
+  </div>
+
+  <div stage>
+    <section class="object" aria-label="Your object">
+      <p class="label">The request’s body</p>
+      <code>{{ sent }}</code>
+      <p class="label">What your method returns</p>
+      <code>Book(int id, String title, int pages)</code>
+      <code>{{ method() }}()</code>
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="json" aria-label="The response">
+      <p class="label">The response, application/json</p>
+      <p class="raw">
+        <output>{{ received() ?? '?' }}</output>
+      </p>
+      @if (received()) {
+        <ul>
+          @for (field of fields(); track field.line) {
+            <li [class.added]="!field.part">
+              <code>{{ field.line }}</code>
+              {{ ' ' }}
+              <small>{{ field.part ? 'part of the record' : 'from your method' }}</small>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="The method is called"
+        name="method"
+        [options]="methods"
+        [(value)]="method"
+      />
+    }
+    <p class="note">Recorded from real requests to Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 4.
+        } @else {
+          Not quite: it has 4.
+        }
+      </h2>
+      <p>
+        The JSON has the three parts of the record, and a fourth: <code>"long"</code>. Jackson reads
+        a method called <code>isSomething()</code> that returns a <code>boolean</code> as a value
+        named <code>something</code>.
+      </p>
+      <p>
+        What you return is what you publish. Rename the method to <code>longRead()</code> and the
+        field is gone.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    One record for what comes in, another for what goes out. The controller keeps the books in a
+    list, until the program stops.
+  </p>
+  <app-code-sample [code]="newBookCode" />
+  <app-code-sample [code]="bookCode()" [mark]="method()" />
+  <app-code-sample [code]="controllerCode" mark="Book add(@RequestBody NewBook newBook)" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Why two records?</h3>
+    <p>
+      The client does not choose the id. One sent <code>{{ withAnId.sent }}</code> and got back
+      <code>{{ withAnId.received }}</code>: NewBook has no id, so that 999 was ignored.
+    </p>
+  </section>
+  <section>
+    <h3><code>get</code> counts too</h3>
+    <p>
+      A method called <code>getSomething()</code> adds a field <code>something</code> in the same
+      way: <code>getShelf()</code> adds <code>"shelf"</code>. Name a method differently to keep it
+      for yourself.
+    </p>
+  </section>
+  <section>
+    <h3>You wrote no JSON</h3>
+    <p>
+      Return a record or a list and Spring asks Jackson to write it. The response says so in its
+      <code>Content-Type</code> line: <code>application/json</code>.
+    </p>
+  </section>
+  <section>
+    <h3>Gone at restart</h3>
+    <p>
+      The list lives in your controller’s memory. Stop the program and the books are gone, and the
+      ids start at 1 again. Keeping data is a later topic.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, take a book with <code>POST /books</code> and add <code>GET /books</code>,
+      which returns every book added. Let each book’s JSON show a <code>shelf</code>: the first
+      letter of its title, from a method, not a part of the record.
+    </p>
+    <p>
+      Send a book with
+      <code
+        >curl -H "Content-Type: application/json" -d "&#64;book.json"
+        http://localhost:8080/books</code
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After sending a book, <code>localhost:8080/books</code> shows it in a list, with
+    <code>"shelf"</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionBookCode" mark="getShelf()" />
+    <app-code-sample [code]="solutionCode" [mark]="'@GetMapping(&quot;/books&quot;)'" />
+    <p>NewBook stays as it was.</p>
+  </ng-container>
+</app-build-it>

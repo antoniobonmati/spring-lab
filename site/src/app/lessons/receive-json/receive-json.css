@@ -1,0 +1,70 @@
+.label {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.body app-code-sample {
+  margin-top: 6px;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.record {
+  padding: 12px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.record ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.record li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* "null" is written in the field, so the colour only draws the eye. */
+.record li.empty {
+  border-color: var(--two);
+  animation: rise 0.45s var(--ease);
+}
+
+.reply {
+  min-height: 76px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--line);
+  border-radius: 8px;
+  background: var(--fog);
+  font-weight: 600;
+}
+
+.reply[data-status='200'] {
+  border-left-color: var(--three);
+}
+
+.reply[data-status='400'],
+.reply[data-status='415'] {
+  border-left-color: var(--two);
+}
+
+output {
+  margin-left: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

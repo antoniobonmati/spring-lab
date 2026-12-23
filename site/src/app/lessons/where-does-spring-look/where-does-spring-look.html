@@ -1,0 +1,168 @@
+<app-experiment
+  question="What does the application do?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="start()"
+>
+  <div setup>
+    <p>
+      Your code is in <b>packages</b>, which are folders. Greeter has <code>&#64;Component</code>,
+      and your controller asks for it in its constructor. Only the folder of
+      <b>Greeter.java</b> changes, together with its <code>package</code> and
+      <code>import</code> lines. Everything compiles.
+    </p>
+    <app-setting
+      legend="Where is Greeter.java?"
+      name="place"
+      [options]="places"
+      [value]="place()"
+      (valueChange)="move($event)"
+    />
+  </div>
+
+  <div stage>
+    <section class="folders" aria-label="Your folders">
+      <p class="root">com/example/</p>
+      @for (area of areas(); track area.searched) {
+        <div class="area" [class.searched]="answered() && area.searched">
+          @if (answered() && area.searched) {
+            <p class="mark">Spring looks here</p>
+          }
+          @for (folder of area.folders; track folder.path) {
+            <div class="folder" [style.--depth]="folder.depth">
+              <p>{{ folder.name }}/</p>
+              <ul>
+                @for (file of folder.files; track file) {
+                  <li [class.greeter]="file === 'Greeter.java'">{{ file }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section aria-label="Starting">
+      @if (answered()) {
+        @if (run().problem; as problem) {
+          <p class="status" data-state="failed">
+            <b>Did not start</b>
+            <code>{{ problem.description }}</code>
+          </p>
+        } @else {
+          <p class="status" data-state="ok">
+            <b>Started</b>
+            <code>/hello answers {{ run().answer }}</code>
+          </p>
+        }
+      } @else {
+        <p class="status"><b>Not started yet</b></p>
+      }
+    </section>
+    <p class="note">
+      Recorded from three real runs of Spring Boot {{ springBoot }}. Package names are shortened to
+      <code>com.example</code>.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right()) {
+          Right:
+        } @else {
+          Not quite:
+        }
+        @if (run().problem) {
+          it does not start.
+        } @else {
+          it starts and answers.
+        }
+      </h2>
+      <p>
+        Spring looks for classes like <code>&#64;Component</code> in the package of the class with
+        <code>&#64;SpringBootApplication</code>, and in every package inside it. This search is
+        called <b>component scanning</b>.
+      </p>
+      @if (run().problem) {
+        <p>
+          <code>words</code> is next to that package, not inside it. Spring never saw Greeter, so it
+          had no bean to pass to your controller.
+        </p>
+      } @else {
+        <p>Greeter is in that area, so Spring made a bean of it. Now try the folder next door.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    Read the first line of each file. HelloApplication’s package is where the search starts, and
+    Greeter’s must be that one or one inside it. The controller, not shown, asks for a Greeter in
+    its constructor, as in the last lesson.
+  </p>
+  <app-code-sample [code]="run().application" [mark]="'package com.example.hello;'" />
+  <app-code-sample [code]="run().greeter" [mark]="run().greeter.split('\n')[0]" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The compiler was happy</h3>
+    <p>
+      Java finds a class anywhere you <code>import</code> it from. Spring’s search is a different
+      thing: it decides which classes become beans.
+    </p>
+  </section>
+  <section>
+    <h3>Read the two blocks of the error</h3>
+    <p>
+      <b>Description</b> says what was missing and who asked for it. <b>Action</b> suggests defining
+      such a bean. Here the class is already there: check which folder it is in first.
+    </p>
+  </section>
+  <section>
+    <h3>Keep the application class on top</h3>
+    <p>
+      That is why projects put HelloApplication in the package above all the others: everything you
+      add underneath is found.
+    </p>
+  </section>
+  <section>
+    <h3>You can name other folders</h3>
+    <p>
+      <code>&#64;SpringBootApplication(scanBasePackages = "com.example")</code> searches all of
+      <code>com.example</code>, the folder next door too. Moving the class is usually simpler.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give your classes folders inside your application’s folder:
+      <code>words</code> for Greeter and <code>guests</code> for GuestList. Your editor can move a
+      class and change the <code>package</code> and <code>import</code> lines. Both classes and the
+      methods called from another package must be <code>public</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The application starts and <code>localhost:8080/hello</code> answers as before.
+  </ng-container>
+  <ng-container solution>
+    <div class="solved">
+      @for (folder of solutionTree; track folder.path) {
+        <div class="folder" [style.--depth]="folder.depth">
+          <p>{{ folder.name }}/</p>
+          <ul>
+            @for (file of folder.files; track file) {
+              <li>{{ file }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    <app-code-sample [code]="solutionGreeterCode" mark="package com.example.hello.words;" />
+    <app-code-sample [code]="solutionGuestListCode" mark="package com.example.hello.guests;" />
+  </ng-container>
+</app-build-it>

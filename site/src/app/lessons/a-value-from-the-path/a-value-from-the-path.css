@@ -1,0 +1,65 @@
+.path,
+.response {
+  padding: 14px 16px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.path > code {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.pattern {
+  margin-top: 6px;
+  color: var(--soft);
+}
+
+.slot {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 2px dashed var(--one);
+  border-radius: 10px;
+}
+
+.slot output {
+  margin-left: 6px;
+  font-weight: 700;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.response {
+  min-height: 116px;
+}
+
+/* The number says the same as the colour. */
+.response[data-status='200'] {
+  border-color: var(--three);
+}
+
+.response[data-status='400'],
+.response[data-status='404'] {
+  border-color: var(--two);
+}
+
+.code {
+  font-weight: 700;
+  animation: rise 0.45s var(--ease);
+}
+
+.code output {
+  margin-right: 10px;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--fog);
+}

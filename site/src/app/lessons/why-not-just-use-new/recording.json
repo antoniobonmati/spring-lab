@@ -1,0 +1,31 @@
+{
+  "springBoot" : "4.2.0",
+  "made" : {
+    "before" : {
+      "helloController" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter = new Greeter();\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet();\n    }\n}",
+      "byeController" : "@RestController\npublic class ByeController {\n\n    private final Greeter greeter = new Greeter();\n\n    @GetMapping(\"/bye\")\n    String bye() {\n        return greeter.bye();\n    }\n}",
+      "greeter" : "public class Greeter {\n\n    String greet() {\n        return \"Hello, Ada and Grace!\";\n    }\n\n    String bye() {\n        return \"Bye, Ada and Grace!\";\n    }\n}"
+    },
+    "after" : {
+      "helloController" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter = new Greeter(new GuestList());\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet();\n    }\n}",
+      "byeController" : "@RestController\npublic class ByeController {\n\n    private final Greeter greeter = new Greeter(new GuestList());\n\n    @GetMapping(\"/bye\")\n    String bye() {\n        return greeter.bye();\n    }\n}",
+      "greeter" : "public class Greeter {\n\n    private final GuestList guestList;\n\n    public Greeter(GuestList guestList) {\n        this.guestList = guestList;\n    }\n\n    String greet() {\n        return \"Hello, \" + String.join(\" and \", guestList.names()) + \"!\";\n    }\n\n    String bye() {\n        return \"Bye, \" + String.join(\" and \", guestList.names()) + \"!\";\n    }\n}"
+    },
+    "answers" : [ "Hello, Ada and Grace!", "Bye, Ada and Grace!" ]
+  },
+  "asked" : {
+    "before" : {
+      "helloController" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter;\n\n    public HelloController(Greeter greeter) {\n        this.greeter = greeter;\n    }\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet();\n    }\n}",
+      "byeController" : "@RestController\npublic class ByeController {\n\n    private final Greeter greeter;\n\n    public ByeController(Greeter greeter) {\n        this.greeter = greeter;\n    }\n\n    @GetMapping(\"/bye\")\n    String bye() {\n        return greeter.bye();\n    }\n}",
+      "greeter" : "@Component\npublic class Greeter {\n\n    String greet() {\n        return \"Hello, Ada and Grace!\";\n    }\n\n    String bye() {\n        return \"Bye, Ada and Grace!\";\n    }\n}"
+    },
+    "after" : {
+      "helloController" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter;\n\n    public HelloController(Greeter greeter) {\n        this.greeter = greeter;\n    }\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet();\n    }\n}",
+      "byeController" : "@RestController\npublic class ByeController {\n\n    private final Greeter greeter;\n\n    public ByeController(Greeter greeter) {\n        this.greeter = greeter;\n    }\n\n    @GetMapping(\"/bye\")\n    String bye() {\n        return greeter.bye();\n    }\n}",
+      "greeter" : "@Component\npublic class Greeter {\n\n    private final GuestList guestList;\n\n    public Greeter(GuestList guestList) {\n        this.guestList = guestList;\n    }\n\n    String greet() {\n        return \"Hello, \" + String.join(\" and \", guestList.names()) + \"!\";\n    }\n\n    String bye() {\n        return \"Bye, \" + String.join(\" and \", guestList.names()) + \"!\";\n    }\n}"
+    },
+    "answers" : [ "Hello, Ada and Grace!", "Bye, Ada and Grace!" ]
+  },
+  "solution" : "@Component\npublic class Greeter {\n\n    private final GuestList guestList;\n    private final Punctuation punctuation;\n\n    public Greeter(GuestList guestList, Punctuation punctuation) {\n        this.guestList = guestList;\n        this.punctuation = punctuation;\n    }\n\n    String greet() {\n        return \"Hello, \" + String.join(\" and \", guestList.names()) + punctuation.mark();\n    }\n}",
+  "solutionMark" : "@Component\npublic class Punctuation {\n\n    String mark() {\n        return \"!!\";\n    }\n}"
+}

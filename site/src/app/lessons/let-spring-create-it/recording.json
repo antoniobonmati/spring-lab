@@ -1,0 +1,17 @@
+{
+  "springBoot" : "4.2.0",
+  "before" : {
+    "greeter" : "public class Greeter {\n\n    public Greeter() {\n        System.out.println(\"A Greeter was made\");\n    }\n\n    String greet(List<String> guests) {\n        return \"Hello, \" + String.join(\" and \", guests) + \"!\";\n    }\n}",
+    "kept" : [ "HelloApplication", "HelloController" ],
+    "printed" : [ "A Greeter was made" ],
+    "answer" : "Hello, Ada and Grace!"
+  },
+  "after" : {
+    "greeter" : "@Component\npublic class Greeter {\n\n    public Greeter() {\n        System.out.println(\"A Greeter was made\");\n    }\n\n    String greet(List<String> guests) {\n        return \"Hello, \" + String.join(\" and \", guests) + \"!\";\n    }\n}",
+    "kept" : [ "Greeter", "HelloApplication", "HelloController" ],
+    "printed" : [ "A Greeter was made", "A Greeter was made" ],
+    "answer" : "Hello, Ada and Grace!"
+  },
+  "controller" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter = new Greeter();\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet(List.of(\"Ada\", \"Grace\"));\n    }\n}",
+  "solution" : "@Component\npublic class Farewell {\n\n    public Farewell() {\n        System.out.println(\"A Farewell was made\");\n    }\n}"
+}

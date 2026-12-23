@@ -1,0 +1,146 @@
+<app-experiment
+  question="What happens to the body with “titel”?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A request can carry a <b>body</b>: text that comes with it. Your method takes a record,
+      <code>Book(String title, int pages)</code>, and <code>&#64;RequestBody</code> asks Spring to
+      build it from that text. The method returns “Got ”, the title and the pages.
+    </p>
+    <p>
+      The body is <b>JSON</b>: names and values between braces. Somebody sends one with the title’s
+      name typed wrong.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="body" aria-label="The request">
+      <p class="label">POST /books</p>
+      <p class="label">Content-Type: {{ sent().contentType }}</p>
+      <app-code-sample [code]="sent().body" />
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="record" aria-label="Your record">
+      <p class="label">Book</p>
+      <ul>
+        @for (field of fields(); track field.name) {
+          <li [class.empty]="field.value === 'null'">
+            <code>{{ field.name }}</code>
+            {{ ' ' }}
+            <b>{{ field.value }}</b>
+          </li>
+        }
+      </ul>
+    </section>
+    <section class="reply" aria-label="The response" [attr.data-status]="response()?.status">
+      <p>
+        Status <output>{{ response()?.status ?? '?' }}</output>
+      </p>
+      @if (response(); as response) {
+        @if (response.answer) {
+          <p>{{ response.answer }}</p>
+        } @else {
+          <p>Your method was not called.</p>
+        }
+      }
+    </section>
+
+    @if (answered()) {
+      <app-setting legend="Send another body" name="body" [options]="options" [(value)]="picked" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}. The error responses also carry
+      the time, left out here.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: Got null, 474 pages.
+        } @else {
+          Not quite: Got null, 474 pages.
+        }
+      </h2>
+      <p>
+        Spring matches the JSON to your record <b>by name</b>. Nothing is named <code>title</code>,
+        so the title is <code>null</code>. <code>titel</code> matches nothing and is ignored.
+      </p>
+      <p>
+        No error and no warning: the status is 200. Send the other bodies and see which ones Spring
+        does refuse.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    <code>&#64;PostMapping</code> is <code>&#64;GetMapping</code> for POST. The record’s names are
+    the names Spring looks for in the body.
+  </p>
+  <app-code-sample [code]="bookCode" mark="String title" />
+  <app-code-sample [code]="controllerCode" mark="@RequestBody Book book" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Missing text, missing number</h3>
+    <p>
+      A <code>String</code> with no value can be <code>null</code>. An <code>int</code> cannot, and
+      Spring does not invent a 0: the body with no pages got 400. Checking that a title is there is
+      your job.
+    </p>
+  </section>
+  <section>
+    <h3>Say that it is JSON</h3>
+    <p>
+      The <code>Content-Type</code> line says what kind of text the body is. Without
+      <code>application/json</code> the answer is <b>415 Unsupported Media Type</b>. curl does not
+      add it for you.
+    </p>
+  </section>
+  <section>
+    <h3>Forgiving in places</h3>
+    <p>
+      <code>"474"</code> in quotes still became the number 474, and a field your record does not
+      have was left out without a word.
+    </p>
+  </section>
+  <section>
+    <h3>Who reads the JSON?</h3>
+    <p>Jackson, the JSON library that the web starter brought into your program.</p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>POST /people</code> take a <code>Person</code> with a name and an
+      age, and answer “Hello, Ada, age 36”.
+    </p>
+    <p>
+      Save the JSON in a file <code>person.json</code> and send it:
+      <code
+        >curl -H "Content-Type: application/json" -d "&#64;person.json"
+        http://localhost:8080/people</code
+      >. In Windows PowerShell, write <code>curl.exe</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    curl prints Hello, Ada, age 36. Change the name in the file, send it again, and the greeting
+    changes.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionPersonCode" />
+    <app-code-sample [code]="solutionCode" mark="@RequestBody Person person" />
+    <figure>
+      <figcaption>person.json</figcaption>
+      <app-code-sample [code]="solutionBody" />
+    </figure>
+  </ng-container>
+</app-build-it>

@@ -11,6 +11,8 @@
 	<packaging>pom</packaging>
 	<modules>
 		<module>first-application</module>
+		<module>first-beans</module>
+		<module>first-endpoints</module>
 	</modules>
 	<dependencies>
 		<dependency>

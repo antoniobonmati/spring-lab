@@ -1,0 +1,134 @@
+<app-experiment
+  question="You open /books, with nothing after it. What comes back?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      An address can end with a <b>query</b>: a <code>?</code>, then a name and a value, as in
+      <code>/books?author=Austen</code>. <code>&#64;RequestParam</code> hands the value to the
+      parameter with that name.
+    </p>
+    <p>
+      Your method takes <code>&#64;RequestParam String author</code> and returns the titles by that
+      author.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="request">
+      <code>GET {{ address() }}</code>
+      <span
+        >Status
+        <output [attr.data-status]="response()?.status">{{
+          response()?.status ?? '?'
+        }}</output></span
+      >
+    </p>
+
+    <section class="shelf" aria-label="The books">
+      <ul>
+        @for (book of shelf(); track book.title) {
+          <li [attr.data-returned]="response() ? book.returned : null">
+            <b>{{ book.title }}</b>
+            <span>{{ book.author }}</span>
+            @if (response()) {
+              <small>{{ book.returned ? 'returned' : 'left out' }}</small>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (answered()) {
+      <app-setting legend="The parameter" name="version" [options]="versions" [(value)]="version" />
+      <app-setting legend="The address" name="address" [options]="addresses" [(value)]="address" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}, one application for each version
+      of the parameter.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 400.
+        } @else {
+          Not quite: it is 400.
+        }
+      </h2>
+      <p>
+        A <code>&#64;RequestParam</code> is <b>required</b> unless you say otherwise. With no
+        <code>author</code> in the address, Spring does not call your method with nothing. It
+        answers 400.
+      </p>
+      <p>
+        Now choose <code>required = false</code>. Then <code>author</code> is <code>null</code> when
+        it is left out, and your code decides what that means: here, every book. Try the address
+        with a typing mistake in both.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The two controllers differ in the parameter and in the line that filters. Book is a record of a
+    title and an author.
+  </p>
+  <app-code-sample [code]="requiredCode" mark="@RequestParam String author" />
+  <app-code-sample [code]="optionalCode" mark="@RequestParam(required = false) String author" />
+  <app-code-sample [code]="bookCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Path or query?</h3>
+    <p>
+      A path says which thing you want: <code>/books/2</code>. A query narrows or orders a list:
+      <code>/books?author=Austen</code>. Leaving the query out still names the same list.
+    </p>
+  </section>
+  <section>
+    <h3>A name nobody asked for is ignored</h3>
+    <p>
+      <code>?autor=Austen</code> does not fail because of <code>autor</code>. With a required
+      <code>author</code> it got 400 for the missing one. With an optional one it got every book, as
+      if nothing had been said.
+    </p>
+  </section>
+  <section>
+    <h3>No match is not an error</h3>
+    <p>
+      <code>?author=Tolkien</code> got 200 and an empty list: the request made sense, and there is
+      nothing to show.
+    </p>
+  </section>
+  <section>
+    <h3>A list comes out as JSON</h3>
+    <p>
+      Your method returns a <code>List</code>, and the response is JSON:
+      <code>["Emma","Persuasion"]</code>. You wrote no code for that.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>/books?limit=1</code> answer with only that many titles. Without
+      <code>limit</code>, show up to 10: <code>&#64;RequestParam(defaultValue = "10")</code> gives
+      the value to use when it is left out.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>/books</code> shows every title, <code>/books?limit=1</code> shows one, and
+    <code>/books?limit=x</code> shows an error page with status 400.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark='@RequestParam(defaultValue = "10") int limit' />
+  </ng-container>
+</app-build-it>

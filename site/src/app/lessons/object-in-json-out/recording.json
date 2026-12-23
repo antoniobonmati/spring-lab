@@ -1,0 +1,21 @@
+{
+  "springBoot" : "4.2.0",
+  "isLong" : {
+    "sent" : "{\"title\":\"Emma\",\"pages\":474}",
+    "received" : "{\"id\":1,\"title\":\"Emma\",\"pages\":474,\"long\":true}"
+  },
+  "longRead" : {
+    "sent" : "{\"title\":\"Emma\",\"pages\":474}",
+    "received" : "{\"id\":1,\"title\":\"Emma\",\"pages\":474}"
+  },
+  "withAnId" : {
+    "sent" : "{\"id\":999,\"title\":\"Emma\",\"pages\":474}",
+    "received" : "{\"id\":2,\"title\":\"Emma\",\"pages\":474,\"long\":true}"
+  },
+  "newBook" : "public record NewBook(String title, int pages) {}",
+  "book" : "public record Book(int id, String title, int pages) {\n\n    public boolean isLong() {\n        return pages > 400;\n    }\n}",
+  "renamedBook" : "public record Book(int id, String title, int pages) {\n\n    public boolean longRead() {\n        return pages > 400;\n    }\n}",
+  "controller" : "@RestController\npublic class BookController {\n\n    private final List<Book> books = new ArrayList<>();\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        var book = new Book(books.size() + 1, newBook.title(), newBook.pages());\n        books.add(book);\n        return book;\n    }\n}",
+  "solutionBook" : "public record Book(int id, String title, int pages) {\n\n    public String getShelf() {\n        return title.substring(0, 1);\n    }\n}",
+  "solution" : "@RestController\npublic class BookController {\n\n    private final List<Book> books = new ArrayList<>();\n\n    @GetMapping(\"/books\")\n    List<Book> all() {\n        return books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        var book = new Book(books.size() + 1, newBook.title(), newBook.pages());\n        books.add(book);\n        return book;\n    }\n}"
+}

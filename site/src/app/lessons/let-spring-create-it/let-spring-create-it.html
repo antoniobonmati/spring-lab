@@ -1,0 +1,140 @@
+<app-experiment
+  question="With &#64;Component added, how many Greeters does the program make?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      The last topic ended with <b>Greeter</b>, a plain class. Your controller makes one with
+      <code>new</code>. Its constructor now prints a line, so you can count: every Greeter that is
+      made prints once.
+    </p>
+    <p>
+      You add one line above the class: <b>&#64;Component</b>. It asks Spring to create a Greeter
+      for you. You change nothing else.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="version">{{ answered() ? 'With &#64;Component' : 'Without &#64;Component' }}</p>
+    <div class="holders">
+      <section class="holder spring" aria-label="Spring keeps">
+        <h3>Spring keeps</h3>
+        <ul>
+          @for (name of shown().kept; track name) {
+            <li [class.greeter]="name === 'Greeter'">
+              {{ name }}
+              @if (name === 'Greeter') {
+                <small>made by Spring, used by nobody</small>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+      <section class="holder" aria-label="Your controller holds">
+        <h3>Your controller holds</h3>
+        <ul>
+          <li class="greeter">
+            Greeter <small>made by your <code>new</code></small>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="console" aria-label="The application printed">
+      <h3>Printed while starting</h3>
+      <ul>
+        @for (line of shown().printed; track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </section>
+    <p class="reply">
+      /hello answers <output>{{ shown().answer }}</output>
+    </p>
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ springBoot }}, without the annotation and with it.
+      Only your own classes are listed.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 2.
+        } @else {
+          Not quite: it makes 2, both while it starts.
+        }
+      </h2>
+      <p>
+        Spring made one, because of <code>&#64;Component</code>. Your controller made another with
+        <code>new</code>, as before, and it uses its own. Spring’s Greeter just waits.
+      </p>
+      <p>
+        An object that Spring creates and keeps for you is called a <b>bean</b>.
+        <code>&#64;Component</code> says “make a bean of this class”. It does not change what
+        <code>new</code> does.
+      </p>
+      <p>Next: how your controller can get Spring’s Greeter.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    Only the first line of Greeter is new. The controller is the same as before. The
+    <code>import</code> lines are left out.
+  </p>
+  <app-code-sample [code]="greeterCode" [mark]="'@Component'" />
+  <app-code-sample [code]="controllerCode" mark="new Greeter()" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Made before anybody asks</h3>
+    <p>
+      Both lines were printed while the application started, before the first request. Asking
+      <code>/hello</code> again printed nothing: no new Greeter.
+    </p>
+  </section>
+  <section>
+    <h3>Your controller was a bean already</h3>
+    <p>
+      <code>&#64;RestController</code> includes <code>&#64;Component</code>. That is why Spring made
+      a HelloController although you never wrote <code>new HelloController()</code>.
+      HelloApplication is on the list for the same kind of reason.
+    </p>
+  </section>
+  <section>
+    <h3>Where the beans live</h3>
+    <p>
+      Spring keeps its beans in one object, the <b>application context</b>. The startup log named it
+      when it wrote “Root WebApplicationContext”.
+    </p>
+  </section>
+  <section>
+    <h3>Still your class</h3>
+    <p>
+      <code>&#64;Component</code> is a label. Greeter needs no special parent class and no new
+      method, and <code>new Greeter()</code> still works.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write a class <code>Farewell</code> with <code>&#64;Component</code> and a
+      constructor that prints “A Farewell was made”. Put it beside HelloApplication.
+    </p>
+    <p>Use it nowhere: write no <code>new Farewell()</code>.</p>
+  </ng-container>
+  <ng-container done-when>
+    The line appears once when the application starts, before you open any address.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" [mark]="'@Component'" />
+  </ng-container>
+</app-build-it>
