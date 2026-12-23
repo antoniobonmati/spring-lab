@@ -1,0 +1,98 @@
+{
+  "springBoot" : "4.2.0",
+  "exchanges" : [ {
+    "required" : false,
+    "name" : "nothing",
+    "body" : "{}",
+    "status" : 200,
+    "answer" : "Welcome, null!",
+    "broken" : [ ]
+  }, {
+    "required" : false,
+    "name" : "blanks",
+    "body" : "{\"name\":\"  \",\"email\":\"\",\"age\":16}",
+    "status" : 200,
+    "answer" : "Welcome,   !",
+    "broken" : [ ]
+  }, {
+    "required" : false,
+    "name" : "wrong",
+    "body" : "{\"name\":\"A\",\"email\":\"ada\",\"age\":12}",
+    "status" : 400,
+    "answer" : null,
+    "broken" : [ {
+      "field" : "age",
+      "message" : "must be greater than or equal to 16"
+    }, {
+      "field" : "email",
+      "message" : "must be a well-formed email address"
+    }, {
+      "field" : "name",
+      "message" : "size must be between 2 and 30"
+    } ]
+  }, {
+    "required" : false,
+    "name" : "good",
+    "body" : "{\"name\":\"Ada\",\"email\":\"ada@example.com\",\"age\":36}",
+    "status" : 200,
+    "answer" : "Welcome, Ada!",
+    "broken" : [ ]
+  }, {
+    "required" : true,
+    "name" : "nothing",
+    "body" : "{}",
+    "status" : 400,
+    "answer" : null,
+    "broken" : [ {
+      "field" : "age",
+      "message" : "must not be null"
+    }, {
+      "field" : "email",
+      "message" : "must not be blank"
+    }, {
+      "field" : "name",
+      "message" : "must not be blank"
+    } ]
+  }, {
+    "required" : true,
+    "name" : "blanks",
+    "body" : "{\"name\":\"  \",\"email\":\"\",\"age\":16}",
+    "status" : 400,
+    "answer" : null,
+    "broken" : [ {
+      "field" : "email",
+      "message" : "must not be blank"
+    }, {
+      "field" : "name",
+      "message" : "must not be blank"
+    } ]
+  }, {
+    "required" : true,
+    "name" : "wrong",
+    "body" : "{\"name\":\"A\",\"email\":\"ada\",\"age\":12}",
+    "status" : 400,
+    "answer" : null,
+    "broken" : [ {
+      "field" : "age",
+      "message" : "must be greater than or equal to 16"
+    }, {
+      "field" : "email",
+      "message" : "must be a well-formed email address"
+    }, {
+      "field" : "name",
+      "message" : "size must be between 2 and 30"
+    } ]
+  }, {
+    "required" : true,
+    "name" : "good",
+    "body" : "{\"name\":\"Ada\",\"email\":\"ada@example.com\",\"age\":36}",
+    "status" : 200,
+    "answer" : "Welcome, Ada!",
+    "broken" : [ ]
+  } ],
+  "optional" : "public record Member(\n        @Size(min = 2, max = 30) String name,\n        @Email String email,\n        @Min(16) Integer age) {}",
+  "required" : "public record Member(\n        @NotBlank @Size(min = 2, max = 30) String name,\n        @NotBlank @Email String email,\n        @NotNull @Min(16) Integer age) {}",
+  "controller" : "@RestController\npublic class MemberController {\n\n    @PostMapping(\"/members\")\n    String join(@Valid @RequestBody Member member) {\n        return \"Welcome, \" + member.name() + \"!\";\n    }\n}",
+  "solutionBook" : "public record NewBook(\n        @NotBlank @Size(max = 100) String title,\n        @NotNull @Min(1) Integer pages) {}",
+  "solution" : "@RestController\npublic class BookController {\n\n    @PostMapping(\"/books\")\n    String add(@Valid @RequestBody NewBook book) {\n        return \"Added \" + book.title();\n    }\n}"
+}

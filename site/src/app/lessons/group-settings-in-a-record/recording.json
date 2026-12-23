@@ -1,0 +1,70 @@
+{
+  "springBoot" : "4.2.0",
+  "files" : {
+    "typo" : "shop.name=Corner Books\nshop.max-boks=5",
+    "right" : "shop.name=Corner Books\nshop.max-books=5",
+    "camel" : "shop.name=Corner Books\nshop.maxBooks=5",
+    "word" : "shop.name=Corner Books\nshop.max-books=five"
+  },
+  "starts" : [ {
+    "checked" : false,
+    "file" : "typo",
+    "answer" : "Corner Books lends up to 0 books",
+    "problem" : null
+  }, {
+    "checked" : true,
+    "file" : "typo",
+    "answer" : null,
+    "problem" : {
+      "property" : "shop.maxBooks",
+      "value" : "0",
+      "reason" : "must be greater than or equal to 1"
+    }
+  }, {
+    "checked" : false,
+    "file" : "right",
+    "answer" : "Corner Books lends up to 5 books",
+    "problem" : null
+  }, {
+    "checked" : true,
+    "file" : "right",
+    "answer" : "Corner Books lends up to 5 books",
+    "problem" : null
+  }, {
+    "checked" : false,
+    "file" : "camel",
+    "answer" : "Corner Books lends up to 5 books",
+    "problem" : null
+  }, {
+    "checked" : true,
+    "file" : "camel",
+    "answer" : "Corner Books lends up to 5 books",
+    "problem" : null
+  }, {
+    "checked" : false,
+    "file" : "word",
+    "answer" : null,
+    "problem" : {
+      "property" : "shop.max-books",
+      "value" : "five",
+      "reason" : "failed to convert java.lang.String to int"
+    }
+  }, {
+    "checked" : true,
+    "file" : "word",
+    "answer" : null,
+    "problem" : {
+      "property" : "shop.max-books",
+      "value" : "five",
+      "reason" : "failed to convert java.lang.String to @jakarta.validation.constraints.Min int"
+    }
+  } ],
+  "application" : "@SpringBootApplication\n@ConfigurationPropertiesScan\npublic class ShopApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(ShopApplication.class, args);\n    }\n}",
+  "controller" : "@RestController\npublic class ShopController {\n\n    private final ShopSettings settings;\n\n    ShopController(ShopSettings settings) {\n        this.settings = settings;\n    }\n\n    @GetMapping(\"/shop\")\n    String shop() {\n        return settings.name() + \" lends up to \" + settings.maxBooks() + \" books\";\n    }\n}",
+  "plain" : "@ConfigurationProperties(\"shop\")\npublic record ShopSettings(String name, int maxBooks) {}",
+  "checked" : "@Validated\n@ConfigurationProperties(\"shop\")\npublic record ShopSettings(\n        @NotBlank String name,\n        @Min(1) int maxBooks) {}",
+  "solutionProperties" : "library.name=Town Library",
+  "solutionSettings" : "@Validated\n@ConfigurationProperties(\"library\")\npublic record LibrarySettings(\n        @NotBlank String name,\n        @DefaultValue(\"14\") @Min(1) int days) {}",
+  "solutionApplication" : "@SpringBootApplication\n@ConfigurationPropertiesScan\npublic class LibraryApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(LibraryApplication.class, args);\n    }\n}",
+  "solution" : "@RestController\npublic class LibraryController {\n\n    private final LibrarySettings settings;\n\n    LibraryController(LibrarySettings settings) {\n        this.settings = settings;\n    }\n\n    @GetMapping(\"/library\")\n    String library() {\n        return settings.name() + \": loans last \" + settings.days() + \" days\";\n    }\n}"
+}

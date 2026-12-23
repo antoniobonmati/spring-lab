@@ -1,0 +1,70 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+/* The response as a letter: its status, a header, and what is inside. */
+.response {
+  overflow: hidden;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.status-line {
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--line);
+  background: var(--fog);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The number and its name say the same as the colour. */
+.status-line output[data-status='201'] {
+  color: var(--three);
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 10px 16px;
+}
+
+dl > div + div {
+  border-top: 2px dashed var(--line);
+}
+
+dt {
+  flex: 0 0 5.5rem;
+  color: var(--soft);
+  font-weight: 700;
+}
+
+dd {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.follow {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--three);
+  border-radius: 8px;
+  background: var(--fog);
+  animation: rise 0.45s var(--ease);
+}

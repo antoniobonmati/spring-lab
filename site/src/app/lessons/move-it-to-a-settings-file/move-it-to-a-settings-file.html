@@ -1,0 +1,163 @@
+<app-experiment
+  question="You change the greeting in application.properties while the program runs. What does /hello answer next?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A <b>setting</b> is a value your program reads from outside its code. In
+      <code>application.properties</code>, each line is one: a name, <code>=</code>, a value.
+    </p>
+    <p>
+      Your controller no longer has the word “Hello” in it. Its constructor asks for
+      <code>&#64;Value("$&#123;greeting&#125;")</code>: the value of the line named
+      <code>greeting</code>. <code>/hello</code> answers it, with a “!”.
+    </p>
+  </div>
+
+  <div stage>
+    <ol class="timeline" aria-label="What happens">
+      <li>
+        <p>You start the program. The file says</p>
+        <code class="file">{{ firstFile }}</code>
+      </li>
+      <li>
+        <p>
+          <code>GET /hello</code>
+          {{ ' ' }}
+          <output>{{ started }}</output>
+        </p>
+      </li>
+      <li>
+        <p>The program keeps running. You save the file as</p>
+        <code class="file">{{ changedFile }}</code>
+      </li>
+      <li class="asked">
+        <p>
+          <code>GET /hello</code>
+          {{ ' ' }}
+          <output>{{ saved() }}</output>
+        </p>
+        <p class="then">
+          Then you stop it.
+          @if (second().deleted) {
+            You delete the line and start it.
+          } @else if (second().argument) {
+            You start it with <code>{{ second().argument }}</code>.
+          } @else {
+            You start it again.
+          }
+        </p>
+      </li>
+      <li>
+        <p>
+          <code>GET /hello</code>
+          {{ ' ' }}
+          <output>{{ second().answer }}</output>
+        </p>
+        @if (second().problem; as problem) {
+          <p class="status" data-state="failed">
+            <b>Did not start</b>
+            <code>{{ problem }}</code>
+          </p>
+        }
+      </li>
+    </ol>
+
+    @if (answered()) {
+      <app-setting
+        legend="The second start"
+        name="restart"
+        [options]="restarts"
+        [(value)]="restart"
+      />
+    }
+    <p class="note">Recorded from real runs of Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: still Hello!
+        } @else {
+          Not quite: still Hello!
+        }
+      </h2>
+      <p>
+        Spring reads the file <b>while the program starts</b> and hands the value to your
+        constructor, once. Your controller keeps that <code>String</code>. Saving the file changes
+        the file, not the running program.
+      </p>
+      <p>
+        A new value needs a restart, and no change to your Java. Try the other ways of starting it.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    <code>$&#123;greeting&#125;</code> is a <b>placeholder</b>: Spring puts the setting’s value in
+    its place. The file is <code>src/main/resources/application.properties</code>, which a new
+    project already has.
+  </p>
+  <figure>
+    <figcaption>application.properties</figcaption>
+    <app-code-sample [code]="firstFile" />
+  </figure>
+  <app-code-sample [code]="controllerCode" mark='@Value("${greeting}")' />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>An argument beats the file</h3>
+    <p>
+      Started with <code>--greeting=Hi</code>, the program said “Hi!” although the file still said
+      “Good morning”. With Maven:
+      <code>./mvnw spring-boot:run -Dspring-boot.run.arguments=--greeting=Hi</code>.
+    </p>
+  </section>
+  <section>
+    <h3>A value to fall back on</h3>
+    <p>
+      <code>&#64;Value("$&#123;greeting:Welcome&#125;")</code> uses “Welcome” when no setting has
+      that name. Without the part after the colon, a missing setting stops the start.
+    </p>
+  </section>
+  <section>
+    <h3>Not only text</h3>
+    <p>
+      Make the parameter an <code>int</code> and Spring turns the text into a number. Text that is
+      no number stops the start too.
+    </p>
+  </section>
+  <section>
+    <h3>Better a stop than a surprise</h3>
+    <p>
+      A program that cannot find a setting it needs tells you at once, not when the first person
+      asks for <code>/hello</code>.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>GET /books</code> return only as many titles as the setting
+      <code>books.limit</code> says, and 10 when there is no such line.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With <code>books.limit=1</code> you see one title. Delete the line, restart, and you see them
+    all.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="solutionPropertiesCode" />
+    </figure>
+    <app-code-sample [code]="solutionCode" mark='@Value("${books.limit:10}")' />
+  </ng-container>
+</app-build-it>

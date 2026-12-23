@@ -1,0 +1,156 @@
+<app-experiment
+  question="Your POST method adds a book and returns it. Which status does the client get?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A response starts with a status. You have met <b>200 OK</b>, it worked, and some that start
+      with 4. There is also <b>201 Created</b>, “I made something new”, and <b>204 No Content</b>,
+      “done, and nothing to send back”.
+    </p>
+    <p>
+      Your method has <code>&#64;PostMapping("/books")</code>. It takes a title, keeps a new
+      <code>Book</code> with a new id, and returns it.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">POST /books</p>
+    <app-code-sample [code]="sent" />
+    <p class="arrow" aria-hidden="true">↓</p>
+
+    <section class="response" aria-label="The response">
+      <p class="status-line">
+        <output [attr.data-status]="response()?.status"
+          >{{ response()?.status ?? '?' }} {{ reason() }}</output
+        >
+      </p>
+      <dl>
+        <div class="location">
+          <dt>Location</dt>
+          <dd>
+            @if (response(); as response) {
+              <code>{{ response.location ?? 'none' }}</code>
+            } @else {
+              ?
+            }
+          </dd>
+        </div>
+        <div class="content">
+          <dt>Body</dt>
+          <dd>
+            <code>{{ response()?.body ?? '?' }}</code>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (response()?.location) {
+      <section class="follow" aria-label="Following the address">
+        <p class="label">Then the client asks for that address</p>
+        <p>
+          <code>GET {{ follow.path }}</code>
+        </p>
+        <p>
+          <b>{{ follow.status }}</b>
+          {{ ' ' }}
+          <code>{{ follow.body }}</code>
+        </p>
+      </section>
+    }
+
+    @if (answered() !== null) {
+      <app-setting legend="Your method" name="method" [options]="versions" [(value)]="version" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}, one application for each version
+      of the method.
+    </p>
+  </div>
+
+  @if (answered() !== null) {
+    <div class="answer">
+      <h2>
+        @if (answered() === right) {
+          Right: 200.
+        } @else {
+          Not quite: it is 200.
+        }
+      </h2>
+      <p>
+        Spring does not know that your method created anything. A method that returns normally means
+        <b>200 OK</b>, for a POST too. If something was created, you have to say so.
+      </p>
+      <p>
+        Choose the other methods. <code>&#64;ResponseStatus</code> changes the number. A
+        <code>ResponseEntity</code> is the whole response in your hands: status, headers and body.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    Two records, and the controller chosen above. A <b>header</b> is a line of information that
+    travels with a response, like <code>Content-Type</code>. The <code>Location</code> header says
+    where the new thing is.
+  </p>
+  <app-code-sample [code]="newBookCode" />
+  <app-code-sample [code]="bookCode" />
+  <app-code-sample [code]="controllerCode()" [mark]="mark()" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Why send an address?</h3>
+    <p>
+      The client does not have to guess how your addresses are built. It reads
+      <code>Location</code> and asks for it: that GET answered 200 with the same book.
+    </p>
+  </section>
+  <section>
+    <h3>Nothing to return is still 200</h3>
+    <p>
+      A <code>void</code> method that deletes a book answers 200 with an empty body. To say 204, add
+      <code>&#64;ResponseStatus(HttpStatus.NO_CONTENT)</code>.
+    </p>
+  </section>
+  <section>
+    <h3>Only for success</h3>
+    <p>
+      <code>&#64;ResponseStatus</code> on a method does not promise 201. A body cut off halfway got
+      400, and a method that threw an exception got 500.
+    </p>
+  </section>
+  <section>
+    <h3>Which one to use?</h3>
+    <p>
+      <code>&#64;ResponseStatus</code> is enough when the number is always the same. Use
+      <code>ResponseEntity</code> when you need a header, or choose the status while the method
+      runs.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>POST /authors</code> answer 201 with the new author’s address, and
+      let <code>DELETE /authors/&#123;id&#125;</code> remove one and answer 204. DELETE is the
+      method that asks to remove, and <code>&#64;DeleteMapping</code> is
+      <code>&#64;GetMapping</code> for it.
+    </p>
+    <p>
+      <code>curl -i</code> prints the status and the headers. Send the delete with
+      <code>curl -i -X DELETE http://localhost:8080/authors/1</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The POST prints 201 and a line <code>Location: /authors/1</code>, and the DELETE prints 204.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="ResponseEntity.created(address)" />
+  </ng-container>
+</app-build-it>

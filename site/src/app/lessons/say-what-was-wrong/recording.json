@@ -1,0 +1,26 @@
+{
+  "springBoot" : "4.2.0",
+  "sent" : "{\"name\":\"\",\"age\":12}",
+  "exchanges" : [ {
+    "version" : "plain",
+    "status" : 400,
+    "contentType" : "application/json",
+    "body" : "{\"timestamp\":\"…\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/members\"}"
+  }, {
+    "version" : "problems",
+    "status" : 400,
+    "contentType" : "application/problem+json",
+    "body" : "{\"detail\":\"Invalid request content.\",\"status\":400,\"title\":\"Bad Request\"}"
+  }, {
+    "version" : "handler",
+    "status" : 400,
+    "contentType" : "application/problem+json",
+    "body" : "{\"detail\":\"Some values are not allowed.\",\"status\":400,\"title\":\"Bad Request\",\"errors\":{\"age\":\"must be greater than or equal to 16\",\"name\":\"must not be blank\"}}"
+  } ],
+  "setting" : "spring.mvc.problemdetails.enabled=true",
+  "member" : "public record Member(\n        @NotBlank String name,\n        @NotNull @Min(16) Integer age) {}",
+  "controller" : "@RestController\npublic class MemberController {\n\n    @PostMapping(\"/members\")\n    String join(@Valid @RequestBody Member member) {\n        return \"Welcome, \" + member.name() + \"!\";\n    }\n}",
+  "handled" : "@RestController\npublic class MemberController {\n\n    @PostMapping(\"/members\")\n    String join(@Valid @RequestBody Member member) {\n        return \"Welcome, \" + member.name() + \"!\";\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    ProblemDetail explain(MethodArgumentNotValidException exception) {\n        Map<String, String> errors = new TreeMap<>();\n        for (FieldError error : exception.getFieldErrors()) {\n            errors.put(error.getField(), error.getDefaultMessage());\n        }\n        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, \"Some values are not allowed.\");\n        problem.setProperty(\"errors\", errors);\n        return problem;\n    }\n}",
+  "solutionBook" : "public record NewBook(\n        @NotBlank(message = \"A book needs a title\") String title,\n        @NotNull @Min(1) Integer pages) {}",
+  "solution" : "@RestController\npublic class BookController {\n\n    @PostMapping(\"/books\")\n    String add(@Valid @RequestBody NewBook book) {\n        return \"Added \" + book.title();\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    ProblemDetail explain(MethodArgumentNotValidException exception) {\n        Map<String, String> errors = new TreeMap<>();\n        for (FieldError error : exception.getFieldErrors()) {\n            errors.put(error.getField(), error.getDefaultMessage());\n        }\n        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, \"Some values are not allowed.\");\n        problem.setProperty(\"errors\", errors);\n        return problem;\n    }\n}"
+}

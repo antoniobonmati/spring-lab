@@ -1,0 +1,45 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+/* The record, one place for each of its parts. */
+.parts {
+  padding: 12px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.parts ul {
+  display: grid;
+  gap: 8px;
+}
+
+.parts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* The 0 is written in the part, so the colour only draws the eye. */
+.parts li.zero {
+  border-color: var(--two);
+  animation: rise 0.45s var(--ease);
+}
+
+.status {
+  margin-top: 14px;
+}

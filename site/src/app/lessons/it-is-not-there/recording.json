@@ -1,0 +1,39 @@
+{
+  "springBoot" : "4.2.0",
+  "exchanges" : [ {
+    "version" : "null",
+    "path" : "/books/1",
+    "status" : 200,
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  }, {
+    "version" : "null",
+    "path" : "/books/99",
+    "status" : 200,
+    "body" : ""
+  }, {
+    "version" : "optional",
+    "path" : "/books/1",
+    "status" : 200,
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  }, {
+    "version" : "optional",
+    "path" : "/books/99",
+    "status" : 404,
+    "body" : ""
+  }, {
+    "version" : "thrown",
+    "path" : "/books/1",
+    "status" : 200,
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  }, {
+    "version" : "thrown",
+    "path" : "/books/99",
+    "status" : 404,
+    "body" : "{\"detail\":\"There is no book 99\",\"status\":404,\"title\":\"Not Found\"}"
+  } ],
+  "setting" : "spring.mvc.problemdetails.enabled=true",
+  "nothing" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = new HashMap<>(Map.of(\n            1, new Book(1, \"Emma\"),\n            2, new Book(2, \"Dune\")));\n\n    @GetMapping(\"/books/{id}\")\n    Book book(@PathVariable int id) {\n        return books.get(id);\n    }\n}",
+  "optional" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = new HashMap<>(Map.of(\n            1, new Book(1, \"Emma\"),\n            2, new Book(2, \"Dune\")));\n\n    @GetMapping(\"/books/{id}\")\n    ResponseEntity<Book> book(@PathVariable int id) {\n        return ResponseEntity.of(Optional.ofNullable(books.get(id)));\n    }\n}",
+  "thrown" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = new HashMap<>(Map.of(\n            1, new Book(1, \"Emma\"),\n            2, new Book(2, \"Dune\")));\n\n    @GetMapping(\"/books/{id}\")\n    Book book(@PathVariable int id) {\n        Book book = books.get(id);\n        if (book == null) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND, \"There is no book \" + id);\n        }\n        return book;\n    }\n}",
+  "solution" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = new HashMap<>(Map.of(\n            1, new Book(1, \"Emma\"),\n            2, new Book(2, \"Dune\")));\n\n    @DeleteMapping(\"/books/{id}\")\n    ResponseEntity<Void> delete(@PathVariable int id) {\n        if (books.remove(id) == null) {\n            return ResponseEntity.notFound().build();\n        }\n        return ResponseEntity.noContent().build();\n    }\n}"
+}

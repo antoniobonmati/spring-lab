@@ -1,0 +1,155 @@
+<app-experiment
+  question="Your error class also handles Exception. A client sends DELETE /books/1, which you never wrote. Which status does it get?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <code>BookController</code> and <code>AuthorController</code> throw your own
+      <code>NotFoundException</code> for a number they do not have. You do not want a handler in
+      each. A class with <b>&#64;RestControllerAdvice</b> holds handlers for every controller.
+    </p>
+    <p>
+      Yours turns <code>NotFoundException</code> into 404. To be safe, you add one more handler, for
+      <code>Exception</code>, so that anything unexpected still gets a tidy 500.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="asked">
+      <code>{{ request() }}</code>
+    </p>
+    <p class="thrown">
+      throws <output>{{ response()?.thrown ?? '?' }}</output>
+    </p>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="handlers" aria-label="Who can handle it">
+      <ol>
+        @for (handler of handlers(); track handler.name) {
+          <li [attr.data-catches]="handler.catches ? '' : null">
+            <code>{{ handler.name }}</code>
+            @if (handler.catches) {
+              {{ ' ' }}
+              <b>takes it</b>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="reply" aria-label="The response" [attr.data-status]="response()?.status">
+      <p>
+        Status <output>{{ response()?.status ?? '?' }}</output>
+      </p>
+      @if (response()?.detail; as detail) {
+        <p>{{ detail }}</p>
+      }
+    </section>
+
+    @if (answered() !== null) {
+      <app-setting
+        legend="The error class"
+        name="version"
+        [options]="versions"
+        [(value)]="version"
+      />
+      <app-setting legend="The request" name="request" [options]="requests" [(value)]="request" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}, one application for each version
+      of the error class.
+    </p>
+  </div>
+
+  @if (answered() !== null) {
+    <div class="answer">
+      <h2>
+        @if (answered() === right) {
+          Right: 500.
+        } @else {
+          Not quite: it is 500.
+        }
+      </h2>
+      <p>
+        Spring’s own errors are exceptions too. A wrong method is one, an unknown path is another.
+        <code>Exception</code> is the parent of them all, so your last handler took this one and
+        called a client’s mistake a failure of your program.
+      </p>
+      <p>
+        One class for errors is still right. Let it extend
+        <code>ResponseEntityExceptionHandler</code>: it already knows Spring’s exceptions and their
+        statuses. Try all four classes with all four requests.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The error class chosen above, the two controllers and your exception. Neither controller
+    mentions the error class: Spring finds it by its annotation.
+  </p>
+  @if (errorClass(); as errorClass) {
+    <app-code-sample
+      [code]="errorClass"
+      [mark]="
+        version() === 'base' ? 'extends ResponseEntityExceptionHandler' : '@RestControllerAdvice'
+      "
+    />
+  }
+  <app-code-sample [code]="booksCode" mark="throw new NotFoundException" />
+  <app-code-sample [code]="authorsCode" mark="throw new NotFoundException" />
+  <app-code-sample [code]="exceptionCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Without any handler</h3>
+    <p>
+      Spring knows nothing about your <code>NotFoundException</code>. To it, an exception nobody
+      handles means your program failed: 500.
+    </p>
+  </section>
+  <section>
+    <h3>The nearer handler wins</h3>
+    <p>
+      If a controller has its own <code>&#64;ExceptionHandler</code> for an exception, that one is
+      used, not the one in the shared class.
+    </p>
+  </section>
+  <section>
+    <h3>A catch-all keeps quiet</h3>
+    <p>
+      An exception that nobody handles is written to the log, with where it happened. One that your
+      handler takes is not. A handler for <code>Exception</code> must log it, or you never learn
+      what broke.
+    </p>
+  </section>
+  <section>
+    <h3>Say little in a 500</h3>
+    <p>“Something went wrong.” is enough for the client. What went wrong is for you, in the log.</p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write one error class. Your <code>BookNotFoundException</code> becomes 404
+      with your sentence, Spring’s own errors keep their status, and anything else becomes 500.
+    </p>
+    <p>
+      Write the unexpected ones to the log with a <code>Logger</code>, the object that writes log
+      lines.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i http://localhost:8080/books/99</code> prints 404 and your sentence, and
+    <code>curl -i -X DELETE http://localhost:8080/books/1</code> still prints 405.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionExceptionCode" />
+    <app-code-sample [code]="solutionControllerCode" mark="throw new BookNotFoundException(id)" />
+    <app-code-sample [code]="solutionCode" mark='log.error("Unexpected error", exception)' />
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,125 @@
+{
+  "springBoot" : "4.2.0",
+  "exchanges" : [ {
+    "version" : "none",
+    "method" : "GET",
+    "path" : "/books/99",
+    "thrown" : "NotFoundException",
+    "status" : 500,
+    "detail" : null
+  }, {
+    "version" : "none",
+    "method" : "GET",
+    "path" : "/authors/99",
+    "thrown" : "NotFoundException",
+    "status" : 500,
+    "detail" : null
+  }, {
+    "version" : "none",
+    "method" : "DELETE",
+    "path" : "/books/1",
+    "thrown" : "HttpRequestMethodNotSupportedException",
+    "status" : 405,
+    "detail" : null
+  }, {
+    "version" : "none",
+    "method" : "GET",
+    "path" : "/nothing",
+    "thrown" : "NoResourceFoundException",
+    "status" : 404,
+    "detail" : null
+  }, {
+    "version" : "own",
+    "method" : "GET",
+    "path" : "/books/99",
+    "thrown" : "NotFoundException",
+    "status" : 404,
+    "detail" : "There is no book 99"
+  }, {
+    "version" : "own",
+    "method" : "GET",
+    "path" : "/authors/99",
+    "thrown" : "NotFoundException",
+    "status" : 404,
+    "detail" : "There is no author 99"
+  }, {
+    "version" : "own",
+    "method" : "DELETE",
+    "path" : "/books/1",
+    "thrown" : "HttpRequestMethodNotSupportedException",
+    "status" : 405,
+    "detail" : null
+  }, {
+    "version" : "own",
+    "method" : "GET",
+    "path" : "/nothing",
+    "thrown" : "NoResourceFoundException",
+    "status" : 404,
+    "detail" : null
+  }, {
+    "version" : "all",
+    "method" : "GET",
+    "path" : "/books/99",
+    "thrown" : "NotFoundException",
+    "status" : 404,
+    "detail" : "There is no book 99"
+  }, {
+    "version" : "all",
+    "method" : "GET",
+    "path" : "/authors/99",
+    "thrown" : "NotFoundException",
+    "status" : 404,
+    "detail" : "There is no author 99"
+  }, {
+    "version" : "all",
+    "method" : "DELETE",
+    "path" : "/books/1",
+    "thrown" : "HttpRequestMethodNotSupportedException",
+    "status" : 500,
+    "detail" : "Something went wrong."
+  }, {
+    "version" : "all",
+    "method" : "GET",
+    "path" : "/nothing",
+    "thrown" : "NoResourceFoundException",
+    "status" : 500,
+    "detail" : "Something went wrong."
+  }, {
+    "version" : "base",
+    "method" : "GET",
+    "path" : "/books/99",
+    "thrown" : "NotFoundException",
+    "status" : 404,
+    "detail" : "There is no book 99"
+  }, {
+    "version" : "base",
+    "method" : "GET",
+    "path" : "/authors/99",
+    "thrown" : "NotFoundException",
+    "status" : 404,
+    "detail" : "There is no author 99"
+  }, {
+    "version" : "base",
+    "method" : "DELETE",
+    "path" : "/books/1",
+    "thrown" : "HttpRequestMethodNotSupportedException",
+    "status" : 405,
+    "detail" : "Method 'DELETE' is not supported."
+  }, {
+    "version" : "base",
+    "method" : "GET",
+    "path" : "/nothing",
+    "thrown" : "NoResourceFoundException",
+    "status" : 404,
+    "detail" : "No static resource nothing."
+  } ],
+  "exception" : "public class NotFoundException extends RuntimeException {\n\n    public NotFoundException(String message) {\n        super(message);\n    }\n}",
+  "books" : "@RestController\npublic class BookController {\n\n    @GetMapping(\"/books/{id}\")\n    String book(@PathVariable int id) {\n        if (id != 1) {\n            throw new NotFoundException(\"There is no book \" + id);\n        }\n        return \"Emma\";\n    }\n}",
+  "authors" : "@RestController\npublic class AuthorController {\n\n    @GetMapping(\"/authors/{id}\")\n    String author(@PathVariable int id) {\n        if (id != 1) {\n            throw new NotFoundException(\"There is no author \" + id);\n        }\n        return \"Austen\";\n    }\n}",
+  "own" : "@RestControllerAdvice\npublic class ApiErrors {\n\n    @ExceptionHandler(NotFoundException.class)\n    ProblemDetail notFound(NotFoundException exception) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());\n    }\n}",
+  "all" : "@RestControllerAdvice\npublic class ApiErrors {\n\n    @ExceptionHandler(NotFoundException.class)\n    ProblemDetail notFound(NotFoundException exception) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());\n    }\n\n    @ExceptionHandler(Exception.class)\n    ProblemDetail anything(Exception exception) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, \"Something went wrong.\");\n    }\n}",
+  "base" : "@RestControllerAdvice\npublic class ApiErrors extends ResponseEntityExceptionHandler {\n\n    @ExceptionHandler(NotFoundException.class)\n    ProblemDetail notFound(NotFoundException exception) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());\n    }\n\n    @ExceptionHandler(Exception.class)\n    ProblemDetail anything(Exception exception) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, \"Something went wrong.\");\n    }\n}",
+  "solutionException" : "public class BookNotFoundException extends RuntimeException {\n\n    public BookNotFoundException(int id) {\n        super(\"There is no book \" + id);\n    }\n}",
+  "solutionController" : "@RestController\npublic class BookController {\n\n    @GetMapping(\"/books/{id}\")\n    String book(@PathVariable int id) {\n        if (id != 1) {\n            throw new BookNotFoundException(id);\n        }\n        return \"Emma\";\n    }\n}",
+  "solution" : "@RestControllerAdvice\npublic class ApiErrors extends ResponseEntityExceptionHandler {\n\n    private static final Logger log = LoggerFactory.getLogger(ApiErrors.class);\n\n    @ExceptionHandler(BookNotFoundException.class)\n    ProblemDetail notFound(BookNotFoundException exception) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());\n    }\n\n    @ExceptionHandler(Exception.class)\n    ProblemDetail anything(Exception exception) {\n        log.error(\"Unexpected error\", exception);\n        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, \"Something went wrong.\");\n    }\n}"
+}

@@ -1,0 +1,78 @@
+.label {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.request app-code-sample {
+  margin-top: 6px;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The two things a request passes through: the rule, then the method. */
+.check,
+.method {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.check output,
+.method output {
+  font-weight: 700;
+}
+
+/* The words say the same as the borders: dashed is a gate that stands open. */
+.check[data-state='not checked'] {
+  border-style: dashed;
+}
+
+.check[data-state='kept'],
+.method[data-state='called'] {
+  border-color: var(--three);
+}
+
+.check[data-state='broken'],
+.method[data-state='not called'] {
+  border-color: var(--two);
+}
+
+.reply {
+  min-height: 76px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--line);
+  border-radius: 8px;
+  background: var(--fog);
+  font-weight: 600;
+}
+
+.reply[data-status='200'] {
+  border-left-color: var(--three);
+}
+
+.reply[data-status='400'] {
+  border-left-color: var(--two);
+}
+
+.reply output {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The answer can hold several spaces. */
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

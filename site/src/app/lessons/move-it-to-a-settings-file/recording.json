@@ -1,0 +1,14 @@
+{
+  "springBoot" : "4.2.0",
+  "first" : "greeting=Hello",
+  "changed" : "greeting=Good morning",
+  "started" : "Hello!",
+  "saved" : "Hello!",
+  "restarted" : "Good morning!",
+  "argument" : "--greeting=Hi",
+  "argued" : "Hi!",
+  "problem" : "Could not resolve placeholder 'greeting' in value \"${greeting}\"",
+  "controller" : "@RestController\npublic class HelloController {\n\n    private final String greeting;\n\n    HelloController(@Value(\"${greeting}\") String greeting) {\n        this.greeting = greeting;\n    }\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeting + \"!\";\n    }\n}",
+  "solutionProperties" : "books.limit=1",
+  "solution" : "@RestController\npublic class BookController {\n\n    private final int limit;\n\n    BookController(@Value(\"${books.limit:10}\") int limit) {\n        this.limit = limit;\n    }\n\n    @GetMapping(\"/books\")\n    List<String> books() {\n        return Stream.of(\"Emma\", \"Persuasion\", \"Dune\").limit(limit).toList();\n    }\n}"
+}

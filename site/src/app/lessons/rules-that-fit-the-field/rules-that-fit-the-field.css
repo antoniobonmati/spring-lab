@@ -1,0 +1,78 @@
+.label {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.request app-code-sample {
+  margin-top: 6px;
+}
+
+/* One row for each part of the record: what arrived, its rules, and what they said. */
+.fields ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.fields li {
+  padding: 10px 14px;
+  border: 2px solid var(--control);
+  border-left-width: 8px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--fog);
+  white-space: pre-wrap;
+}
+
+.rules {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.fields output {
+  font-weight: 700;
+}
+
+/* The words say the same as the colour. */
+.fields li[data-state='passes'] {
+  border-color: var(--three);
+}
+
+.fields li[data-state='broken'] {
+  border-color: var(--two);
+}
+
+.reply {
+  min-height: 76px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--line);
+  border-radius: 8px;
+  background: var(--fog);
+  font-weight: 600;
+}
+
+.reply[data-status='200'] {
+  border-left-color: var(--three);
+}
+
+.reply[data-status='400'] {
+  border-left-color: var(--two);
+}
+
+.reply output {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

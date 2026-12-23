@@ -1,9 +1,13 @@
 package springlab;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
@@ -13,7 +17,21 @@ public final class Web {
     private Web() {}
 
     public static ConfigurableApplicationContext start(Class<?>... classes) {
-        return new SpringApplicationBuilder(classes).run("--server.address=127.0.0.1", "--server.port=0");
+        return start(List.of(), classes);
+    }
+
+    /** The same, with settings given as arguments, such as "--greeting=Hi". */
+    public static ConfigurableApplicationContext start(List<String> arguments, Class<?>... classes) {
+        var all = new ArrayList<>(List.of("--server.address=127.0.0.1", "--server.port=0"));
+        all.addAll(arguments);
+        return new SpringApplicationBuilder(classes).run(all.toArray(String[]::new));
+    }
+
+    /** The text of a GET that succeeded. */
+    public static String get(ConfigurableApplicationContext app, String path) throws Exception {
+        var response = send(app, "GET", path);
+        assertThat(response.statusCode()).isEqualTo(200);
+        return response.body();
     }
 
     public static HttpResponse<String> send(ConfigurableApplicationContext app, String method, String path)

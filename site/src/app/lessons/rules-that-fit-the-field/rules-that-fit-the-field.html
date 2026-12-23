@@ -1,0 +1,146 @@
+<app-experiment
+  question="How many of the three rules does an empty body, {}, break?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      There are rules for more than empty texts. <code>&#64;Size(min = 2, max = 30)</code> says how
+      long a text may be. <code>&#64;Email</code> says it must look like an email address.
+      <code>&#64;Min(16)</code> says the smallest number allowed.
+    </p>
+    <p>
+      <code>Member</code> is a record with one of these rules on each part, and your method has
+      <code>&#64;Valid</code>. Its age is an <code>Integer</code>: a number that, unlike an
+      <code>int</code>, can be <code>null</code>. A request sends
+      <b>no name, no email and no age</b>.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="request" aria-label="The request">
+      <p class="label">POST /members</p>
+      <app-code-sample [code]="sent().body" />
+    </section>
+
+    <section class="fields" aria-label="Each part and its rules">
+      <ul>
+        @for (field of fields(); track field.name) {
+          <li [attr.data-state]="field.state">
+            <p>
+              <b>{{ field.name }}</b>
+              {{ ' ' }}
+              <code class="value">{{ field.value }}</code>
+            </p>
+            <p>
+              <code class="rules">{{ field.rules }}</code>
+            </p>
+            <p>
+              <output>{{ field.verdict }}</output>
+            </p>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="reply" aria-label="The response" [attr.data-status]="response()?.status">
+      <p>
+        Status <output>{{ response()?.status ?? '?' }}</output>
+      </p>
+      @if (response()?.answer; as answer) {
+        <p class="text">{{ answer }}</p>
+      }
+    </section>
+
+    @if (answered() !== null) {
+      <app-setting legend="The record" name="record" [options]="versions" [(value)]="version" />
+      <app-setting legend="The body sent" name="body" [options]="bodies" [(value)]="picked" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}. For these runs Spring was told to
+      list the broken rules in its error responses, which it does not do by itself.
+    </p>
+  </div>
+
+  @if (answered() !== null) {
+    <div class="answer">
+      <h2>
+        @if (answered() === right) {
+          Right: none.
+        } @else {
+          Not quite: it breaks none.
+        }
+      </h2>
+      <p>
+        <code>&#64;Size</code>, <code>&#64;Email</code> and <code>&#64;Min</code> check a value
+        <b>only when there is one</b>. Nothing is not too short, not a bad address and not too
+        small. So your method ran with three <code>null</code>s: “Welcome, null!”.
+      </p>
+      <p>
+        To require a value, say it with a second rule: <code>&#64;NotBlank</code> for a text,
+        <code>&#64;NotNull</code> for anything else. Change the record and send the bodies again.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    One part can have several rules, side by side. The record shown is the one chosen above; the
+    controller is the same for both.
+  </p>
+  <app-code-sample [code]="recordCode()" mark="@Min(16)" />
+  <app-code-sample [code]="controllerCode" mark="@Valid" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3><code>Integer</code> or <code>int</code>?</h3>
+    <p>
+      With <code>int age</code>, the empty body gets 400 before any rule is checked: there is no way
+      to put nothing in an <code>int</code>. Use <code>Integer</code> when you want your rules to
+      answer.
+    </p>
+  </section>
+  <section>
+    <h3>All of them at once</h3>
+    <p>
+      The body with three wrong values got one 400 that listed all three rules. The client can fix
+      everything in one go.
+    </p>
+  </section>
+  <section>
+    <h3>Blank is not nothing</h3>
+    <p>
+      Two spaces are two characters, so <code>&#64;Size(min = 2)</code> was content, and
+      <code>&#64;Email</code> let an empty text through. Only <code>&#64;NotBlank</code> refused
+      them.
+    </p>
+  </section>
+  <section>
+    <h3>More rules</h3>
+    <p>
+      <code>&#64;Positive</code> wants a number above 0, <code>&#64;Past</code> a date before today,
+      and <code>&#64;Pattern</code> a text of the shape you describe. A missing value passes all
+      three.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make the book’s rules fit: the title must be there and have at most 100
+      characters, and the pages must be there and be at least 1.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Sending <code>{{ '{}' }}</code> gets 400, and so does <code>"pages": 0</code>. A real book is
+    still added.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionBookCode" mark="@NotNull @Min(1) Integer pages" />
+    <app-code-sample [code]="solutionCode" mark="@Valid" />
+  </ng-container>
+</app-build-it>

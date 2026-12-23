@@ -1,0 +1,149 @@
+<app-experiment
+  question="A request breaks two rules: an empty name, and age 12. Which of them does Spring’s 400 response name?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <code>Member</code> has <code>&#64;NotBlank</code> on its name and
+      <code>&#64;Min(16)</code> on its age, and your method has <code>&#64;Valid</code>. So a
+      request that breaks them is refused.
+    </p>
+    <p>
+      Now be the <b>client</b>, the program that sent the request. All you get is the response. What
+      does it tell you to fix?
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">POST /members</p>
+    <app-code-sample [code]="sent" />
+
+    <ul class="broken" aria-label="What is wrong">
+      @for (rule of broken(); track rule.field) {
+        <li [attr.data-named]="rule.named">
+          <span
+            ><code>{{ rule.field }}</code> {{ rule.what }}</span
+          >
+          {{ ' ' }}
+          <b>{{ rule.named }}</b>
+        </li>
+      }
+    </ul>
+
+    <section class="reply" aria-label="The response">
+      <p>
+        Status <output>{{ response()?.status ?? '?' }}</output>
+      </p>
+      @if (response(); as response) {
+        <p class="type">Content-Type: {{ response.contentType }}</p>
+        <app-code-sample [code]="response.pretty" mark='"errors"' />
+      }
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="What your program does"
+        name="program"
+        [options]="options"
+        [(value)]="program"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}. The time in the first response is
+      replaced by “…”.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: neither.
+        } @else {
+          Not quite: it names neither.
+        }
+      </h2>
+      <p>
+        Spring knows both broken rules. Its response keeps them to itself and says only 400, Bad
+        Request: what went wrong inside is not sent out unless you send it.
+      </p>
+      <p>
+        Turn problem details on. The error now has a standard shape, which Spring calls
+        <b>ProblemDetail</b>, and still names no field. To name them, choose a handler of your own.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    When a rule is broken, Spring throws an exception instead of calling your method. A method with
+    <code>&#64;ExceptionHandler</code> catches it: here it fills a <code>ProblemDetail</code> and
+    adds the fields under <code>errors</code>. A <code>TreeMap</code> keeps them in the order of
+    their names.
+  </p>
+  <app-code-sample [code]="memberCode" />
+  <app-code-sample
+    [code]="handledCode"
+    mark="@ExceptionHandler(MethodArgumentNotValidException.class)"
+  />
+  <figure>
+    <figcaption>application.properties, for “Problem details turned on” only</figcaption>
+    <app-code-sample [code]="settingCode" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The shape of a problem</h3>
+    <p>
+      A ProblemDetail has a <code>title</code>, a <code>status</code> and a <code>detail</code>, and
+      you can add fields of your own. It is sent as <code>application/problem+json</code>, a
+      standard many tools know.
+    </p>
+  </section>
+  <section>
+    <h3>Your own words</h3>
+    <p>
+      Every rule takes a <code>message</code>:
+      <code>&#64;NotBlank(message = "Please write your name")</code>. That text is what
+      <code>getDefaultMessage()</code> returns.
+    </p>
+  </section>
+  <section>
+    <h3>One kind of failure</h3>
+    <p>
+      This handler answers broken rules only. A body cut off halfway is another exception, and got
+      Spring’s usual response. So does another controller: the handler serves its own.
+    </p>
+  </section>
+  <section>
+    <h3>Do not send the exception’s text</h3>
+    <p>
+      The exception’s own message names your Java class and method. Your log may have it. Send the
+      client only what it needs to fix the request.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, answer a refused book with a ProblemDetail that lists every broken field.
+      Give the title’s rule the message “A book needs a title”.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Sending <code>{{ '{"title":"","pages":0}' }}</code> prints a response whose
+    <code>errors</code> names <code>title</code> and <code>pages</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionBookCode" mark='message = "A book needs a title"' />
+    <app-code-sample
+      [code]="solutionCode"
+      mark="@ExceptionHandler(MethodArgumentNotValidException.class)"
+    />
+  </ng-container>
+</app-build-it>

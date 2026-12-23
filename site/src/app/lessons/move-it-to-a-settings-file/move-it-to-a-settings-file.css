@@ -1,0 +1,58 @@
+/* What you do, top to bottom, on one line of time. */
+.timeline {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding-left: 22px;
+  border-left: 3px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: -8px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--control);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.timeline li.asked::before {
+  border-color: var(--one);
+  background: var(--one);
+}
+
+.file {
+  display: block;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 2px dashed var(--control);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+output {
+  margin-left: 8px;
+  padding: 1px 10px;
+  border-radius: 6px;
+  background: var(--fog);
+  font-weight: 700;
+}
+
+.then {
+  margin-top: 8px;
+  color: var(--soft);
+}
+
+.status {
+  margin-top: 8px;
+}
