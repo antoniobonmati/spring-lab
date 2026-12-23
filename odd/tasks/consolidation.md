@@ -58,7 +58,7 @@ The visitor finished First steps, or can already build an API with a database an
 
 ## Tasks
 
-- [ ] C1 A schema that grows (3 lessons): migrations with Flyway, and constraints.
+- [x] C1 A schema that grows (3 lessons): migrations with Flyway, and constraints.
 - [ ] C2 Related data (4): relations, and how many queries they cost.
 - [ ] C3 Transactions (4): all or nothing, what rolls back, where it begins, two editors.
 - [ ] C4 API design (4): names, pages, versions, documentation.
@@ -72,3 +72,4 @@ The visitor finished First steps, or can already build an API with a database an
 ## Log
 
 - L1: Created from `odd/tasks/spring-lab.md`, S12 and S13.
+- C1: three lessons in `runs/consolidation/schema/`, on `postgres:17.12-alpine`; `./mvnw test` now needs Docker.

@@ -1,0 +1,99 @@
+h3 {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+}
+
+.in-depth h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* Two requests, one moment on each row. */
+.race {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 8px;
+  font-size: 0.95rem;
+}
+
+.race th,
+.race td {
+  overflow-wrap: anywhere;
+}
+
+.race thead th {
+  padding-bottom: 4px;
+}
+
+.race tbody th {
+  color: var(--soft);
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.race tbody td {
+  padding: 12px 8px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.race td[data-cell='saved'],
+.race td[data-cell='201 Created'] {
+  border: 2px solid var(--three);
+  color: var(--three);
+}
+
+.race td[data-cell='409 Conflict'] {
+  border: 2px solid var(--one);
+  color: var(--one);
+}
+
+.race td[data-cell='refused'],
+.race td[data-cell='500 Internal Server Error'] {
+  border: 2px solid var(--two);
+  color: var(--two);
+}
+
+/* Each moment appears after the one before it. */
+.race td[data-cell]:not([data-cell='?']) {
+  animation: rise 0.45s var(--ease) both;
+}
+
+.race tr:nth-child(2) td[data-cell]:not([data-cell='?']) {
+  animation-delay: 0.45s;
+}
+
+.race tr:nth-child(3) td[data-cell]:not([data-cell='?']) {
+  animation-delay: 0.9s;
+}
+
+.accounts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accounts li,
+.empty {
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  border-style: dashed;
+  color: var(--soft);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

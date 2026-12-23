@@ -1,0 +1,180 @@
+<app-experiment
+  question="What happens when production starts with V2?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Your <b>customer</b> table is in production, with three customers. Every customer now needs a
+      country, so you write <b>V2__add_country.sql</b>.
+    </p>
+    <p>Your tests run the migrations on an empty database. They pass with all three versions.</p>
+    <app-variant-picker
+      legend="V2 says"
+      [variants]="migrations"
+      [selected]="migration()"
+      (picked)="choose($event)"
+    />
+    <figure>
+      <figcaption>{{ run().v2.file }}</figcaption>
+      <app-code-sample [code]="run().v2.sql" [mark]="mark()" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      @for (database of databases(); track database.kind) {
+        <div [class]="database.kind">
+          <h3>{{ database.title }}</h3>
+          <p
+            class="status"
+            [attr.data-state]="database.start ? (database.start.started ? 'ok' : 'failed') : null"
+          >
+            @if (database.start; as start) {
+              @if (start.started) {
+                <b>The application started.</b>
+              } @else {
+                <b>The application did not start.</b>&ngsp;<code>{{ start.error }}</code>
+              }
+            } @else {
+              <b>Not started yet.</b>
+            }
+          </p>
+          <table>
+            <thead>
+              <tr>
+                @for (column of database.table.columns; track column) {
+                  <th scope="col">{{ column }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of database.table.rows; track $index) {
+                <tr>
+                  @for (value of row; track $index) {
+                    <td [class.added]="database.table.columns[$index] === 'country'">
+                      {{ value }}
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="none" [attr.colspan]="database.table.columns.length">no rows</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+    <p class="note">
+      Recorded from real starts of Spring Boot {{ recording.springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (predicted()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now choose another V2 and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <figure>
+      <figcaption>{{ recording.v1.file }}, the table before V2</figcaption>
+      <app-code-sample [code]="recording.v1.sql" mark="create table customer" />
+    </figure>
+    <figure>
+      <figcaption>The three customers, added after V1 and before V2</figcaption>
+      <app-code-sample [code]="recording.customers" />
+    </figure>
+  </div>
+</section>
+
+<section class="in-depth" aria-labelledby="in-depth-title">
+  <h2 id="in-depth-title">In depth</h2>
+  <div>
+    <section>
+      <h3>A failed file leaves nothing behind</h3>
+      <p>
+        On PostgreSQL, Flyway runs a migration in a transaction. If the second statement of a file
+        fails, the first is undone, and the history gets no row.
+      </p>
+      <p>So you may correct that file and start again. It never ran there.</p>
+    </section>
+
+    <section>
+      <h3>One row you forgot</h3>
+      <p>
+        Add, fill and require is strict. A customer from a city your update does not name keeps an
+        empty country, the last statement fails, and the whole file is undone. That is better than a
+        wrong value.
+      </p>
+    </section>
+
+    <section>
+      <h3>A default stays</h3>
+      <p>
+        After the second version, an insert without a country is accepted and says
+        <code>unknown</code>. After the third, the same insert is refused. Keep a default only when
+        it is what a new row should get.
+      </p>
+    </section>
+
+    <section>
+      <h3>Test a migration against rows</h3>
+      <p>
+        Start with the old migrations, insert rows that look like the real ones, then start with the
+        new one. This page was recorded that way, and only the runs with rows could tell the three
+        versions apart.
+      </p>
+    </section>
+
+    <section>
+      <h3>Renaming a column is two releases</h3>
+      <p>
+        A query that uses the old name fails as soon as the column is renamed. While you deploy, the
+        old version of your application may still be running.
+      </p>
+      <p>
+        Add the new column and copy the data. Deploy code that uses it. Drop the old column in a
+        later release.
+      </p>
+    </section>
+
+    <section>
+      <h3>When a default is enough</h3>
+      <p>
+        If every old row really has the same value, such as <code>false</code> for a new flag, write
+        one statement with a default. The three steps are for values that differ from row to row.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Take the book table of your project and put two books in it. Add a required
+      <code>format</code> column in a new migration.
+    </p>
+    <p>
+      The books you already have are paperbacks. A new book must say its format: no default is left.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Your application starts, both old books say <code>paperback</code>, and
+    <code>insert into book (title) values ('Ulysses')</code> fails.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>db/migration/{{ recording.format.file }}</figcaption>
+      <app-code-sample [code]="recording.format.sql" mark="drop default" />
+    </figure>
+  </ng-container>
+</app-build-it>

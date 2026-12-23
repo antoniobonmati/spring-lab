@@ -9,6 +9,9 @@
 	</parent>
 	<artifactId>consolidation</artifactId>
 	<packaging>pom</packaging>
+	<modules>
+		<module>schema</module>
+	</modules>
 	<dependencies>
 		<dependency>
 			<groupId>springlab</groupId>

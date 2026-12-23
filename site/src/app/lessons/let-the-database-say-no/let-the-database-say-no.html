@@ -1,0 +1,191 @@
+<app-experiment
+  question="How many accounts are saved?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A sign-up asks the database whether the <b>email</b> is taken, and saves the account only if
+      it is not.
+    </p>
+    <p>
+      Now the same email is sent twice at the same moment. A double click can do that. There is no
+      account yet.
+    </p>
+    <app-variant-picker
+      legend="The application"
+      [variants]="versions"
+      [selected]="version()"
+      (picked)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <table class="race">
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">Request 1</th>
+            <th scope="col">Request 2</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (step of steps(); track step.does) {
+            <tr>
+              <th scope="row">{{ step.does }}</th>
+              @for (cell of step.cells; track $index) {
+                <td [attr.data-cell]="cell">{{ cell }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <h3>The <code>account</code> table</h3>
+      <ul class="accounts">
+        @for (email of saved(); track $index) {
+          <li>{{ email }}</li>
+        }
+      </ul>
+      @if (saved().length === 0) {
+        <p class="empty">No rows yet.</p>
+      }
+    </section>
+    <p class="note">
+      Recorded from two real requests to Spring Boot {{ recording.springBoot }} on PostgreSQL. To
+      make them meet, the run let neither save until both had asked.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now choose another application and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <figure>
+      <figcaption>The controller</figcaption>
+      <app-code-sample [code]="recording.controller" mark="signUps.register(email)" />
+    </figure>
+    <figure>
+      <figcaption>The check and the insert</figcaption>
+      <app-code-sample [code]="recording.checkThenSave" mark="int found = database" />
+    </figure>
+    <figure>
+      <figcaption>{{ recording.v1.file }}: nothing stops two equal emails</figcaption>
+      <app-code-sample [code]="recording.v1.sql" mark="email text not null" />
+    </figure>
+    <figure>
+      <figcaption>{{ recording.v2.file }}: the database says no</figcaption>
+      <app-code-sample [code]="recording.v2.sql" mark="unique (email)" />
+    </figure>
+    <figure>
+      <figcaption>The refusal, turned into an answer</figcaption>
+      <app-code-sample [code]="recording.takenEmail" mark="HttpStatus.CONFLICT" />
+    </figure>
+  </div>
+</section>
+
+<section class="in-depth" aria-labelledby="in-depth-title">
+  <h2 id="in-depth-title">In depth</h2>
+  <div>
+    <section>
+      <h3>The constraint guards every door</h3>
+      <p>
+        A check in Java protects one path through one application. A script, another service or an
+        import writes to the table without it. The constraint refuses them all.
+      </p>
+    </section>
+
+    <section>
+      <h3>UNIQUE compares exactly</h3>
+      <p>
+        <code>ana&#64;example.com</code> and <code>Ana&#64;example.com</code> are different values,
+        so both get in. A unique index on the lower-case email refuses the second.
+      </p>
+      <figure>
+        <figcaption>{{ recording.lower.file }}</figcaption>
+        <app-code-sample [code]="recording.lower.sql" mark="lower(email)" />
+      </figure>
+    </section>
+
+    <section>
+      <h3>An empty value is never a duplicate</h3>
+      <p>
+        A UNIQUE column accepts any number of rows with <code>null</code> in it. If the value must
+        be there, say <code>not null</code> as well.
+      </p>
+    </section>
+
+    <section>
+      <h3>Clean the duplicates first</h3>
+      <p>
+        If the table already holds the same email twice, the migration that adds the constraint
+        fails and the application does not start.
+      </p>
+    </section>
+
+    <section>
+      <h3>One handler hears every constraint</h3>
+      <p>
+        Every unique column throws <code>DuplicateKeyException</code>. With more than one, look at
+        which constraint refused before you tell the client that the email is taken.
+      </p>
+    </section>
+
+    <section>
+      <h3>Other rules it can keep</h3>
+      <p>
+        <code>not null</code> and <code>check</code> are rules the database applies to every row,
+        whoever writes it.
+      </p>
+      <figure>
+        <figcaption>{{ recording.check.file }}</figcaption>
+        <app-code-sample [code]="recording.check.sql" mark="check (email like '%&#64;%')" />
+      </figure>
+    </section>
+
+    <section>
+      <h3>Is the Java check still useful?</h3>
+      <p>
+        It can answer early, with a friendly message, in the common case. It is never the rule. With
+        the constraint and the handler, you may leave it out: a second request still gets 409.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      A cinema must never book a seat twice, not even for two requests at the same moment. In your
+      own project, add a booking table in a new migration and <code>POST /bookings?seat=A1</code>.
+    </p>
+    <p>Do not check in Java first: let the database say no.</p>
+  </ng-container>
+  <ng-container done-when>
+    The first POST of seat <code>A1</code> answers 201, the second answers 409, and the table has
+    one booking.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>db/migration/{{ recording.booking.file }}</figcaption>
+      <app-code-sample [code]="recording.booking.sql" mark="unique" />
+    </figure>
+    <app-code-sample
+      [code]="recording.bookingController"
+      mark="@ExceptionHandler(DuplicateKeyException.class)"
+    />
+  </ng-container>
+</app-build-it>

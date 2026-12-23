@@ -16,14 +16,26 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'your-first-migration',
               title: 'Your first migration',
+              load: () =>
+                import('../lessons/your-first-migration/your-first-migration').then(
+                  (m) => m.YourFirstMigration,
+                ),
             },
             {
               slug: 'change-a-table-that-has-data',
               title: 'Change a table that has data',
+              load: () =>
+                import('../lessons/change-a-table-that-has-data/change-a-table-that-has-data').then(
+                  (m) => m.ChangeATableThatHasData,
+                ),
             },
             {
               slug: 'let-the-database-say-no',
               title: 'Let the database say no',
+              load: () =>
+                import('../lessons/let-the-database-say-no/let-the-database-say-no').then(
+                  (m) => m.LetTheDatabaseSayNo,
+                ),
             },
           ],
         },
