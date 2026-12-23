@@ -1,0 +1,140 @@
+<app-experiment
+  question="order-7 is delivered twice. How many points does Ana end with?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A queue hands a consumer <b>order-7</b>: 10 points for Ana. The consumer adds them in a
+      transaction, and stops right after the commit, before it tells the queue. So the queue
+      delivers <b>order-7</b> again. In the table <code>handled</code>, the message id is the
+      primary key.
+    </p>
+    <app-setting
+      legend="Before it adds the points, the consumer"
+      name="memory"
+      [options]="memories"
+      [value]="memory()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    @for (delivery of deliveries(); track delivery.title; let second = $last) {
+      <section class="delivery" [style.--step]="second ? 1 : 0">
+        <h3>{{ delivery.title }}</h3>
+        <ol>
+          @for (sql of delivery.statements; track $index) {
+            <li [attr.data-commit]="sql === 'COMMIT' ? true : null">{{ sql }}</li>
+          }
+        </ol>
+        @if (delivery.finished === undefined) {
+          <p class="end">?</p>
+        } @else {
+          <p class="end" [attr.data-finished]="delivery.finished">
+            {{
+              delivery.finished
+                ? 'Done. The queue was told.'
+                : 'Stopped here. The queue was never told.'
+            }}
+          </p>
+        }
+        <p class="points">
+          Ana: <b>{{ delivery.points }}</b> points
+        </p>
+      </section>
+    }
+    <p class="note">
+      The statements sent to PostgreSQL, recorded at the JDBC connection from Spring Boot
+      {{ springBoot }}. The stop is an error thrown right after the commit.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.points) {
+          Right: {{ result.points }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.points }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the consumer and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="deliveryCode" mark="mailbox.done(message);" />
+  <app-code-sample [code]="consumerCode()" [mark]="mark()" />
+  <app-code-sample [code]="mailboxCode" mark="where not done" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Why save() looked first</h3>
+    <p>
+      For Spring Data, an entity that already has its id, and no version, is not new:
+      <code>save()</code> calls <code>merge</code>, which selects before it writes.
+    </p>
+  </section>
+
+  <section>
+    <h3>Say the entity is new</h3>
+    <p>
+      An entity that implements <code>Persistable</code> and answers <code>true</code> to
+      <code>isNew()</code> is inserted directly. The second time it throws
+      <code>DataIntegrityViolationException</code>: catch it outside the transaction, or the message
+      is never marked done.
+    </p>
+  </section>
+
+  <section>
+    <h3>Two consumers at once</h3>
+    <p>
+      With <code>on conflict do nothing</code>, the second insert waits for the first transaction to
+      end. If it committed, the second writes nothing.
+    </p>
+  </section>
+
+  <section>
+    <h3>Rolled back, forgotten</h3>
+    <p>
+      The id and the work are one transaction. If the work fails, the id goes with it, and the next
+      delivery does the work.
+    </p>
+  </section>
+
+  <section>
+    <h3>The id comes with the message</h3>
+    <p>
+      It only works if every delivery carries the same id. Take it from the sender or from what the
+      message is about, never make it up on arrival.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-data-jpa</code> and PostgreSQL, write a
+      consumer that adds points in a transaction, and a runner that hands it the same message twice.
+      Set <code>spring.sql.init.mode=always</code> so that <code>schema.sql</code> makes the tables.
+    </p>
+    <p><b>Step 1:</b> remember the id with <code>save()</code> and read the log.</p>
+    <p><b>Step 2:</b> make the second delivery add nothing.</p>
+  </ng-container>
+  <ng-container done-when>On a new database, the log shows <code>points: 10</code>.</ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>schema.sql</figcaption>
+      <app-code-sample [code]="schemaCode" />
+    </figure>
+    <app-code-sample [code]="messageCode" />
+    <app-code-sample [code]="interfaceCode" />
+    <app-code-sample [code]="insertCode" mark="on conflict do nothing" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

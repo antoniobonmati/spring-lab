@@ -33,8 +33,9 @@ npm ci
 npx playwright install chromium
 ```
 
-`./mvnw test` in `runs/` also needs Docker: the Consolidation lessons run against PostgreSQL in a
-container. The site does not need it.
+`./mvnw test` in `runs/` also needs Docker running, with its `docker` command: lessons in Consolidation
+and Deep knowledge run against PostgreSQL in a container, and one builds an image. The first run
+downloads the images. The site does not need Docker.
 
 ## Commands
 

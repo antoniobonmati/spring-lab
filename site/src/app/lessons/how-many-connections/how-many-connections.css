@@ -1,0 +1,71 @@
+/* The pool's two places, and what each request is doing. */
+.heading {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.pool {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.pool li {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 8px;
+  border: 2px dashed var(--line);
+  border-radius: 40px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* The words say who holds it; the fill only draws the eye. */
+.pool li[data-held='true'] {
+  border-style: solid;
+  border-color: var(--two);
+  background: var(--fog);
+  animation: rise 0.45s var(--ease);
+}
+
+.pool li[data-held='false'] {
+  border-style: solid;
+  border-color: var(--three);
+}
+
+.requests {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requests li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--fog);
+  overflow-wrap: anywhere;
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--step) * 0.2s);
+}
+
+.requests li.stuck {
+  border: 2px dashed var(--two);
+  background: none;
+}
+
+.requests span {
+  font-weight: 700;
+}

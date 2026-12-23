@@ -1,0 +1,148 @@
+<app-experiment
+  question="The shop is started again. How many times has the warehouse got the order?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A shop saves an order in its database and tells the <b>warehouse</b>, another system with a
+      queue of its own. Between those two writes the shop’s process is ended, with no shutdown. Then
+      it is started again.
+    </p>
+    <app-setting
+      legend="The shop, and where it dies"
+      name="shop"
+      [options]="shops"
+      [value]="shop()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    @for (life of lives(); track life.title; let second = $last) {
+      <section class="life" [style.--step]="second ? 1 : 0">
+        <h3>{{ life.title }}</h3>
+        <app-db-table
+          name="orders"
+          [columns]="['id', 'item']"
+          [rows]="life.holds?.orders ?? null"
+        />
+        @if (shop() !== 'send') {
+          <app-db-table
+            name="outbox"
+            [columns]="['id', 'item', 'sent']"
+            [rows]="life.holds?.outbox ?? null"
+          />
+        }
+        <div class="queue">
+          <p>the warehouse’s queue</p>
+          <ul>
+            @for (message of life.holds?.warehouse ?? ['?']; track $index) {
+              <li [attr.data-message]="life.holds ? message : null">{{ message }}</li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+    <p class="note">
+      Recorded from real processes of Spring Boot {{ springBoot }}, ended and started again, with
+      PostgreSQL. The warehouse is a small server of the test.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.got) {
+          Right: {{ result.got }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.got }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change where it dies and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  @if (shop() === 'send') {
+    <app-code-sample [code]="sendCode" mark="@TransactionalEventListener" />
+  } @else {
+    <app-code-sample [code]="outboxCode" mark="insert into outbox (item) values (?)" />
+    <app-code-sample [code]="relayCode" mark="warehouse.send(message.item());" />
+  }
+  <app-code-sample [code]="warehouseCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Sending inside the transaction is no better</h3>
+    <p>
+      A message sent before the commit leaves at once. If the transaction then rolls back, the
+      warehouse has an order that does not exist.
+    </p>
+  </section>
+
+  <section>
+    <h3>At least once, so expect repeats</h3>
+    <p>
+      Give every message an id and let the receiver drop what it has seen, as in “The same message
+      twice”.
+    </p>
+  </section>
+
+  <section>
+    <h3>Two copies of the shop</h3>
+    <p>
+      Two relays read the same unsent row and both send it. A <code>&#64;Transactional</code> relay
+      that selects <code>for update skip locked</code> leaves a row to whoever locked it first.
+    </p>
+  </section>
+
+  <section>
+    <h3>A run that fails is run again</h3>
+    <p>
+      If a <code>&#64;Scheduled</code> method throws, the failure is logged and the method runs
+      again at its next time. The row is still unsent, so it is tried again.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Scheduled needs turning on</h3>
+    <p>
+      Without <code>&#64;EnableScheduling</code> the annotation does nothing, and the outbox only
+      fills up.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-data-jpa</code> and H2 in a file, write a
+      runner that, started with <code>--order</code>, saves an order and calls
+      <code>Runtime.getRuntime().halt(1)</code> right after the commit, before anything is sent.
+      Here “send” can be a log line.
+    </p>
+    <p>Make the next start send the order it was about to send.</p>
+  </ng-container>
+  <ng-container done-when>
+    Start it with <code>--order</code>: it dies. Start it without: the log shows
+    <code>sent: coffee</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="buildPropertiesCode" mark="WRITE_DELAY=0" />
+    </figure>
+    <figure>
+      <figcaption>schema.sql</figcaption>
+      <app-code-sample [code]="buildSchemaCode" />
+    </figure>
+    <app-code-sample [code]="buildAppCode" mark="@EnableScheduling" />
+    <app-code-sample [code]="buildShopCode" mark="insert into outbox" />
+    <app-code-sample [code]="buildRelayCode" />
+  </ng-container>
+</app-build-it>

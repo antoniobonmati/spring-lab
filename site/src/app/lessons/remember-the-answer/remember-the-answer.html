@@ -1,0 +1,148 @@
+<app-experiment
+  question="The sale is committed. A customer asks the price of coffee. What are they told?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Coffee costs <b>10</b>, and <b>price()</b> is <code>&#64;Cacheable</code>. A sale, in a
+      <code>&#64;Transactional</code> method, calls <b>change()</b>: it sets the price to
+      <b>8</b> and is a <code>&#64;CacheEvict</code>. Another customer asks before the sale has
+      committed. Then it commits.
+    </p>
+    <app-setting
+      legend="The cached price is evicted"
+      name="eviction"
+      [options]="evictions"
+      [value]="eviction()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <table class="moments">
+      <caption>
+        Two threads, in order
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">What happened</th>
+          <th scope="col">Cache</th>
+          <th scope="col">Table</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (moment of moments(); track $index) {
+          <tr [attr.data-who]="moment.who" [style.--step]="$index">
+            <td>{{ moment.what }}</td>
+            <td>
+              {{ moment.cache }}
+              @if (moment.stale) {
+                &ngsp;<small class="stale">stale</small>
+              }
+            </td>
+            <td>{{ moment.table }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td>?</td>
+            <td>?</td>
+            <td>?</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="note">
+      Recorded from two real threads in Spring Boot {{ springBoot }} on PostgreSQL. “Table” is what
+      is committed.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.price) {
+          Right: {{ result.price }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.price }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now evict at the other moment and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="pricesCode" mark='@CacheEvict(cacheNames = "prices", key = "#item")' />
+  <app-code-sample [code]="saleCode" mark="@Transactional" />
+  @if (eviction() === 'atOnce') {
+    <app-code-sample [code]="appCode" mark="@EnableCaching" />
+  } @else {
+    <app-code-sample [code]="afterCommitCode" mark="TransactionAwareCacheManagerProxy" />
+  }
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The window is smaller, not gone</h3>
+    <p>
+      A reader that got 10 from the database before the commit, and stores it after the eviction,
+      leaves 10 in the cache all the same. Evicting after the commit cannot stop that.
+    </p>
+  </section>
+
+  <section>
+    <h3>Nothing expires by default</h3>
+    <p>
+      With no cache library, Spring Boot gives you a <code>ConcurrentMapCacheManager</code>: plain
+      maps. If an old answer must die on its own, choose a cache with a lifetime for its entries.
+    </p>
+  </section>
+
+  <section>
+    <h3>The key is only the arguments</h3>
+    <p>
+      <code>price("coffee")</code> and <code>stock("coffee")</code> in the same cache share one
+      entry: the method’s name is not part of the key. Give each its own cache name.
+    </p>
+  </section>
+
+  <section>
+    <h3>You get the same object back</h3>
+    <p>
+      The default cache keeps your object, not a copy. Add an item to a list it returned, and every
+      later caller sees it.
+    </p>
+  </section>
+
+  <section>
+    <h3>“Nothing” is remembered too</h3>
+    <p>
+      By default a <code>null</code> answer is cached like any other, and the method is not run
+      again.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-cache</code> and a database, cache a price
+      read from a table. Change it inside a transaction and, before the commit, ask for it on
+      another thread. Log the price after the commit.
+    </p>
+    <p><b>Step 1:</b> run it and read the price it logs.</p>
+    <p><b>Step 2:</b> make it log the new one.</p>
+  </ng-container>
+  <ng-container done-when
+    >Starting from a price of 10, the log shows <code>price now: 8</code>.</ng-container
+  >
+  <ng-container solution>
+    <app-code-sample [code]="appCode" />
+    <app-code-sample [code]="pricesCode" />
+    <app-code-sample [code]="afterCommitCode" mark="TransactionAwareCacheManagerProxy" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

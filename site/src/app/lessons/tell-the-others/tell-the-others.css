@@ -1,0 +1,118 @@
+/* The startup as a line of moments, and who heard. */
+.heading {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.startup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.startup li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 7px 0 7px 26px;
+  overflow-wrap: anywhere;
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--step) * 0.2s);
+}
+
+/* The line through the moments, and a dot on each. */
+.startup li::before,
+.startup li::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+}
+
+.startup li::before {
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--line);
+}
+
+.startup li:first-child::before {
+  top: 50%;
+}
+
+.startup li:last-child::before {
+  bottom: 50%;
+}
+
+.startup li::after {
+  top: calc(50% - 6px);
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--control);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.startup li[data-kind='published'] {
+  font-weight: 700;
+}
+
+.startup li[data-kind='published']::after {
+  border-color: var(--one);
+  background: var(--one);
+}
+
+small {
+  padding: 1px 8px;
+  border: 2px solid var(--two);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.unknown {
+  padding: 14px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.listeners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listeners li {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px 8px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.listeners code {
+  font-size: 0.75rem;
+}
+
+.listeners span {
+  font-weight: 700;
+}
+
+/* The words say it; the border only draws the eye. */
+.listeners li[data-heard='true'] {
+  border-color: var(--three);
+}
+
+.listeners li[data-heard='false'] {
+  border-style: dashed;
+  border-color: var(--two);
+}

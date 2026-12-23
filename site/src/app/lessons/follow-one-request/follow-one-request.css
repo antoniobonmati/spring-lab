@@ -1,0 +1,63 @@
+/* One box for each trace, its spans indented under the one that caused them. */
+.trace {
+  margin-bottom: 12px;
+  padding: 10px 12px 12px;
+  border: 2px solid var(--one);
+  border-radius: 14px;
+}
+
+/* The trace that should not be there; its name says which it is. */
+.trace.other {
+  border-style: dashed;
+  border-color: var(--two);
+}
+
+.trace h3 {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.trace ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trace li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-left: calc(var(--depth) * 18px);
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--fog);
+  overflow-wrap: anywhere;
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--step) * 0.2s);
+}
+
+.trace li span {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.trace li code {
+  font-size: 0.85rem;
+}
+
+.unknown {
+  padding: 14px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.header {
+  margin-top: 6px;
+  font-weight: 700;
+  text-align: center;
+}

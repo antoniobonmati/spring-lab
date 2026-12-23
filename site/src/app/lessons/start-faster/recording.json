@@ -1,0 +1,57 @@
+{
+  "springBoot" : "4.2.0",
+  "ways" : {
+    "plain" : {
+      "options" : [ ],
+      "atStart" : [ "orderController", "orders", "mail" ],
+      "afterRequest" : [ "orderController", "orders", "mail" ],
+      "allAtStart" : 360,
+      "readsConfigurationClasses" : true,
+      "fromCache" : false,
+      "reportsPage" : 200,
+      "startsWithoutMailHost" : false,
+      "ordersWithoutMailHost" : 0
+    },
+    "lazy" : {
+      "options" : [ "--spring.main.lazy-initialization=true" ],
+      "atStart" : [ ],
+      "afterRequest" : [ "orderController", "orders", "mail" ],
+      "allAtStart" : 250,
+      "readsConfigurationClasses" : true,
+      "fromCache" : false,
+      "reportsPage" : 200,
+      "startsWithoutMailHost" : true,
+      "ordersWithoutMailHost" : 500
+    },
+    "aot" : {
+      "options" : [ "-Dspring.aot.enabled=true" ],
+      "atStart" : [ "orderController", "orders", "mail" ],
+      "afterRequest" : [ "orderController", "orders", "mail" ],
+      "allAtStart" : 354,
+      "readsConfigurationClasses" : false,
+      "fromCache" : false,
+      "reportsPage" : 404,
+      "startsWithoutMailHost" : false,
+      "ordersWithoutMailHost" : 0
+    },
+    "cache" : {
+      "options" : [ "-XX:AOTCache=app.aot" ],
+      "atStart" : [ "orderController", "orders", "mail" ],
+      "afterRequest" : [ "orderController", "orders", "mail" ],
+      "allAtStart" : 360,
+      "readsConfigurationClasses" : true,
+      "fromCache" : true,
+      "reportsPage" : 200,
+      "startsWithoutMailHost" : false,
+      "ordersWithoutMailHost" : 0
+    }
+  },
+  "training" : [ "-XX:AOTCacheOutput=app.aot", "-Dspring.context.exit=onRefresh" ],
+  "mail" : "@Component\npublic class Mail {\n\n    private final String host;\n\n    Mail(@Value(\"${mail.host}\") String host) {\n        this.host = host;\n    }\n\n    public String confirm(String item) {\n        return item + \" confirmed through \" + host;\n    }\n}",
+  "reports" : "@RestController\n@ConditionalOnProperty(\"app.reports\")\npublic class Reports {\n\n    @GetMapping(\"/reports\")\n    public String report() {\n        return \"sales: 1\";\n    }\n}",
+  "app" : "@SpringBootApplication(exclude = DataSourceAutoConfiguration.class) // this shop has no database\npublic class App {\n\n    public static void main(String[] args) {\n        SpringApplication.run(App.class, args);\n    }\n}",
+  "plugin" : "<plugin>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-maven-plugin</artifactId>\n  <configuration>\n    <mainClass>springlab.startfaster.App</mainClass>\n  </configuration>\n  <executions>\n    <execution>\n      <id>process-aot</id>\n      <phase>process-classes</phase>\n      <goals>\n        <goal>process-aot</goal>\n      </goals>\n    </execution>\n  </executions>\n</plugin>",
+  "buildApp" : "@SpringBootConfiguration\n@EnableAutoConfiguration\npublic class App {}",
+  "buildMail" : "@Component\n@Lazy(false) // made at startup even when everything else waits\npublic class Mail {\n\n    Mail(@Value(\"${mail.host}\") String host) {}\n}",
+  "buildProperties" : "spring.main.lazy-initialization=true"
+}

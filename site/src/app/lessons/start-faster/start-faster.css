@@ -1,0 +1,68 @@
+/* The shop's own beans at startup, then what else each way changes. */
+.heading {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.beans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.beans li {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px 6px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.beans code {
+  font-size: 0.85rem;
+}
+
+.beans span {
+  font-weight: 700;
+}
+
+/* The words say it; the border only draws the eye. */
+.beans li[data-built='true'] {
+  border-color: var(--three);
+  background: var(--fog);
+  animation: rise 0.45s var(--ease);
+}
+
+.beans li[data-built='false'] {
+  border-style: dashed;
+  border-color: var(--two);
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 14px;
+  padding: 8px 0;
+  border-top: 2px solid var(--line);
+}
+
+.facts dt {
+  color: var(--soft);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

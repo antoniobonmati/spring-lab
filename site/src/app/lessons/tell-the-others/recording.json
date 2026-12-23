@@ -1,0 +1,56 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "postConstruct" : {
+      "moments" : [ {
+        "kind" : "published",
+        "who" : "RatesLoader",
+        "listening" : false
+      }, {
+        "kind" : "heard",
+        "who" : "AuditLog",
+        "listening" : false
+      }, {
+        "kind" : "wired",
+        "who" : "",
+        "listening" : true
+      }, {
+        "kind" : "started",
+        "who" : "",
+        "listening" : true
+      } ],
+      "heard" : [ "AuditLog" ],
+      "complaints" : [ ]
+    },
+    "runner" : {
+      "moments" : [ {
+        "kind" : "wired",
+        "who" : "",
+        "listening" : true
+      }, {
+        "kind" : "started",
+        "who" : "",
+        "listening" : true
+      }, {
+        "kind" : "published",
+        "who" : "RatesAtStartup",
+        "listening" : true
+      }, {
+        "kind" : "heard",
+        "who" : "AuditLog",
+        "listening" : true
+      }, {
+        "kind" : "heard",
+        "who" : "PriceBoard",
+        "listening" : true
+      } ],
+      "heard" : [ "AuditLog", "PriceBoard" ],
+      "complaints" : [ ]
+    }
+  },
+  "event" : "public class RatesLoaded extends ApplicationEvent {\n\n    public RatesLoaded(Object source) {\n        super(source);\n    }\n}",
+  "postConstruct" : "@Component\npublic class RatesLoader {\n\n    private static final Logger log = LoggerFactory.getLogger(RatesLoader.class);\n\n    private final ApplicationEventPublisher events;\n\n    RatesLoader(ApplicationEventPublisher events) {\n        this.events = events;\n    }\n\n    @PostConstruct\n    void load() {\n        log.info(\"RatesLoader publishes RatesLoaded\");\n        events.publishEvent(new RatesLoaded(this));\n    }\n}",
+  "runner" : "@Component\npublic class RatesAtStartup implements ApplicationRunner {\n\n    private static final Logger log = LoggerFactory.getLogger(RatesAtStartup.class);\n\n    private final ApplicationEventPublisher events;\n\n    RatesAtStartup(ApplicationEventPublisher events) {\n        this.events = events;\n    }\n\n    @Override\n    public void run(ApplicationArguments args) {\n        log.info(\"RatesAtStartup publishes RatesLoaded\");\n        events.publishEvent(new RatesLoaded(this));\n    }\n}",
+  "annotated" : "@Component\npublic class PriceBoard {\n\n    private static final Logger log = LoggerFactory.getLogger(PriceBoard.class);\n\n    @EventListener\n    public void on(RatesLoaded loaded) {\n        log.info(\"PriceBoard shows the new rates\");\n    }\n}",
+  "interface" : "@Component\npublic class AuditLog implements ApplicationListener<RatesLoaded> {\n\n    private static final Logger log = LoggerFactory.getLogger(AuditLog.class);\n\n    @Override\n    public void onApplicationEvent(RatesLoaded loaded) {\n        log.info(\"AuditLog writes it down\");\n    }\n}"
+}

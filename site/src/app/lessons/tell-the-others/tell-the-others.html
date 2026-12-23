@@ -1,0 +1,147 @@
+<app-experiment
+  question="Two beans listen for RatesLoaded. How many of them hear it?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      The application reads its exchange rates as it starts and publishes <b>RatesLoaded</b>.
+      <b>PriceBoard</b> listens with an <b>&#64;EventListener</b> method. <b>AuditLog</b> implements
+      <b>ApplicationListener</b>. Choose where the event is published from, then predict.
+    </p>
+    <app-setting
+      legend="It is published from"
+      name="from"
+      [options]="publishers"
+      [value]="from()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="heading">The startup, in order</p>
+    <ol class="startup">
+      @for (moment of moments(); track $index) {
+        <li [attr.data-kind]="moment.kind" [style.--step]="$index">
+          <span>{{ moment.text }}</span>
+          @if (moment.early) {
+            &ngsp;<small>PriceBoard is not a listener yet</small>
+          }
+        </li>
+      }
+    </ol>
+    @if (!result()) {
+      <p class="unknown">?</p>
+    }
+    <ul class="listeners">
+      @for (listener of listeners(); track listener.name) {
+        <li [attr.data-heard]="listener.heard ?? null">
+          <b>{{ listener.name }}</b>
+          {{ ' ' }}
+          <code>{{ listener.how }}</code>
+          {{ ' ' }}
+          <span>{{
+            listener.heard === undefined ? '?' : listener.heard ? 'heard it' : 'never heard it'
+          }}</span>
+        </li>
+      }
+    </ul>
+    <p class="note">
+      Recorded from two real startups of Spring Boot {{ springBoot }}. Neither logged a warning.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.heard) {
+          Right: {{ result.heard }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.heard }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now publish it from the other place and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="publisherCode()" [mark]="mark()" />
+  <app-code-sample [code]="annotatedCode" mark="@EventListener" />
+  <app-code-sample [code]="interfaceCode" mark="implements ApplicationListener<RatesLoaded>" />
+  <app-code-sample [code]="eventCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Publishing is a method call</h3>
+    <p>
+      <code>publishEvent</code> calls the listeners one after another, on the publisher’s thread,
+      and returns when the last one has finished. Nothing is queued.
+    </p>
+  </section>
+
+  <section>
+    <h3>One that throws stops the rest</h3>
+    <p>
+      With no error handler set, as by default, the listeners after it are not called and the
+      publisher gets the exception. Inside a transaction, that rolls the work back.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Order says who goes first</h3>
+    <p>
+      Put <code>&#64;Order</code> on the listener methods when one must run before another. A lower
+      number runs earlier.
+    </p>
+  </section>
+
+  <section>
+    <h3>A return value is another event</h3>
+    <p>
+      If an <code>&#64;EventListener</code> method returns something, Spring publishes it, and the
+      listeners of that type run next.
+    </p>
+  </section>
+
+  <section>
+    <h3>A constructor is just as early</h3>
+    <p>
+      An event published from a constructor during startup misses <code>&#64;EventListener</code>
+      methods too. For startup work, publish from a runner.
+    </p>
+  </section>
+
+  <section>
+    <h3>Waiting for the commit</h3>
+    <p>
+      A <code>&#64;TransactionalEventListener</code> is not called at once. “After the commit” shows
+      what it can and cannot do then.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, publish an event from <code>&#64;PostConstruct</code>. Listen with one
+      <code>&#64;EventListener</code> method and with one bean that implements
+      <code>ApplicationListener</code>, and log in both.
+    </p>
+    <p><b>Step 1:</b> start it and count the lines.</p>
+    <p><b>Step 2:</b> make both listeners hear the event.</p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows both <code>PriceBoard shows the new rates</code> and
+    <code>AuditLog writes it down</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="eventCode" />
+    <app-code-sample [code]="runnerCode" mark="implements ApplicationRunner" />
+    <app-code-sample [code]="annotatedCode" />
+    <app-code-sample [code]="interfaceCode" />
+  </ng-container>
+</app-build-it>

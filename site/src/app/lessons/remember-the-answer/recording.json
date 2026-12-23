@@ -1,0 +1,88 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "atOnce" : {
+      "cacheManager" : "ConcurrentMapCacheManager",
+      "steps" : [ {
+        "who" : "shop",
+        "what" : "cached",
+        "answer" : 0,
+        "queries" : 0,
+        "cache" : 10,
+        "table" : 10
+      }, {
+        "who" : "sale",
+        "what" : "changed",
+        "answer" : 0,
+        "queries" : 0,
+        "cache" : 0,
+        "table" : 10
+      }, {
+        "who" : "customer",
+        "what" : "asked",
+        "answer" : 10,
+        "queries" : 1,
+        "cache" : 10,
+        "table" : 10
+      }, {
+        "who" : "sale",
+        "what" : "committed",
+        "answer" : 0,
+        "queries" : 0,
+        "cache" : 10,
+        "table" : 8
+      }, {
+        "who" : "customer",
+        "what" : "asked",
+        "answer" : 10,
+        "queries" : 0,
+        "cache" : 10,
+        "table" : 8
+      } ]
+    },
+    "afterCommit" : {
+      "cacheManager" : "TransactionAwareCacheManagerProxy",
+      "steps" : [ {
+        "who" : "shop",
+        "what" : "cached",
+        "answer" : 0,
+        "queries" : 0,
+        "cache" : 10,
+        "table" : 10
+      }, {
+        "who" : "sale",
+        "what" : "changed",
+        "answer" : 0,
+        "queries" : 0,
+        "cache" : 10,
+        "table" : 10
+      }, {
+        "who" : "customer",
+        "what" : "asked",
+        "answer" : 10,
+        "queries" : 0,
+        "cache" : 10,
+        "table" : 10
+      }, {
+        "who" : "sale",
+        "what" : "committed",
+        "answer" : 0,
+        "queries" : 0,
+        "cache" : 0,
+        "table" : 8
+      }, {
+        "who" : "customer",
+        "what" : "asked",
+        "answer" : 8,
+        "queries" : 1,
+        "cache" : 8,
+        "table" : 8
+      } ]
+    }
+  },
+  "prices" : "@Component\npublic class Prices {\n\n    private final JdbcClient sql;\n\n    Prices(JdbcClient sql) {\n        this.sql = sql;\n    }\n\n    @Cacheable(\"prices\")\n    public int price(String item) {\n        return sql.sql(\"select amount from price where item = ?\")\n                .param(item)\n                .query(Integer.class)\n                .single();\n    }\n\n    @CacheEvict(cacheNames = \"prices\", key = \"#item\")\n    public void change(String item, int amount) {\n        sql.sql(\"update price set amount = ? where item = ?\").params(amount, item).update();\n    }\n}",
+  "sale" : "@Service\npublic class Sale {\n\n    private final Prices prices;\n\n    Sale(Prices prices) {\n        this.prices = prices;\n    }\n\n    @Transactional\n    public void start() {\n        prices.change(\"coffee\", 8);\n        // The rest of the sale is saved here. Nothing is committed yet.\n    }\n}",
+  "afterCommit" : "@Configuration\npublic class EvictAfterCommit {\n\n    /** Writes and evictions made inside a transaction wait for its commit. */\n    @Bean\n    CacheManager cacheManager() {\n        return new TransactionAwareCacheManagerProxy(new ConcurrentMapCacheManager());\n    }\n}",
+  "app" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@EnableCaching\npublic class App {}",
+  "runner" : "@Component\npublic class PriceRunner implements CommandLineRunner {\n\n    private final Prices prices;\n    private final TransactionTemplate transaction;\n\n    PriceRunner(Prices prices, TransactionTemplate transaction) {\n        this.prices = prices;\n        this.transaction = transaction;\n    }\n\n    @Override\n    public void run(String... args) {\n        transaction.executeWithoutResult(status -> {\n            prices.change(\"coffee\", 8);\n            // A customer, on another thread, before the commit.\n            CompletableFuture.supplyAsync(() -> prices.price(\"coffee\")).join();\n        });\n        LoggerFactory.getLogger(PriceRunner.class).info(\"price now: {}\", prices.price(\"coffee\"));\n    }\n}"
+}

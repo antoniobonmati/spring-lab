@@ -1,0 +1,69 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "entities" : {
+      "status" : 200,
+      "queries" : [ {
+        "sql" : "select po1_0.id,po1_0.customer_id,po1_0.item from purchase_order po1_0",
+        "inService" : true,
+        "writingJson" : false
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : false,
+        "writingJson" : true
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : false,
+        "writingJson" : true
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : false,
+        "writingJson" : true
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : false,
+        "writingJson" : true
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : false,
+        "writingJson" : true
+      } ]
+    },
+    "records" : {
+      "status" : 200,
+      "queries" : [ {
+        "sql" : "select po1_0.id,po1_0.customer_id,po1_0.item from purchase_order po1_0",
+        "inService" : true,
+        "writingJson" : false
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : true,
+        "writingJson" : false
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : true,
+        "writingJson" : false
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : true,
+        "writingJson" : false
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : true,
+        "writingJson" : false
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "inService" : true,
+        "writingJson" : false
+      } ]
+    }
+  },
+  "entities" : "@Service\npublic class EntityOrders implements Orders {\n\n    private final PurchaseOrderRepository repository;\n\n    EntityOrders(PurchaseOrderRepository repository) {\n        this.repository = repository;\n    }\n\n    @Observed(name = \"orders.list\") // a timer on the suspect\n    @Transactional(readOnly = true)\n    @Override\n    public List<PurchaseOrder> list() {\n        return repository.findAll();\n    }\n}",
+  "records" : "@Service\npublic class LineOrders implements Orders {\n\n    public record Line(int id, String item, String customerName) {}\n\n    private final PurchaseOrderRepository repository;\n\n    LineOrders(PurchaseOrderRepository repository) {\n        this.repository = repository;\n    }\n\n    @Observed(name = \"orders.list\") // a timer on the suspect\n    @Transactional(readOnly = true)\n    @Override\n    public List<Line> list() {\n        return repository.findAll().stream()\n                .map(order -> new Line(order.getId(), order.getItem(), order.getCustomerName()))\n                .toList();\n    }\n}",
+  "controller" : "@RestController\npublic class OrderController {\n\n    private final Orders orders;\n\n    OrderController(Orders orders) {\n        this.orders = orders;\n    }\n\n    @GetMapping(\"/orders\")\n    public List<?> orders() {\n        return orders.list(); // turned into JSON after this method returns\n    }\n}",
+  "order" : "@Entity\npublic class PurchaseOrder {\n\n    @Id\n    private int id;\n\n    private String item;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    private Customer customer;\n\n    public int getId() {\n        return id;\n    }\n\n    public String getItem() {\n        return item;\n    }\n\n    public String getCustomerName() {\n        return customer.getName(); // loads the customer the first time\n    }\n}",
+  "customer" : "@Entity\npublic class Customer {\n\n    @Id\n    private int id;\n\n    private String name;\n\n    public String getName() {\n        return name;\n    }\n}",
+  "repository" : "public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Integer> {}",
+  "interface" : "public interface Orders {\n\n    List<?> list();\n}",
+  "properties" : "# Without this, @Observed does nothing.\nmanagement.observations.annotations.enabled=true"
+}

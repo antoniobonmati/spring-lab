@@ -1,0 +1,137 @@
+<app-experiment
+  question="One request, and one call to the stock service. How many traces do the two record?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>GET /offer</b> in the shop asks <b>GET /stock</b> in another application. Both have tracing
+      on. A <b>trace</b> is everything one request caused, across applications; each piece of work
+      in it is a <b>span</b>.
+    </p>
+    <app-setting
+      legend="The shop calls with"
+      name="client"
+      [options]="clients"
+      [value]="client()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    @for (trace of traces(); track trace.name; let second = $odd) {
+      <section class="trace" [class.other]="second">
+        <h3>{{ trace.name }}</h3>
+        <ul>
+          @for (span of trace.spans; track $index) {
+            <li [style.--depth]="span.depth" [style.--step]="$index">
+              <b>{{ span.service }}</b>
+              {{ ' ' }}
+              <span>{{ span.kind }}</span>
+              {{ ' ' }}
+              <code>{{ span.name }}</code>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (!result()) {
+      <p class="unknown">?</p>
+    }
+    <p class="header">The stock service was told of: {{ header() }}</p>
+    <p class="note">
+      Spans recorded from two real applications on Spring Boot {{ springBoot }}. Trace ids are new
+      on every run, so they are named trace A and trace B here.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.traces) {
+          Right: {{ result.traces }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.traces }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the client and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="clientCode()" [mark]="mark()" />
+  <app-code-sample [code]="controllerCode" mark="stock.count()" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>One request in ten, by default</h3>
+    <p>
+      <code>management.tracing.sampling.probability</code> is <code>0.1</code>: only those traces
+      are recorded. This run set it to <code>1.0</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>The ids are in your log</h3>
+    <p>
+      With tracing on, each log line of a request shows its trace and span id by default. Search for
+      the trace id to read one request in every application.
+    </p>
+  </section>
+
+  <section>
+    <h3>Not recorded, still numbered</h3>
+    <p>
+      A request that is not sampled leaves no spans, but its log lines still carry a trace id, so
+      you can still follow it in the logs.
+    </p>
+  </section>
+
+  <section>
+    <h3>It continues what it is given</h3>
+    <p>
+      A request that arrives with a <code>traceparent</code> header keeps that trace id. That is how
+      the two applications end up in one trace.
+    </p>
+  </section>
+
+  <section>
+    <h3>Carry it to the executor</h3>
+    <p>
+      <code>spring.task.execution.propagate-context=true</code> makes the executor Spring Boot
+      builds take the current trace to its threads. It is <code>false</code> by default.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with Actuator, <code>spring-boot-starter-restclient</code>,
+      <code>spring-boot-micrometer-tracing-brave</code> and
+      <code>micrometer-tracing-bridge-brave</code>, make <code>GET /offer</code> call
+      <code>GET /stock</code> on itself, from another thread of the application’s executor. Log a
+      line in each.
+    </p>
+    <p><b>Step 1:</b> run it and compare the two lines.</p>
+    <p><b>Step 2:</b> make them belong to one trace.</p>
+  </ng-container>
+  <ng-container done-when>
+    After <code>curl localhost:8080/offer</code>, the lines <code>offer asked</code> and
+    <code>stock asked</code> show the same trace id, the first long number in their brackets.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="carryCode" mark="spring.task.execution.propagate-context=true" />
+    </figure>
+    <app-code-sample [code]="interfaceCode" />
+    <app-code-sample [code]="threadCode" />
+    <app-code-sample [code]="controllerCode" />
+    <app-code-sample [code]="stockCode" />
+  </ng-container>
+</app-build-it>
