@@ -1,0 +1,141 @@
+<app-experiment
+  question="What do your two queries read?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A product costs <b>10</b>. Your <b>&#64;Transactional</b> method queries the price twice.
+      Another transaction sets it to <b>12</b>. Choose your isolation level and when the other one
+      writes, then predict.
+    </p>
+    <app-setting
+      legend="Your transaction’s isolation"
+      name="level"
+      [options]="levels"
+      [value]="level()"
+      (valueChange)="chooseLevel($event)"
+    />
+    <app-setting
+      legend="The other one writes"
+      name="moment"
+      [options]="moments"
+      [value]="moment()"
+      (valueChange)="chooseMoment($event)"
+    />
+  </div>
+
+  <div stage>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">What happens, in order</th>
+          <th scope="col">committed</th>
+          <th scope="col">you read</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track $index) {
+          <tr [attr.data-who]="row.who" [style.--step]="$index">
+            <th scope="row">
+              <span class="who">{{ row.who }}</span>
+              <code>{{ row.text }}</code>
+            </th>
+            <td>{{ row.committed }}</td>
+            <td [class.old]="row.read !== undefined && row.read !== row.committed">
+              {{ row.read }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!result()) {
+      <p class="unknown">?</p>
+    }
+    <p class="note">
+      Recorded from two real transactions in Spring Boot {{ springBoot }} on PostgreSQL. “Committed”
+      is the price a new transaction would find.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.reads) {
+          Right: {{ result.reads }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.reads }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the level or the moment and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="code()" [mark]="mark()" />
+  <app-code-sample [code]="otherCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The snapshot starts with a statement</h3>
+    <p>
+      At <code>REPEATABLE_READ</code> PostgreSQL takes it at your first statement, even a query on
+      another table. From then on, later commits are invisible to you.
+    </p>
+  </section>
+
+  <section>
+    <h3>No dirty reads in PostgreSQL</h3>
+    <p>
+      <code>READ_UNCOMMITTED</code> is accepted, and the database reports it, but it reads like read
+      committed. <code>Isolation.DEFAULT</code> takes the database’s own level, which is read
+      committed here.
+    </p>
+  </section>
+
+  <section>
+    <h3>Writing on an old snapshot fails</h3>
+    <p>
+      At <code>REPEATABLE_READ</code>, updating a row that another transaction changed and committed
+      since your snapshot is refused: Spring throws <code>CannotAcquireLockException</code>. Repeat
+      the whole transaction. At the default level the same update works on the newest row.
+    </p>
+  </section>
+
+  <section>
+    <h3>An inner method cannot change it</h3>
+    <p>
+      A method that joins your transaction keeps your level, whatever its annotation asks, and says
+      nothing. With <code>validateExistingTransaction</code> set on the transaction manager (it is
+      <code>false</code> by default), it throws instead.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with JDBC and PostgreSQL, let a report read the sum of the sales, let a
+      <code>REQUIRES_NEW</code> method on another bean sell 5 more, and read the sum again. Set
+      <code>spring.sql.init.mode=always</code>.
+    </p>
+    <p><b>Step 1:</b> with a plain <code>&#64;Transactional</code>, log both totals.</p>
+    <p><b>Step 2:</b> make the two totals agree, without stopping the sale.</p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows <code>total 10, then 10</code> and, afterwards, <code>after the report: 15</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>schema.sql</figcaption>
+      <app-code-sample [code]="schema" />
+    </figure>
+    <app-code-sample [code]="tillCode" />
+    <app-code-sample [code]="reportCode" mark="Isolation.REPEATABLE_READ" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

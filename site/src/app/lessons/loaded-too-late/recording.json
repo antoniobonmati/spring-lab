@@ -1,0 +1,39 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "signedIn" : {
+      "inside" : {
+        "result" : "false",
+        "statements" : [ "select po1_0.id,po1_0.customer_id from purchase_order po1_0 where po1_0.id=?" ]
+      },
+      "after" : {
+        "result" : "false",
+        "statements" : [ "select po1_0.id,po1_0.customer_id from purchase_order po1_0 where po1_0.id=?" ]
+      }
+    },
+    "owner" : {
+      "inside" : {
+        "result" : "true",
+        "statements" : [ "select po1_0.id,po1_0.customer_id from purchase_order po1_0 where po1_0.id=?", "select c1_0.id,c1_0.email from customer c1_0 where c1_0.id=?" ]
+      },
+      "after" : {
+        "result" : "LazyInitializationException",
+        "statements" : [ "select po1_0.id,po1_0.customer_id from purchase_order po1_0 where po1_0.id=?" ]
+      }
+    }
+  },
+  "standIn" : {
+    "className" : "Customer$HibernateProxy",
+    "loaded" : false,
+    "emailField" : null
+  },
+  "email" : "ana@example.com",
+  "customer" : "@Entity\npublic class Customer {\n\n    @Id\n    private Long id;\n\n    private String email;\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getEmail() {\n        return email;\n    }\n\n    // As many IDEs write it.\n    @Override\n    public boolean equals(Object o) {\n        if (this == o) return true;\n        if (o == null || getClass() != o.getClass()) return false;\n        return Objects.equals(email, ((Customer) o).email);\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(email);\n    }\n}",
+  "order" : "@Entity\npublic class PurchaseOrder {\n\n    @Id\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    private Customer customer;\n\n    public Customer getCustomer() {\n        return customer;\n    }\n}",
+  "inside" : "@Service\npublic class InTheTransaction {\n\n    private final PurchaseOrderRepository orders;\n\n    InTheTransaction(PurchaseOrderRepository orders) {\n        this.orders = orders;\n    }\n\n    @Transactional(readOnly = true)\n    public boolean signedInEquals(long orderId, Customer signedIn) {\n        Customer owner = ownerOf(orderId);\n        return signedIn.equals(owner);\n    }\n\n    @Transactional(readOnly = true)\n    public boolean ownerEquals(long orderId, Customer signedIn) {\n        Customer owner = ownerOf(orderId);\n        return owner.equals(signedIn);\n    }\n\n    @Transactional(readOnly = true)\n    public Customer ownerOf(long orderId) {\n        return orders.findById(orderId).orElseThrow().getCustomer();\n    }\n}",
+  "after" : "/** No transaction here: ownerOf() has ended its own before the comparison. */\n@Component\npublic class AfterTheTransaction {\n\n    private final InTheTransaction orders;\n\n    AfterTheTransaction(InTheTransaction orders) {\n        this.orders = orders;\n    }\n\n    public boolean signedInEquals(long orderId, Customer signedIn) {\n        return signedIn.equals(orders.ownerOf(orderId));\n    }\n\n    public boolean ownerEquals(long orderId, Customer signedIn) {\n        return orders.ownerOf(orderId).equals(signedIn);\n    }\n}",
+  "fixedCustomer" : "@Entity\npublic class Customer {\n\n    @Id\n    private Long id;\n\n    private String email;\n\n    protected Customer() {}\n\n    public Customer(Long id, String email) {\n        this.id = id;\n        this.email = email;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getEmail() {\n        return email;\n    }\n\n    // instanceof accepts Hibernate's stand-in, and the getter reads the real object behind it.\n    @Override\n    public boolean equals(Object o) {\n        if (this == o) return true;\n        return o instanceof Customer other && Objects.equals(email, other.getEmail());\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(email);\n    }\n}",
+  "fixedOrder" : "@Entity\npublic class PurchaseOrder {\n\n    @Id\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    private Customer customer;\n\n    protected PurchaseOrder() {}\n\n    public PurchaseOrder(Long id, Customer customer) {\n        this.id = id;\n        this.customer = customer;\n    }\n\n    public Customer getCustomer() {\n        return customer;\n    }\n}",
+  "check" : "@Service\npublic class OwnerCheck {\n\n    private final EntityManager entities;\n\n    OwnerCheck(EntityManager entities) {\n        this.entities = entities;\n    }\n\n    @Transactional(readOnly = true)\n    public String bothWays(long orderId, Customer signedIn) {\n        Customer owner = ownerOf(orderId);\n        return signedIn.equals(owner) + \" \" + owner.equals(signedIn);\n    }\n\n    @Transactional(readOnly = true)\n    public Customer ownerOf(long orderId) {\n        return entities.find(PurchaseOrder.class, orderId).getCustomer();\n    }\n}",
+  "runner" : "@Component\npublic class OwnerRunner implements CommandLineRunner {\n\n    private final EntityManager entities;\n    private final TransactionTemplate transaction;\n    private final OwnerCheck check;\n\n    OwnerRunner(EntityManager entities, TransactionTemplate transaction, OwnerCheck check) {\n        this.entities = entities;\n        this.transaction = transaction;\n        this.check = check;\n    }\n\n    @Override\n    public void run(String... args) {\n        transaction.executeWithoutResult(status -> {\n            Customer ana = new Customer(1L, \"ana@example.com\");\n            entities.persist(ana);\n            entities.persist(new PurchaseOrder(1L, ana));\n        });\n        // What a sign-in would keep, loaded by a transaction of its own.\n        Customer ana = transaction.execute(status -> entities.find(Customer.class, 1L));\n        String inside = check.bothWays(1, ana);\n        // No transaction now. The stand-in knows its id without loading anything.\n        boolean after = ana.getId().equals(check.ownerOf(1).getId());\n        LoggerFactory.getLogger(OwnerRunner.class).info(\"inside: {}, after: {}\", inside, after);\n    }\n}"
+}

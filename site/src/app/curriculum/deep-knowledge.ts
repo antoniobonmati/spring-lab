@@ -144,18 +144,32 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'saved-without-save',
               title: 'Saved without save',
+              load: () =>
+                import('../lessons/saved-without-save/saved-without-save').then(
+                  (m) => m.SavedWithoutSave,
+                ),
             },
             {
               slug: 'one-row-one-object',
               title: 'One row, one object',
+              load: () =>
+                import('../lessons/one-row-one-object/one-row-one-object').then(
+                  (m) => m.OneRowOneObject,
+                ),
             },
             {
               slug: 'loaded-too-late',
               title: 'Loaded too late',
+              load: () =>
+                import('../lessons/loaded-too-late/loaded-too-late').then((m) => m.LoadedTooLate),
             },
             {
               slug: 'thousands-of-rows',
               title: 'Thousands of rows',
+              load: () =>
+                import('../lessons/thousands-of-rows/thousands-of-rows').then(
+                  (m) => m.ThousandsOfRows,
+                ),
             },
           ],
         },
@@ -167,18 +181,34 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'a-transaction-inside-another',
               title: 'A transaction inside another',
+              load: () =>
+                import('../lessons/a-transaction-inside-another/a-transaction-inside-another').then(
+                  (m) => m.ATransactionInsideAnother,
+                ),
             },
             {
               slug: 'what-can-another-transaction-see',
               title: 'What can another transaction see?',
+              load: () =>
+                import('../lessons/what-can-another-transaction-see/what-can-another-transaction-see').then(
+                  (m) => m.WhatCanAnotherTransactionSee,
+                ),
             },
             {
               slug: 'who-waits-for-whom',
               title: 'Who waits for whom?',
+              load: () =>
+                import('../lessons/who-waits-for-whom/who-waits-for-whom').then(
+                  (m) => m.WhoWaitsForWhom,
+                ),
             },
             {
               slug: 'after-the-commit',
               title: 'After the commit',
+              load: () =>
+                import('../lessons/after-the-commit/after-the-commit').then(
+                  (m) => m.AfterTheCommit,
+                ),
             },
           ],
         },

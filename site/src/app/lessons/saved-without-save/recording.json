@@ -1,0 +1,205 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "transactional" : {
+      "on" : {
+        "answered" : 8,
+        "stored" : 8,
+        "events" : [ {
+          "kind" : "begin",
+          "text" : "TransactionalDiscount.salePrice"
+        }, {
+          "kind" : "sql",
+          "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+        }, {
+          "kind" : "committing",
+          "text" : "TransactionalDiscount.salePrice"
+        }, {
+          "kind" : "sql",
+          "text" : "update product set name=?,price=? where id=?"
+        }, {
+          "kind" : "commit",
+          "text" : "TransactionalDiscount.salePrice"
+        }, {
+          "kind" : "begin",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "insert into visit (page) values (?)"
+        }, {
+          "kind" : "committing",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "commit",
+          "text" : "Visits.count"
+        } ]
+      },
+      "off" : {
+        "answered" : 8,
+        "stored" : 8,
+        "events" : [ {
+          "kind" : "begin",
+          "text" : "TransactionalDiscount.salePrice"
+        }, {
+          "kind" : "sql",
+          "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+        }, {
+          "kind" : "committing",
+          "text" : "TransactionalDiscount.salePrice"
+        }, {
+          "kind" : "sql",
+          "text" : "update product set name=?,price=? where id=?"
+        }, {
+          "kind" : "commit",
+          "text" : "TransactionalDiscount.salePrice"
+        }, {
+          "kind" : "begin",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "insert into visit (page) values (?)"
+        }, {
+          "kind" : "committing",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "commit",
+          "text" : "Visits.count"
+        } ]
+      }
+    },
+    "readOnly" : {
+      "on" : {
+        "answered" : 8,
+        "stored" : 8,
+        "events" : [ {
+          "kind" : "begin",
+          "text" : "ReadOnlyDiscount.salePrice"
+        }, {
+          "kind" : "sql",
+          "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+        }, {
+          "kind" : "committing",
+          "text" : "ReadOnlyDiscount.salePrice"
+        }, {
+          "kind" : "commit",
+          "text" : "ReadOnlyDiscount.salePrice"
+        }, {
+          "kind" : "begin",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "insert into visit (page) values (?)"
+        }, {
+          "kind" : "committing",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "update product set name=?,price=? where id=?"
+        }, {
+          "kind" : "commit",
+          "text" : "Visits.count"
+        } ]
+      },
+      "off" : {
+        "answered" : 8,
+        "stored" : 10,
+        "events" : [ {
+          "kind" : "begin",
+          "text" : "ReadOnlyDiscount.salePrice"
+        }, {
+          "kind" : "sql",
+          "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+        }, {
+          "kind" : "committing",
+          "text" : "ReadOnlyDiscount.salePrice"
+        }, {
+          "kind" : "commit",
+          "text" : "ReadOnlyDiscount.salePrice"
+        }, {
+          "kind" : "begin",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "insert into visit (page) values (?)"
+        }, {
+          "kind" : "committing",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "commit",
+          "text" : "Visits.count"
+        } ]
+      }
+    },
+    "plain" : {
+      "on" : {
+        "answered" : 8,
+        "stored" : 8,
+        "events" : [ {
+          "kind" : "begin",
+          "text" : "SimpleJpaRepository.findById"
+        }, {
+          "kind" : "sql",
+          "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+        }, {
+          "kind" : "committing",
+          "text" : "SimpleJpaRepository.findById"
+        }, {
+          "kind" : "commit",
+          "text" : "SimpleJpaRepository.findById"
+        }, {
+          "kind" : "begin",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "insert into visit (page) values (?)"
+        }, {
+          "kind" : "committing",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "update product set name=?,price=? where id=?"
+        }, {
+          "kind" : "commit",
+          "text" : "Visits.count"
+        } ]
+      },
+      "off" : {
+        "answered" : 8,
+        "stored" : 10,
+        "events" : [ {
+          "kind" : "begin",
+          "text" : "SimpleJpaRepository.findById"
+        }, {
+          "kind" : "sql",
+          "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+        }, {
+          "kind" : "committing",
+          "text" : "SimpleJpaRepository.findById"
+        }, {
+          "kind" : "commit",
+          "text" : "SimpleJpaRepository.findById"
+        }, {
+          "kind" : "begin",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "sql",
+          "text" : "insert into visit (page) values (?)"
+        }, {
+          "kind" : "committing",
+          "text" : "Visits.count"
+        }, {
+          "kind" : "commit",
+          "text" : "Visits.count"
+        } ]
+      }
+    }
+  },
+  "transactional" : "@Service\npublic class TransactionalDiscount implements Discount {\n\n    private final ProductRepository products;\n\n    TransactionalDiscount(ProductRepository products) {\n        this.products = products;\n    }\n\n    @Override\n    @Transactional\n    public int salePrice(long id) {\n        Product product = products.findById(id).orElseThrow();\n        product.setPrice(product.getPrice() - 2);\n        return product.getPrice();\n    }\n}",
+  "readOnly" : "@Service\npublic class ReadOnlyDiscount implements Discount {\n\n    private final ProductRepository products;\n\n    ReadOnlyDiscount(ProductRepository products) {\n        this.products = products;\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public int salePrice(long id) {\n        Product product = products.findById(id).orElseThrow();\n        product.setPrice(product.getPrice() - 2);\n        return product.getPrice();\n    }\n}",
+  "plain" : "@Service\npublic class PlainDiscount implements Discount {\n\n    private final ProductRepository products;\n\n    PlainDiscount(ProductRepository products) {\n        this.products = products;\n    }\n\n    @Override\n    public int salePrice(long id) {\n        Product product = products.findById(id).orElseThrow();\n        product.setPrice(product.getPrice() - 2);\n        return product.getPrice();\n    }\n}",
+  "controller" : "@RestController\npublic class SaleController {\n\n    private final Discount discount;\n    private final Visits visits;\n\n    SaleController(Discount discount, Visits visits) {\n        this.discount = discount;\n        this.visits = visits;\n    }\n\n    @GetMapping(\"/products/{id}/sale-price\")\n    int salePrice(@PathVariable long id) {\n        int price = discount.salePrice(id);\n        visits.count(\"sale price of product \" + id);\n        return price;\n    }\n}",
+  "visits" : "@Service\npublic class Visits {\n\n    private final VisitRepository visits;\n\n    Visits(VisitRepository visits) {\n        this.visits = visits;\n    }\n\n    @Transactional\n    public void count(String page) {\n        visits.save(new Visit(page));\n    }\n}",
+  "product" : "@Entity\npublic class Product {\n\n    @Id\n    private Long id;\n\n    private String name;\n\n    private int price;\n\n    public int getPrice() {\n        return price;\n    }\n\n    public void setPrice(int price) {\n        this.price = price;\n    }\n}",
+  "repository" : "public interface ProductRepository extends JpaRepository<Product, Long> {}",
+  "untouched" : "@Service\npublic class UntouchedDiscount implements Discount {\n\n    private final ProductRepository products;\n\n    UntouchedDiscount(ProductRepository products) {\n        this.products = products;\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public int salePrice(long id) {\n        // The sale price is an answer, not a change: the entity is only read.\n        return products.findById(id).orElseThrow().getPrice() - 2;\n    }\n}"
+}

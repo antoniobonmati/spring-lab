@@ -1,0 +1,155 @@
+<app-experiment
+  question="It is Ana’s order. What does the comparison give?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Ana signed in, so you hold her <b>Customer</b>. Later you load her order and compare
+      <code>order.getCustomer()</code>, a <b>LAZY</b> relation, with her. <code>equals</code> is the
+      one many IDEs write. Choose the call and where it runs, then predict.
+    </p>
+    <app-setting
+      legend="The comparison is"
+      name="call"
+      [options]="calls"
+      [value]="call()"
+      (valueChange)="chooseCall($event)"
+    />
+    <app-setting
+      legend="It runs"
+      name="place"
+      [options]="places"
+      [value]="place()"
+      (valueChange)="choosePlace($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="gives">
+      <code>{{ call() === 'signedIn' ? 'signedIn.equals(owner)' : 'owner.equals(signedIn)' }}</code>
+      gives <output>{{ seen()?.result ?? '?' }}</output>
+    </p>
+    <div class="objects">
+      <section class="signed" [class.receiver]="call() === 'signedIn'">
+        <h3>signedIn</h3>
+        <p><code>Customer</code></p>
+        <p>email: {{ email }}</p>
+        <p class="role">{{ call() === 'signedIn' ? 'equals runs here: this' : 'passed as o' }}</p>
+      </section>
+      <section class="owner" [class.receiver]="call() === 'owner'">
+        <h3>owner</h3>
+        <p>
+          <code>{{ standIn.className }}</code>
+        </p>
+        <p>its own email: {{ standIn.emailField ?? 'null' }}</p>
+        <p class="role">{{ call() === 'owner' ? 'equals is called here' : 'passed as o' }}</p>
+        @if (loaded()) {
+          <p class="behind">Loaded behind it: Customer, {{ email }}</p>
+        }
+      </section>
+    </div>
+    <div class="sent">
+      <p>Sent to the database</p>
+      @for (sql of seen()?.statements; track $index) {
+        <code>{{ sql }}</code>
+      } @empty {
+        <p class="unknown">?</p>
+      }
+    </div>
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ springBoot }} on PostgreSQL. The two objects are as
+      the comparison met them.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.gives) {
+          Right: {{ result.gives }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.gives }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the call or the place and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="code()" [mark]="mark()" />
+  <app-code-sample [code]="customerCode" [mark]="decides()" />
+  <app-code-sample [code]="orderCode" mark="@ManyToOne(fetch = FetchType.LAZY)" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A customer that is not loaded yet</h3>
+    <p>
+      For a lazy relation Hibernate gives an instance of a subclass it generates. The first method
+      you call on it, other than <code>getId()</code>, loads the row into a second object behind it
+      and passes the call on.
+    </p>
+  </section>
+
+  <section>
+    <h3>Its own fields stay empty</h3>
+    <p>
+      Loaded or not, the stand-in’s <code>email</code> field is null. So <code>other.email</code> in
+      <code>equals</code> is wrong even with <code>instanceof</code>; call
+      <code>other.getEmail()</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>The id is free</h3>
+    <p>
+      <code>getId()</code> on the stand-in sends nothing and works after the transaction. When you
+      only need to know whether it is the same row, compare ids.
+    </p>
+  </section>
+
+  <section>
+    <h3>It comes back from findById</h3>
+    <p>
+      In the same persistence context there is one object for that row, and it is the stand-in. So
+      <code>findById</code> gives it back, with the other class.
+    </p>
+  </section>
+
+  <section>
+    <h3>Ask Hibernate</h3>
+    <p>
+      <code>Hibernate.getClass(o)</code> gives the real class,
+      <code>Hibernate.isInitialized(o)</code> says whether it has loaded, and
+      <code>Hibernate.unproxy(o)</code> gives the object behind it.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give an order a <code>LAZY</code> customer. Load the customer in one
+      transaction, then compare it with <code>order.getCustomer()</code> in another, both ways.
+      Generate <code>equals</code> with your IDE first.
+    </p>
+    <p><b>Step 1:</b> run it and read what the two comparisons give.</p>
+    <p>
+      <b>Step 2:</b> make both comparisons true, and after the transaction has ended, answer whether
+      the order is hers without loading the customer.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows <code>inside: true true, after: true</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="fixedCustomerCode" mark="o instanceof Customer other" />
+    <app-code-sample [code]="fixedOrderCode" />
+    <app-code-sample [code]="checkCode" />
+    <app-code-sample [code]="runnerCode" mark="ana.getId().equals(check.ownerOf(1).getId())" />
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,116 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "BY_ID" : {
+      "seen" : {
+        "first" : 10,
+        "again" : 10,
+        "sameObject" : true
+      },
+      "stored" : 12,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "sql",
+        "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+      }, {
+        "kind" : "meanwhile",
+        "text" : "update product set price = 12 where id = 1"
+      }, {
+        "kind" : "committing",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "commit",
+        "text" : "Prices.readTwice"
+      } ]
+    },
+    "BY_QUERY" : {
+      "seen" : {
+        "first" : 10,
+        "again" : 10,
+        "sameObject" : true
+      },
+      "stored" : 12,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "sql",
+        "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+      }, {
+        "kind" : "meanwhile",
+        "text" : "update product set price = 12 where id = 1"
+      }, {
+        "kind" : "sql",
+        "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+      }, {
+        "kind" : "committing",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "commit",
+        "text" : "Prices.readTwice"
+      } ]
+    },
+    "BY_PRICE" : {
+      "seen" : {
+        "first" : 10,
+        "again" : 10,
+        "sameObject" : true
+      },
+      "stored" : 12,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "sql",
+        "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+      }, {
+        "kind" : "meanwhile",
+        "text" : "update product set price = 12 where id = 1"
+      }, {
+        "kind" : "sql",
+        "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.price=?"
+      }, {
+        "kind" : "committing",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "commit",
+        "text" : "Prices.readTwice"
+      } ]
+    },
+    "REFRESH" : {
+      "seen" : {
+        "first" : 10,
+        "again" : 12,
+        "sameObject" : true
+      },
+      "stored" : 12,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "sql",
+        "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+      }, {
+        "kind" : "meanwhile",
+        "text" : "update product set price = 12 where id = 1"
+      }, {
+        "kind" : "sql",
+        "text" : "select p1_0.id,p1_0.name,p1_0.price from product p1_0 where p1_0.id=?"
+      }, {
+        "kind" : "committing",
+        "text" : "Prices.readTwice"
+      }, {
+        "kind" : "commit",
+        "text" : "Prices.readTwice"
+      } ]
+    }
+  },
+  "prices" : "@Service\npublic class Prices {\n\n    private final ProductRepository products;\n    private final EntityManager entities;\n\n    Prices(ProductRepository products, EntityManager entities) {\n        this.products = products;\n        this.entities = entities;\n    }\n\n    @Transactional\n    public Seen readTwice(long id, Way way, Runnable meanwhile) {\n        Product first = products.findById(id).orElseThrow();\n        int price = first.getPrice();\n\n        // Another transaction sets the price to 12, and commits.\n        meanwhile.run();\n\n        Product again = switch (way) {\n            case BY_ID -> products.findById(id).orElseThrow();\n            case BY_QUERY -> products.queryById(id);\n            case BY_PRICE -> products.findByPrice(12).getFirst();\n            case REFRESH -> {\n                entities.refresh(first);\n                yield first;\n            }\n        };\n        return new Seen(price, again.getPrice(), again == first);\n    }\n}",
+  "repository" : "public interface ProductRepository extends JpaRepository<Product, Long> {\n\n    @Query(\"select p from Product p where p.id = :id\")\n    Product queryById(long id);\n\n    List<Product> findByPrice(int price);\n}",
+  "product" : "@Entity\npublic class Product {\n\n    @Id\n    private Long id;\n\n    private String name;\n\n    private int price;\n\n    public int getPrice() {\n        return price;\n    }\n\n    public void setName(String name) {\n        this.name = name;\n    }\n}",
+  "check" : "@Service\npublic class PriceCheck {\n\n    private final ProductRepository products;\n    private final EntityManager entities;\n    private final PriceRaiser raiser;\n\n    PriceCheck(ProductRepository products, EntityManager entities, PriceRaiser raiser) {\n        this.products = products;\n        this.entities = entities;\n        this.raiser = raiser;\n    }\n\n    @Transactional\n    public String check(long id) {\n        Product product = products.findById(id).orElseThrow();\n        int first = product.getPrice();\n        raiser.raise(id);\n        entities.refresh(product); // one row is read again, the rest of the context stays\n        return \"first \" + first + \", again \" + product.getPrice();\n    }\n}",
+  "raiser" : "/** Somebody else: a transaction of its own, committed before it returns. */\n@Service\npublic class PriceRaiser {\n\n    private final JdbcClient jdbc;\n\n    PriceRaiser(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void raise(long id) {\n        jdbc.sql(\"update product set price = price + 2 where id = ?\").param(id).update();\n    }\n}",
+  "runner" : "@Component\npublic class PriceRunner implements CommandLineRunner {\n\n    private final JdbcClient jdbc;\n    private final PriceCheck prices;\n\n    PriceRunner(JdbcClient jdbc, PriceCheck prices) {\n        this.jdbc = jdbc;\n        this.prices = prices;\n    }\n\n    @Override\n    public void run(String... args) {\n        jdbc.sql(\"insert into product (id, name, price) values (1, 'Mug', 10)\").update();\n        LoggerFactory.getLogger(PriceRunner.class).info(prices.check(1));\n    }\n}"
+}

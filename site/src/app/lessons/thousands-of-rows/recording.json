@@ -1,0 +1,102 @@
+{
+  "springBoot" : "4.2.0",
+  "rows" : 5000,
+  "runs" : {
+    "identity" : {
+      "saveAll" : {
+        "calls" : 5000,
+        "mostHeld" : 5000,
+        "flushes" : 1,
+        "stored" : 5000,
+        "statements" : [ {
+          "sql" : "insert into identity_product (name) values (?)",
+          "rows" : 1,
+          "calls" : 5000
+        } ]
+      },
+      "chunks" : {
+        "calls" : 5000,
+        "mostHeld" : 50,
+        "flushes" : 100,
+        "stored" : 5000,
+        "statements" : [ {
+          "sql" : "insert into identity_product (name) values (?)",
+          "rows" : 1,
+          "calls" : 5000
+        } ]
+      }
+    },
+    "sequence" : {
+      "saveAll" : {
+        "calls" : 201,
+        "mostHeld" : 5000,
+        "flushes" : 1,
+        "stored" : 5000,
+        "statements" : [ {
+          "sql" : "select nextval('sequence_product_seq')",
+          "rows" : 1,
+          "calls" : 101
+        }, {
+          "sql" : "insert into sequence_product (name,id) values (?,?)",
+          "rows" : 50,
+          "calls" : 100
+        } ]
+      },
+      "chunks" : {
+        "calls" : 201,
+        "mostHeld" : 50,
+        "flushes" : 100,
+        "stored" : 5000,
+        "statements" : [ {
+          "sql" : "select nextval('sequence_product_seq')",
+          "rows" : 1,
+          "calls" : 101
+        }, {
+          "sql" : "insert into sequence_product (name,id) values (?,?)",
+          "rows" : 50,
+          "calls" : 100
+        } ]
+      }
+    },
+    "assigned" : {
+      "saveAll" : {
+        "calls" : 5100,
+        "mostHeld" : 5000,
+        "flushes" : 1,
+        "stored" : 5000,
+        "statements" : [ {
+          "sql" : "select ap1_0.id,ap1_0.name from assigned_product ap1_0 where ap1_0.id=?",
+          "rows" : 1,
+          "calls" : 5000
+        }, {
+          "sql" : "insert into assigned_product (name,id) values (?,?)",
+          "rows" : 50,
+          "calls" : 100
+        } ]
+      },
+      "chunks" : {
+        "calls" : 5100,
+        "mostHeld" : 50,
+        "flushes" : 100,
+        "stored" : 5000,
+        "statements" : [ {
+          "sql" : "select ap1_0.id,ap1_0.name from assigned_product ap1_0 where ap1_0.id=?",
+          "rows" : 1,
+          "calls" : 5000
+        }, {
+          "sql" : "insert into assigned_product (name,id) values (?,?)",
+          "rows" : 50,
+          "calls" : 100
+        } ]
+      }
+    }
+  },
+  "importer" : "@Service\npublic class Importer {\n\n    private final EntityManager entities;\n\n    Importer(EntityManager entities) {\n        this.entities = entities;\n    }\n\n    @Transactional\n    public <T> void atOnce(JpaRepository<T, Long> products, List<T> rows) {\n        products.saveAll(rows);\n    }\n\n    @Transactional\n    public <T> void inChunks(JpaRepository<T, Long> products, List<T> rows) {\n        for (int start = 0; start < rows.size(); start += 50) {\n            int end = Math.min(start + 50, rows.size());\n            products.saveAll(rows.subList(start, end));\n            entities.flush(); // send what is waiting\n            entities.clear(); // and let go of those 50 objects\n        }\n    }\n}",
+  "identity" : "@Entity\npublic class IdentityProduct {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY) // the column numbers itself\n    private Long id;\n\n    private String name;\n\n    protected IdentityProduct() {}\n\n    public IdentityProduct(String name) {\n        this.name = name;\n    }\n}",
+  "sequence" : "@Entity\npublic class SequenceProduct {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.SEQUENCE) // 50 ids at a time by default\n    private Long id;\n\n    private String name;\n\n    protected SequenceProduct() {}\n\n    public SequenceProduct(String name) {\n        this.name = name;\n    }\n\n    public Long getId() {\n        return id;\n    }\n}",
+  "assigned" : "@Entity\npublic class AssignedProduct {\n\n    @Id\n    private Long id; // your code sets it\n\n    private String name;\n\n    protected AssignedProduct() {}\n\n    public AssignedProduct(long id, String name) {\n        this.id = id;\n        this.name = name;\n    }\n}",
+  "properties" : "spring.jpa.properties.hibernate.jdbc.batch_size=50\nspring.jpa.properties.hibernate.generate_statistics=true\nlogging.level.org.hibernate.session.metrics=debug",
+  "ticket" : "@Entity\npublic class Ticket {\n\n    @Id\n    private Long number;\n\n    // Null until the row exists, so Spring Data knows the ticket is new without looking.\n    @Version\n    private Long version;\n\n    protected Ticket() {}\n\n    public Ticket(long number) {\n        this.number = number;\n    }\n}",
+  "ticketRepository" : "public interface TicketRepository extends JpaRepository<Ticket, Long> {}",
+  "ticketImport" : "@Component\npublic class TicketImport implements CommandLineRunner {\n\n    private final TicketRepository tickets;\n\n    TicketImport(TicketRepository tickets) {\n        this.tickets = tickets;\n    }\n\n    @Override\n    public void run(String... args) {\n        // saveAll is one transaction.\n        tickets.saveAll(LongStream.rangeClosed(1, 1_000).mapToObj(Ticket::new).toList());\n    }\n}"
+}

@@ -1,0 +1,150 @@
+<app-experiment
+  question="What does again.getPrice() give?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A <b>&#64;Transactional</b> method loads product 1, a mug that costs <b>10</b>. Then another
+      transaction sets the price to <b>12</b> and commits. Now your method asks for the product
+      again. Choose how, then predict.
+    </p>
+    <app-setting
+      legend="The second read is"
+      name="way"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <div class="table">
+      <p>The row in <code>product</code></p>
+      <p>
+        price <b>{{ seen()?.stored ?? '?' }}</b>
+      </p>
+    </div>
+    <div class="sent">
+      <p>Sent for the second read</p>
+      @for (sql of sent(); track $index) {
+        <code>{{ sql }}</code>
+      }
+      @if (seen() && !sent().length) {
+        <p class="nothing">Nothing: the answer came from memory.</p>
+      }
+    </div>
+    <div class="object">
+      <p>The one object of your transaction</p>
+      <p class="card">
+        Product 1, price <output>{{ seen()?.seen?.again ?? '?' }}</output>
+      </p>
+      @if (seen()?.seen?.sameObject) {
+        <ul aria-label="Variables that hold it">
+          <li>first</li>
+          <li>again</li>
+        </ul>
+      }
+    </div>
+    <p class="note">
+      Recorded from real transactions of Spring Boot {{ springBoot }} on PostgreSQL. The SQL is what
+      Hibernate sent.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.again) {
+          Right: {{ result.again }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.again }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now ask another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="pricesCode" [mark]="marks().method" />
+  <app-code-sample [code]="repositoryCode" [mark]="marks().repository" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>One row, one object</h3>
+    <p>
+      A persistence context keeps one object for each entity and id. However you find the row again,
+      you get that object, so <code>==</code> between the two is true.
+    </p>
+  </section>
+
+  <section>
+    <h3>The query runs, its values are dropped</h3>
+    <p>
+      Hibernate reads the id from the result, sees that it already holds that product, and returns
+      it. It does not copy the new values over, because your object may hold changes that are not
+      written yet.
+    </p>
+  </section>
+
+  <section>
+    <h3>This is not the database’s isolation</h3>
+    <p>
+      PostgreSQL’s default is read committed: SQL of your own, in the same transaction, reads 12.
+      Only the entities you already hold stand still.
+    </p>
+  </section>
+
+  <section>
+    <h3>New rows still show up</h3>
+    <p>
+      A query also returns rows added since, with their current values, next to your old objects.
+      After another transaction adds a cup for 12, <code>findByPrice(12)</code> gives a 10 and a 12.
+    </p>
+  </section>
+
+  <section>
+    <h3>Saving the old object</h3>
+    <p>
+      Rename the mug you hold and commit: by default Hibernate writes every column, so the price
+      goes back to 10. A <code>&#64;Version</code> column refuses that write.
+    </p>
+  </section>
+
+  <section>
+    <h3>How long it lasts</h3>
+    <p>
+      In a web request with <code>spring.jpa.open-in-view</code> on, the default, even a later
+      transaction of the same request gets the old object. <code>refresh</code> reads one object
+      again; <code>clear</code> forgets them all.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, in one <code>&#64;Transactional</code> method, read a product, call a
+      <code>REQUIRES_NEW</code> method that raises its price by 2, and read the price again. Log
+      both.
+    </p>
+    <p><b>Step 1:</b> read it again with <code>findById</code> and see.</p>
+    <p>
+      <b>Step 2:</b> get the new price, without forgetting the other objects of the transaction.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Starting from a price of 10, the log shows <code>first 10, again 12</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="productCode" />
+    <app-code-sample [code]="repositoryCode" />
+    <app-code-sample [code]="raiserCode" mark="Propagation.REQUIRES_NEW" />
+    <app-code-sample [code]="checkCode" mark="entities.refresh(product);" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,149 @@
+<app-experiment
+  question="How many calls does the database get?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      One transaction saves <b>{{ number(rows) }}</b> new products, with
+      <code>hibernate.jdbc.batch_size</code> set to <b>50</b>. A call is one <code>execute</code> or
+      <code>executeBatch</code> on the connection. Choose where the ids come from and how you loop,
+      then predict.
+    </p>
+    <app-setting
+      legend="The id comes from"
+      name="ids"
+      [options]="ids"
+      [value]="id()"
+      (valueChange)="chooseId($event)"
+    />
+    <app-setting
+      legend="The loop is"
+      name="loop"
+      [options]="loops"
+      [value]="loop()"
+      (valueChange)="chooseLoop($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="calls">
+      calls to the database
+      <output>{{ seen() ? number(seen()!.calls) : '?' }}</output>
+    </p>
+    <ul class="sent">
+      @for (statement of seen()?.statements; track statement.sql) {
+        <li>
+          <b>× {{ number(statement.calls) }}</b>
+          <code>{{ statement.sql }}</code>
+          <span>{{ statement.rows }} {{ statement.rows === 1 ? 'row' : 'rows' }} each</span>
+        </li>
+      }
+    </ul>
+    <div class="held">
+      <p>
+        Most objects in the persistence context at once
+        <b>{{ seen() ? number(seen()!.mostHeld) : '?' }}</b>
+      </p>
+      <span aria-hidden="true">
+        <i [style.width.%]="seen() ? (seen()!.mostHeld / rows) * 100 : 0"></i>
+      </span>
+    </div>
+    <p class="flushes">
+      Flushes that had something to do <b>{{ seen()?.flushes ?? '?' }}</b>
+    </p>
+    <p class="note">
+      Recorded at the JDBC connection from real imports in Spring Boot {{ springBoot }} on
+      PostgreSQL.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.calls) {
+          Right: {{ number(result.calls) }}.
+        } @else {
+          You said {{ number(result.guess) }}. It was {{ number(result.calls) }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>{{ result.held }}</p>
+      <p>Now change the ids or the loop and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="importerCode" [mark]="importerMark()" />
+  <app-code-sample [code]="entity()" [mark]="entityMark()" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Nothing batches unless you ask</h3>
+    <p>
+      Spring Boot sets no batch size: without
+      <code>spring.jpa.properties.hibernate.jdbc.batch_size</code> every insert is a call of its
+      own, whatever the ids are.
+    </p>
+  </section>
+
+  <section>
+    <h3>Two kinds of rows break it</h3>
+    <p>
+      Save an order, its line, the next order, its line, and each batch ends after one row. With
+      <code>hibernate.order_inserts</code> set to <code>true</code>, Hibernate groups them by table
+      first.
+    </p>
+  </section>
+
+  <section>
+    <h3>Your own ids, without the selects</h3>
+    <p>
+      <code>EntityManager.persist</code> only inserts. With <code>save()</code>, a
+      <code>&#64;Version</code> field that is still null tells Spring Data that the object is new.
+    </p>
+  </section>
+
+  <section>
+    <h3>What flush and clear do</h3>
+    <p>
+      The persistence context keeps each entity you save until the transaction ends.
+      <code>flush</code> sends what is waiting and <code>clear</code> forgets the objects. Your own
+      list still holds them, so read a big file in chunks too.
+    </p>
+  </section>
+
+  <section>
+    <h3>The ids from a sequence have gaps</h3>
+    <p>
+      Hibernate takes them 50 at a time, the default <code>allocationSize</code>. Ids that were
+      taken and not used are not handed out again.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, import 1,000 tickets whose numbers come from your own data, in one
+      <code>saveAll</code>, with the three lines of properties below.
+    </p>
+    <p><b>Step 1:</b> give <code>Ticket</code> only an <code>&#64;Id</code> and count.</p>
+    <p><b>Step 2:</b> get rid of the selects.</p>
+  </ng-container>
+  <ng-container done-when>
+    The session metrics in the log show 20 JDBC batches and 0 JDBC statements executed.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="properties" />
+    </figure>
+    <app-code-sample [code]="ticketCode" mark="@Version" />
+    <app-code-sample [code]="ticketRepositoryCode" />
+    <app-code-sample [code]="ticketImportCode" />
+  </ng-container>
+</app-build-it>

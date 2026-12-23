@@ -1,0 +1,98 @@
+/* The answer and the row side by side, then each transaction of the request with what it sent. */
+.values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+  text-align: center;
+}
+
+.values div {
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.values dt {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.values dd {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.heading {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+ol,
+ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transactions {
+  gap: 12px;
+}
+
+.transactions > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 2px 0 2px 14px;
+  border-left: 4px solid var(--line);
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--step) * 0.35s);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.name code {
+  font-weight: 700;
+}
+
+[stage] li li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--fog);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.commit {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.flushed {
+  margin-left: 14px;
+}
+
+[stage] .flushed li {
+  display: grid;
+  border: 2px solid var(--two);
+}
+
+small {
+  color: var(--two);
+  font-weight: 700;
+}
+
+.unknown {
+  padding: 14px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  text-align: center;
+}

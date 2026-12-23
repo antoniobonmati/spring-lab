@@ -1,0 +1,85 @@
+/* The result, then the two objects the comparison met, and what was sent for them. */
+.gives {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+output {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.objects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.objects section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The stand-in looks hollow. */
+.owner {
+  border-style: dashed;
+}
+
+.objects section.receiver {
+  border-color: var(--one);
+}
+
+.objects h3 {
+  font-size: 1.05rem;
+}
+
+.role {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.behind {
+  margin-top: 6px;
+  padding: 8px;
+  border: 2px solid var(--three);
+  border-radius: 10px;
+  animation: rise 0.45s var(--ease) 0.3s both;
+}
+
+.sent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.sent > p {
+  font-weight: 700;
+}
+
+.sent code {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--fog);
+  font-size: 0.85rem;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.sent .unknown {
+  padding: 8px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 400;
+}

@@ -1,0 +1,79 @@
+/* The calls as one big number, what they sent, and a bar for the objects held. */
+.calls,
+.held,
+.flushes {
+  text-align: center;
+}
+
+.calls output {
+  display: block;
+  font-size: 2.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.sent li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--fog);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.sent b {
+  grid-row: span 2;
+  min-width: 4.5rem;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sent code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.sent span {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.held {
+  margin-top: 18px;
+}
+
+.held b,
+.flushes b {
+  display: block;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.held span {
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+.held i {
+  display: block;
+  height: 100%;
+  background: var(--one);
+  transition: width 0.6s var(--ease);
+}
+
+.flushes {
+  margin-top: 14px;
+}

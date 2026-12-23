@@ -1,0 +1,37 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "plain" : {
+      "log" : [ "Creating new transaction with name [Orders.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "Acquired Connection for JDBC transaction", "Executing prepared SQL statement [insert into orders (item) values (?)]", "Executing prepared SQL statement [insert into points (reason) values (?)]", "no points this time: points are down", "Initiating transaction commit" ],
+      "thrown" : "",
+      "orders" : 1,
+      "points" : 1
+    },
+    "required" : {
+      "log" : [ "Creating new transaction with name [Orders.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "Acquired Connection for JDBC transaction", "Executing prepared SQL statement [insert into orders (item) values (?)]", "Participating in existing transaction", "Executing prepared SQL statement [insert into points (reason) values (?)]", "Participating transaction failed - marking existing transaction as rollback-only", "Setting JDBC transaction rollback-only", "no points this time: points are down", "Global transaction is marked as rollback-only but transactional code requested commit", "Initiating transaction rollback" ],
+      "thrown" : "UnexpectedRollbackException",
+      "orders" : 0,
+      "points" : 0
+    },
+    "requiresNew" : {
+      "log" : [ "Creating new transaction with name [Orders.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "Acquired Connection for JDBC transaction", "Executing prepared SQL statement [insert into orders (item) values (?)]", "Suspending current transaction, creating new transaction with name [RequiresNewPoints.add]", "Acquired Connection for JDBC transaction", "Executing prepared SQL statement [insert into points (reason) values (?)]", "Initiating transaction rollback", "Resuming suspended transaction after completion of inner transaction", "no points this time: points are down", "Initiating transaction commit" ],
+      "thrown" : "",
+      "orders" : 1,
+      "points" : 0
+    },
+    "nested" : {
+      "log" : [ "Creating new transaction with name [Orders.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "Acquired Connection for JDBC transaction", "Executing prepared SQL statement [insert into orders (item) values (?)]", "Creating nested transaction with name [NestedPoints.add]", "Executing prepared SQL statement [insert into points (reason) values (?)]", "Rolling back transaction to savepoint", "no points this time: points are down", "Initiating transaction commit" ],
+      "thrown" : "",
+      "orders" : 1,
+      "points" : 0
+    }
+  },
+  "orders" : "@Service\npublic class Orders {\n\n    private static final Logger log = LoggerFactory.getLogger(Orders.class);\n\n    private final JdbcClient jdbc;\n    private final Points points;\n\n    Orders(JdbcClient jdbc, Points points) {\n        this.jdbc = jdbc;\n        this.points = points;\n    }\n\n    @Transactional\n    public void place(String item) {\n        jdbc.sql(\"insert into orders (item) values (?)\").param(item).update();\n        try {\n            points.add(item);\n        } catch (IllegalStateException failure) {\n            // Points can wait: the order must not be lost for them.\n            log.warn(\"no points this time: {}\", failure.getMessage());\n        }\n    }\n}",
+  "plain" : "@Service\npublic class PlainPoints implements Points {\n\n    private final JdbcClient jdbc;\n\n    PlainPoints(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    public void add(String item) {\n        jdbc.sql(\"insert into points (reason) values (?)\").param(item).update();\n        throw new IllegalStateException(\"points are down\");\n    }\n}",
+  "required" : "@Service\npublic class RequiredPoints implements Points {\n\n    private final JdbcClient jdbc;\n\n    RequiredPoints(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional // propagation = REQUIRED, the default\n    public void add(String item) {\n        jdbc.sql(\"insert into points (reason) values (?)\").param(item).update();\n        throw new IllegalStateException(\"points are down\");\n    }\n}",
+  "requiresNew" : "@Service\npublic class RequiresNewPoints implements Points {\n\n    private final JdbcClient jdbc;\n\n    RequiresNewPoints(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void add(String item) {\n        jdbc.sql(\"insert into points (reason) values (?)\").param(item).update();\n        throw new IllegalStateException(\"points are down\");\n    }\n}",
+  "nested" : "@Service\npublic class NestedPoints implements Points {\n\n    private final JdbcClient jdbc;\n\n    NestedPoints(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional(propagation = Propagation.NESTED)\n    public void add(String item) {\n        jdbc.sql(\"insert into points (reason) values (?)\").param(item).update();\n        throw new IllegalStateException(\"points are down\");\n    }\n}",
+  "points" : "public interface Points {\n\n    void add(String item);\n}",
+  "runner" : "@Component\npublic class OrderRunner implements CommandLineRunner {\n\n    private final Orders orders;\n    private final JdbcClient jdbc;\n\n    OrderRunner(Orders orders, JdbcClient jdbc) {\n        this.orders = orders;\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    public void run(String... args) {\n        orders.place(\"coffee\");\n        LoggerFactory.getLogger(OrderRunner.class).info(\"orders {}, points {}\", count(\"orders\"), count(\"points\"));\n    }\n\n    private int count(String table) {\n        return jdbc.sql(\"select count(*) from \" + table).query(Integer.class).single();\n    }\n}",
+  "schema" : "create table orders (item varchar(40));\ncreate table points (reason varchar(40));"
+}

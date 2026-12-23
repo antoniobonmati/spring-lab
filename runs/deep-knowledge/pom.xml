@@ -10,11 +10,15 @@
 	<artifactId>deep-knowledge</artifactId>
 	<packaging>pom</packaging>
 	<modules>
+		<!-- Database and SQL log, used with test scope by the topics that need PostgreSQL. -->
+		<module>testing</module>
 		<module>beans</module>
 		<!-- The starter that "Write your own starter" builds: a jar of its own, as a real one is. -->
 		<module>greeting-starter</module>
 		<module>auto-configuration</module>
 		<module>proxies</module>
+		<module>persistence-context</module>
+		<module>transactions-in-depth</module>
 	</modules>
 	<dependencies>
 		<dependency>
