@@ -1,0 +1,32 @@
+{
+  "springBoot" : "4.2.0",
+  "found" : "{\"product\":1,\"left\":4}",
+  "runs" : {
+    "plain" : {
+      "warehouseGot" : [ "GET /stock/9" ],
+      "warehouse" : 404,
+      "shop" : 500,
+      "thrown" : "HttpClientErrorException.NotFound"
+    },
+    "declared" : {
+      "warehouseGot" : [ "GET /stock/9" ],
+      "warehouse" : 404,
+      "shop" : 500,
+      "thrown" : "HttpClientErrorException.NotFound"
+    },
+    "translated" : {
+      "warehouseGot" : [ "GET /stock/9" ],
+      "warehouse" : 404,
+      "shop" : 404,
+      "thrown" : "ResponseStatusException"
+    }
+  },
+  "stock" : "/** What the warehouse answers for a product it has. */\npublic record Stock(long product, int left) {}",
+  "plain" : "@RestController\npublic class AsItComes {\n\n    private final RestClient warehouse;\n\n    public AsItComes(RestClient.Builder builder, @Value(\"${warehouse.url}\") String url) {\n        this.warehouse = builder.baseUrl(url).build();\n    }\n\n    @GetMapping(\"/products/{id}\")\n    Stock stock(@PathVariable long id) {\n        return warehouse.get().uri(\"/stock/{id}\", id).retrieve().body(Stock.class);\n    }\n}",
+  "client" : "public interface WarehouseClient {\n\n    @GetExchange(\"/stock/{id}\")\n    Stock stock(@PathVariable long id);\n}",
+  "declared" : "/** Spring writes the class that implements the interface. */\n@RestController\n@ImportHttpServices(group = \"warehouse\", types = WarehouseClient.class)\npublic class Declared {\n\n    private final WarehouseClient warehouse;\n\n    public Declared(WarehouseClient warehouse) {\n        this.warehouse = warehouse;\n    }\n\n    @GetMapping(\"/products/{id}\")\n    Stock stock(@PathVariable long id) {\n        return warehouse.stock(id);\n    }\n}",
+  "translated" : "@RestController\npublic class Translated {\n\n    private final RestClient warehouse;\n\n    public Translated(RestClient.Builder builder, @Value(\"${warehouse.url}\") String url) {\n        this.warehouse = builder.baseUrl(url).build();\n    }\n\n    @GetMapping(\"/products/{id}\")\n    Stock stock(@PathVariable long id) {\n        return warehouse.get().uri(\"/stock/{id}\", id)\n                .retrieve()\n                .onStatus(status -> status == HttpStatus.NOT_FOUND, (request, response) -> {\n                    // Their \"not found\" is our \"not found\": say it on purpose.\n                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, \"No such product\");\n                })\n                .body(Stock.class);\n    }\n}",
+  "priceController" : "/** The other side: run the project a second time, on port 8081. */\n@RestController\npublic class PriceController {\n\n    @GetMapping(\"/prices/{id}\")\n    Map<String, Integer> price(@PathVariable long id) {\n        if (id != 1) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return Map.of(\"price\", 12);\n    }\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    record Price(int price) {}\n\n    record Book(String title, int price) {}\n\n    private final RestClient prices;\n\n    public BookController(RestClient.Builder builder, @Value(\"${prices.url}\") String url) {\n        this.prices = builder.baseUrl(url).build();\n    }\n\n    @GetMapping(\"/books/{id}\")\n    Book book(@PathVariable long id) {\n        Price price = prices.get().uri(\"/prices/{id}\", id)\n                .retrieve()\n                .onStatus(status -> status == HttpStatus.NOT_FOUND, (request, response) -> {\n                    throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n                })\n                .body(Price.class);\n        return new Book(\"Dune\", price.price());\n    }\n}",
+  "properties" : "prices.url=http://localhost:8081"
+}

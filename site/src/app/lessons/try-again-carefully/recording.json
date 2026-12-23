@@ -1,0 +1,65 @@
+{
+  "springBoot" : "4.2.0",
+  "euros" : 25,
+  "runs" : {
+    "noKey" : {
+      "shop" : 200,
+      "charges" : 3,
+      "attempts" : [ {
+        "idempotencyKey" : null,
+        "charged" : true,
+        "answer" : 503
+      }, {
+        "idempotencyKey" : null,
+        "charged" : true,
+        "answer" : 503
+      }, {
+        "idempotencyKey" : null,
+        "charged" : true,
+        "answer" : 200
+      } ]
+    },
+    "freshKey" : {
+      "shop" : 200,
+      "charges" : 3,
+      "attempts" : [ {
+        "idempotencyKey" : "random key 1",
+        "charged" : true,
+        "answer" : 503
+      }, {
+        "idempotencyKey" : "random key 2",
+        "charged" : true,
+        "answer" : 503
+      }, {
+        "idempotencyKey" : "random key 3",
+        "charged" : true,
+        "answer" : 200
+      } ]
+    },
+    "orderKey" : {
+      "shop" : 200,
+      "charges" : 1,
+      "attempts" : [ {
+        "idempotencyKey" : "order-7",
+        "charged" : true,
+        "answer" : 503
+      }, {
+        "idempotencyKey" : "order-7",
+        "charged" : false,
+        "answer" : 503
+      }, {
+        "idempotencyKey" : "order-7",
+        "charged" : false,
+        "answer" : 200
+      } ]
+    }
+  },
+  "noKey" : "@Service\npublic class NoKey implements Payments {\n\n    private final RestClient bank;\n\n    public NoKey(RestClient.Builder builder, @Value(\"${bank.url}\") String url) {\n        this.bank = builder.baseUrl(url).build();\n    }\n\n    @Override\n    @Retryable(includes = HttpServerErrorException.class, delay = 100)\n    public void pay(long order) {\n        bank.post().uri(\"/payments\")\n                .body(\"{\\\"euros\\\": 25}\")\n                .retrieve()\n                .toBodilessEntity();\n    }\n}",
+  "freshKey" : "@Service\npublic class FreshKey implements Payments {\n\n    private final RestClient bank;\n\n    public FreshKey(RestClient.Builder builder, @Value(\"${bank.url}\") String url) {\n        this.bank = builder.baseUrl(url).build();\n    }\n\n    @Override\n    @Retryable(includes = HttpServerErrorException.class, delay = 100)\n    public void pay(long order) {\n        bank.post().uri(\"/payments\")\n                .header(\"Idempotency-Key\", UUID.randomUUID().toString())\n                .body(\"{\\\"euros\\\": 25}\")\n                .retrieve()\n                .toBodilessEntity();\n    }\n}",
+  "orderKey" : "@Service\npublic class OrderKey implements Payments {\n\n    private final RestClient bank;\n\n    public OrderKey(RestClient.Builder builder, @Value(\"${bank.url}\") String url) {\n        this.bank = builder.baseUrl(url).build();\n    }\n\n    @Override\n    @Retryable(includes = HttpServerErrorException.class, delay = 100)\n    public void pay(long order) {\n        bank.post().uri(\"/payments\")\n                .header(\"Idempotency-Key\", \"order-\" + order)\n                .body(\"{\\\"euros\\\": 25}\")\n                .retrieve()\n                .toBodilessEntity();\n    }\n}",
+  "application" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@EnableResilientMethods\npublic class ShopApp {}",
+  "buildApp" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@EnableResilientMethods\n@Import({BookOrders.class, SupplierController.class})\npublic class BookApp {}",
+  "supplier" : "/** The other side: it remembers keys, and loses its first two answers. */\n@RestController\n@RequestMapping(\"/supplier/orders\")\npublic class SupplierController {\n\n    private final Set<String> orders = ConcurrentHashMap.newKeySet();\n    private final AtomicInteger requests = new AtomicInteger();\n\n    @PostMapping\n    void order(@RequestHeader(\"Idempotency-Key\") String key) {\n        orders.add(key);\n        if (requests.incrementAndGet() <= 2) {\n            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);\n        }\n    }\n\n    @GetMapping\n    int count() {\n        return orders.size();\n    }\n}",
+  "bookOrders" : "@RestController\npublic class BookOrders {\n\n    private final RestClient supplier;\n\n    public BookOrders(RestClient.Builder builder, @Value(\"${supplier.url}\") String url) {\n        this.supplier = builder.baseUrl(url).build();\n    }\n\n    @PostMapping(\"/books/{id}/order\")\n    @Retryable(includes = HttpServerErrorException.class, delay = 100)\n    public void order(@PathVariable long id) {\n        supplier.post().uri(\"/supplier/orders\")\n                .header(\"Idempotency-Key\", \"book-\" + id)\n                .retrieve()\n                .toBodilessEntity();\n    }\n}",
+  "properties" : "supplier.url=http://localhost:8080"
+}

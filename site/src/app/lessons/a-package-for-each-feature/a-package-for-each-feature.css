@@ -1,0 +1,68 @@
+/* The packages as folders, each class with who may see it. */
+.tree {
+  display: grid;
+  gap: 12px;
+}
+
+.folder {
+  padding: 10px 14px 4px;
+  border: 2px solid var(--line);
+  border-radius: 4px 16px 16px;
+}
+
+.folder h3 {
+  font-size: 0.95rem;
+}
+
+.folder li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.folder li:last-child {
+  border-bottom: 0;
+}
+
+.folder li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.folder small {
+  color: var(--soft);
+  font-weight: 600;
+}
+
+.hidden-class small {
+  color: var(--three);
+}
+
+.result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.result b {
+  font-size: 1.6rem;
+}
+
+.refused {
+  padding: 12px 14px;
+  border: 2px solid var(--two);
+  border-radius: 12px;
+  color: var(--two);
+  text-align: left;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.refused code {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

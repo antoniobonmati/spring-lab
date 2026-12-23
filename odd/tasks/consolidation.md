@@ -66,8 +66,8 @@ The visitor finished First steps, or can already build an API with a database an
 - [x] C3 Transactions (4): all or nothing, what rolls back, where it begins, two editors.
 - [x] C4 API design (4): names, pages, versions, documentation.
 - [x] C5 Security (5): filters, passwords, sessions, ownership, CORS.
-- [ ] C6 Other services (3): call, time out, retry.
-- [ ] C7 Best practices (4): packages, names, who may call what, logs.
+- [x] C6 Other services (3): call, time out, retry.
+- [x] C7 Best practices (4): packages, names, who may call what, logs.
 - [ ] C8 Tests you trust (4): slices, a real database, who may enter, clean data.
 - [ ] C9 Ready to run (4): one file, a container, health, a clean stop.
 - [ ] C10 Final project: a team task board API that needs all nine topics. Propose its scope to the owner first.
@@ -80,3 +80,5 @@ The visitor finished First steps, or can already build an API with a database an
 - C3: four lessons in `runs/consolidation/transactions/`; transaction begin, commit and rollback are recorded with a `TransactionExecutionListener`.
 - C4: four lessons in `runs/consolidation/api-design/`; springdoc 3.3.0 is built on Spring Boot 4.2. `Database` and `SqlLog` moved to `runs/consolidation/testing/`.
 - C5: five lessons in `runs/consolidation/security/`. Every account and password is made up by the test, and only the shape of a hash or session id is recorded.
+- C6: three lessons in `runs/consolidation/other-services/`; the other side is a JDK `HttpServer` the test starts, held when it must be slow. Recordings keep status, order and counts, never times. Retries use Spring Framework's `@Retryable`.
+- C7: four lessons in `runs/consolidation/best-practices/`; they run the Java compiler, real requests, ArchUnit 1.4.1 (preferred over Spring Modulith, being smaller) and captured log lines.

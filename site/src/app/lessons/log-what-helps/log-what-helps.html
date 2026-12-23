@@ -1,0 +1,151 @@
+<app-experiment
+  question="Which order, why, and the line that failed: how many of the three are in the log?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Paying <b>order 7</b> fails: deep inside, the bank says <b>“card expired”</b>. Tomorrow
+      somebody asks what happened, and all you have is the log.
+    </p>
+    <p>
+      A log may name order 7. It must <b>never</b> hold a card number, a password or personal data.
+    </p>
+    <app-setting
+      legend="The controller"
+      name="variant"
+      [options]="controllers"
+      [value]="controller()"
+      (valueChange)="choose($event)"
+    />
+    @if (controller() === 'messageOnly') {
+      <figure>
+        <app-code-sample [code]="recording.messageOnly" mark="failure.getMessage()" />
+      </figure>
+    } @else if (controller() === 'orderAndException') {
+      <figure>
+        <app-code-sample [code]="recording.orderAndException" mark="order, failure" />
+      </figure>
+    } @else {
+      <figure>
+        <app-code-sample [code]="recording.catchesNothing" mark="checkout.pay(order);" />
+      </figure>
+    }
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <div class="log" tabindex="0">
+        @if (log().length) {
+          <ol>
+            @for (line of log(); track $index) {
+              <li>{{ line }}</li>
+            }
+          </ol>
+        } @else {
+          <p>The log is empty.</p>
+        }
+      </div>
+      <ul class="facts">
+        @for (fact of facts(); track fact.name) {
+          <li [attr.data-found]="fact.found">
+            {{ fact.name }}:
+            <b>{{ fact.found === null ? '?' : fact.found ? 'found' : 'not there' }}</b>
+          </li>
+        }
+      </ul>
+    </section>
+    <p class="note">
+      The lines of a real log of Spring Boot {{ recording.springBoot }}, without dates and with the
+      libraries’ stack lines cut to “…”.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the controller and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>Where the reason is born</figcaption>
+    <app-code-sample [code]="recording.bank" mark='"card expired"' />
+  </figure>
+  <figure>
+    <figcaption>Where it is wrapped</figcaption>
+    <app-code-sample [code]="recording.checkout" mark="new PaymentFailed(refusal)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Log the id, not the object</h3>
+    <p>
+      A record prints all its fields, so logging a whole payment or sign-up writes the card number
+      or the email into the log. Never log passwords, card numbers, tokens or personal data.
+    </p>
+  </section>
+
+  <section>
+    <h3>No braces for the exception</h3>
+    <p>
+      <code>log.error("Order {{ '{}' }} failed: {{ '{}' }}", id, e)</code> still writes the trace,
+      but the second <code>{{ '{}' }}</code> stays in the line, empty.
+    </p>
+  </section>
+
+  <section>
+    <h3>On every line of a request</h3>
+    <p>
+      Put the order number in the <code>MDC</code> and name it in the log pattern with
+      <code>%X{{ '{order}' }}</code
+      >. Every line written meanwhile carries it. Take it out afterwards:
+      <code>MDC.putCloseable</code> does.
+    </p>
+  </section>
+
+  <section>
+    <h3>Debug lines</h3>
+    <p>
+      <code>log.debug</code> writes nothing until you ask, for one package, with
+      <code>logging.level.your.package=debug</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>A log a machine can search</h3>
+    <p>
+      <code>logging.structured.format.console=ecs</code> writes each line as JSON, and what is in
+      the <code>MDC</code> becomes a field of its own.
+    </p>
+  </section>
+
+  <section>
+    <h3>Log it once</h3>
+    <p>
+      Log where you handle a failure. If you log it and throw it again, the same trouble is written
+      twice. This is a habit, not a rule of Spring.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make <code>POST /books/9/order</code> fail in your code, catch it and
+      write one line that helps.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -X POST localhost:8080/books/9/order</code> makes the console show the book number,
+    the reason and the line that failed.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.bookController" mark="id, failure" />
+  </ng-container>
+</app-build-it>

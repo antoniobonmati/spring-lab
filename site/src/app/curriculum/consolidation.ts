@@ -211,14 +211,26 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'call-another-api',
               title: 'Call another API',
+              load: () =>
+                import('../lessons/call-another-api/call-another-api').then(
+                  (m) => m.CallAnotherApi,
+                ),
             },
             {
               slug: 'set-a-limit-on-waiting',
               title: 'Set a limit on waiting',
+              load: () =>
+                import('../lessons/set-a-limit-on-waiting/set-a-limit-on-waiting').then(
+                  (m) => m.SetALimitOnWaiting,
+                ),
             },
             {
               slug: 'try-again-carefully',
               title: 'Try again, carefully',
+              load: () =>
+                import('../lessons/try-again-carefully/try-again-carefully').then(
+                  (m) => m.TryAgainCarefully,
+                ),
             },
           ],
         },
@@ -235,18 +247,32 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'a-package-for-each-feature',
               title: 'A package for each feature',
+              load: () =>
+                import('../lessons/a-package-for-each-feature/a-package-for-each-feature').then(
+                  (m) => m.APackageForEachFeature,
+                ),
             },
             {
               slug: 'names-that-explain-themselves',
               title: 'Names that explain themselves',
+              load: () =>
+                import('../lessons/names-that-explain-themselves/names-that-explain-themselves').then(
+                  (m) => m.NamesThatExplainThemselves,
+                ),
             },
             {
               slug: 'what-may-call-what',
               title: 'What may call what?',
+              load: () =>
+                import('../lessons/what-may-call-what/what-may-call-what').then(
+                  (m) => m.WhatMayCallWhat,
+                ),
             },
             {
               slug: 'log-what-helps',
               title: 'Log what helps',
+              load: () =>
+                import('../lessons/log-what-helps/log-what-helps').then((m) => m.LogWhatHelps),
             },
           ],
         },

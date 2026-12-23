@@ -1,0 +1,161 @@
+<app-experiment
+  question="Somebody adds a search that skips BookService. Does the architecture test fail?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A bookshop must show only published books, and <b>BookService</b> sees to it. The new search
+      skips it. The test of the endpoint searches for “Dune”, finds “Dune” and <b>passes</b>.
+    </p>
+    <p>
+      The project also has a test of which classes use which, written with the
+      <b>ArchUnit</b> library.
+    </p>
+    <app-setting
+      legend="The new search"
+      name="variant"
+      [options]="searches"
+      [value]="search()"
+      (valueChange)="chooseSearch($event)"
+    />
+    <app-setting
+      legend="The rule it tests"
+      name="rule"
+      [options]="rules"
+      [value]="rule()"
+      (valueChange)="chooseRule($event)"
+    />
+    @if (search() === 'direct') {
+      <figure>
+        <app-code-sample [code]="recording.directController" mark="books.findByTitle(title)" />
+      </figure>
+    } @else {
+      <figure>
+        <app-code-sample [code]="recording.helperController" mark="finder.titles(title)" />
+      </figure>
+      <figure>
+        <app-code-sample [code]="recording.finder" mark="books.findByTitle(part)" />
+      </figure>
+    }
+    <figure>
+      <figcaption>The rule</figcaption>
+      @if (rule() === 'notFromTheWeb') {
+        <app-code-sample [code]="recording.notFromTheWeb" mark="noClasses()" />
+      } @else {
+        <app-code-sample
+          [code]="recording.onlyFromServices"
+          mark="onlyHaveDependentClassesThat()"
+        />
+      }
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <ol class="chain">
+        @for (type of chain(); track type) {
+          <li>{{ type }}</li>
+        }
+      </ol>
+      <div class="report" data-result="passes">
+        <h3>Test of the endpoint:&ngsp;<b>passes</b></h3>
+        @if (predicted() !== null) {
+          <p class="reply">
+            <code>{{ recording.request }}</code> answers <code>{{ run().body }}</code>
+          </p>
+        }
+      </div>
+      <div class="report" [attr.data-result]="result()">
+        <h3>
+          Architecture test:&ngsp;<b>{{ result() }}</b>
+        </h3>
+        @if (violations().length) {
+          <ul class="violations">
+            @for (violation of violations(); track violation) {
+              <li>{{ violation }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }} and a real run of each
+      rule.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the search or the rule and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The service the new search skips</figcaption>
+    <app-code-sample [code]="recording.service" mark=".filter(Book::published)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Say who may, not who may not</h3>
+    <p>
+      A list of forbidden roads misses the road nobody thought of. A list of who is allowed refuses
+      every new one until you add it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Spring does not care</h3>
+    <p>
+      The application started and answered 200 with both searches. A controller that uses a
+      repository is legal. Layers are your team’s habit, and a test is what makes it hold.
+    </p>
+  </section>
+
+  <section>
+    <h3>It only reads classes</h3>
+    <p>
+      The rule reads the compiled classes. No application starts for it, so it is as quick as any
+      small test.
+    </p>
+  </section>
+
+  <section>
+    <h3>A rule that checks nothing</h3>
+    <p>
+      Mistype a package name and there is no class to check. ArchUnit fails such a rule instead of
+      letting it pass in silence.
+    </p>
+  </section>
+
+  <section>
+    <h3>When the compiler is enough</h3>
+    <p>
+      If a feature fits in one package, leaving out <code>public</code> does this for free. You need
+      a test when the classes to protect are in several packages.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add the test dependency <code>{{ recording.archunit }}</code> and write a
+      test that says: only services may use repositories.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The test passes. Put a repository into a controller’s constructor and it fails, naming the
+    controller.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.architectureTest" mark="onlyHaveDependentClassesThat()" />
+  </ng-container>
+</app-build-it>

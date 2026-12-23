@@ -1,0 +1,45 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "noLimit" : {
+      "properties" : [ "server.tomcat.threads.max=2" ],
+      "customers" : {
+        "status" : 200,
+        "whileSilent" : false
+      },
+      "about" : {
+        "status" : 200,
+        "whileSilent" : false
+      },
+      "first" : "/products/1"
+    },
+    "limit" : {
+      "properties" : [ "server.tomcat.threads.max=2", "spring.http.clients.read-timeout=1s" ],
+      "customers" : {
+        "status" : 503,
+        "whileSilent" : true
+      },
+      "about" : {
+        "status" : 200,
+        "whileSilent" : true
+      },
+      "first" : "/products/1"
+    },
+    "virtual" : {
+      "properties" : [ "server.tomcat.threads.max=2", "spring.threads.virtual.enabled=true" ],
+      "customers" : {
+        "status" : 200,
+        "whileSilent" : false
+      },
+      "about" : {
+        "status" : 200,
+        "whileSilent" : true
+      },
+      "first" : "/about"
+    }
+  },
+  "controller" : "@RestController\npublic class ProductController {\n\n    private final RestClient warehouse;\n\n    public ProductController(RestClient.Builder builder, @Value(\"${warehouse.url}\") String url) {\n        this.warehouse = builder.baseUrl(url).build();\n    }\n\n    @GetMapping(\"/products/{id}\")\n    String product(@PathVariable long id) {\n        try {\n            return warehouse.get().uri(\"/stock/{id}\", id).retrieve().body(String.class);\n        } catch (ResourceAccessException noAnswer) {\n            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, \"Try later\");\n        }\n    }\n\n    /** Never calls the warehouse. */\n    @GetMapping(\"/about\")\n    String about() {\n        return \"We sell mugs.\";\n    }\n}",
+  "properties" : "spring.http.clients.read-timeout=1s\nprices.url=http://localhost:8080",
+  "slowController" : "/** Stands for a server that is having a bad day. */\n@RestController\npublic class SlowPriceController {\n\n    @GetMapping(\"/slow-price\")\n    int price() throws InterruptedException {\n        Thread.sleep(5000);\n        return 12;\n    }\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    private final RestClient prices;\n\n    public BookController(RestClient.Builder builder, @Value(\"${prices.url}\") String url) {\n        this.prices = builder.baseUrl(url).build();\n    }\n\n    @GetMapping(\"/books/1\")\n    String book() {\n        try {\n            int price = prices.get().uri(\"/slow-price\").retrieve().body(Integer.class);\n            return \"Dune, \" + price;\n        } catch (ResourceAccessException tooSlow) {\n            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, \"No price now\");\n        }\n    }\n}"
+}

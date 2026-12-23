@@ -1,0 +1,139 @@
+<app-experiment
+  question="An app already installed sends /products?q=mug. What does it get after your change?"
+  [choices]="statuses"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      The search of a shop works, but its names are poor. You rename <b>only names</b>, so that the
+      code reads better. No line does anything different.
+    </p>
+    <app-setting
+      legend="What you rename"
+      name="variant"
+      [options]="renames"
+      [value]="rename()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <figcaption>Before</figcaption>
+      <app-code-sample [code]="recording.before" mark="@RequestParam String q" />
+    </figure>
+    <figure>
+      <figcaption>After</figcaption>
+      @if (rename() === 'classRenamed') {
+        <app-code-sample [code]="recording.classRenamed" mark="ProductSearch" />
+      } @else if (rename() === 'parameterRenamed') {
+        <app-code-sample [code]="recording.parameterRenamed" mark="String searchText" />
+      } @else {
+        <app-code-sample [code]="recording.pinned" mark='@RequestParam("q")' />
+      }
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <p class="request">
+        <code>{{ recording.request }}</code>
+      </p>
+      <dl class="matches" [class.ran]="predicted() !== null">
+        <div>
+          <dt><code>/products</code></dt>
+          <dd>
+            @if (predicted() === null) {
+              ?
+            } @else {
+              found: <code>&#64;GetMapping("/products")</code>
+            }
+          </dd>
+        </div>
+        <div [class.missing]="predicted() !== null && run().status !== 200">
+          <dt><code>q=mug</code></dt>
+          <dd>
+            @if (predicted() === null) {
+              ?
+            } @else {
+              Spring looks for <code>{{ run().wants }}</code>:
+              {{ run().status === 200 ? 'found' : 'not there' }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>
+            <code>{{ run().className }}</code>, <code>{{ run().method }}</code>
+          </dt>
+          <dd>{{ predicted() === null ? '?' : 'no request ever says these names' }}</dd>
+        </div>
+      </dl>
+      <p class="reply" [attr.data-status]="predicted() === null ? null : run().status">
+        Answer:
+        @if (predicted() === null) {
+          <b>?</b>
+        } @else {
+          <b>{{ run().status }}</b>&ngsp;<code>{{ run().body ?? run().error }}</code>
+        }
+      </p>
+    </section>
+    <p class="note">Recorded from real requests to Spring Boot {{ recording.springBoot }}.</p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now rename something else and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-deep-dive>
+  <section>
+    <h3>Where the parameter name comes from</h3>
+    <p>
+      Spring reads it from the compiled class. Spring Boot’s build keeps parameter names
+      (<code>-parameters</code>). Compiled without it, the same method fails with a 500.
+    </p>
+  </section>
+
+  <section>
+    <h3>Other names that reach outside</h3>
+    <p>
+      The fields of a record are the fields of the JSON. <code>&#64;PathVariable</code> looks for
+      the part of the address with the same name. The method of a <code>&#64;Bean</code> names the
+      bean.
+    </p>
+  </section>
+
+  <section>
+    <h3>A suffix is only a habit</h3>
+    <p>
+      A class called <code>OrderController</code> without <code>&#64;RestController</code> answers
+      404. Spring reads the annotation; the word is for people.
+    </p>
+  </section>
+
+  <section>
+    <h3>What makes a name explain itself</h3>
+    <p>
+      Say what it means to the business: <code>totalToPay</code>, not <code>calculateData</code>.
+      That is advice, not something Spring or Java can check.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, let <code>GET /books?author=Herbert</code> list that author’s books, with
+      a Java parameter called <code>writerName</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl "localhost:8080/books?author=Herbert"</code> lists the books, although the code never
+    calls the parameter <code>author</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.bookController" mark='@RequestParam("author")' />
+  </ng-container>
+</app-build-it>
