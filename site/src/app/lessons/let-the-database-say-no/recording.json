@@ -1,0 +1,51 @@
+{
+  "springBoot" : "4.2.0",
+  "email" : "ana@example.com",
+  "runs" : {
+    "check" : {
+      "waitingToInsert" : 2,
+      "statuses" : [ 201, 201 ],
+      "rows" : 2
+    },
+    "transaction" : {
+      "waitingToInsert" : 2,
+      "statuses" : [ 201, 201 ],
+      "rows" : 2
+    },
+    "unique" : {
+      "waitingToInsert" : 2,
+      "statuses" : [ 201, 500 ],
+      "rows" : 1
+    },
+    "handled" : {
+      "waitingToInsert" : 2,
+      "statuses" : [ 201, 409 ],
+      "rows" : 1
+    }
+  },
+  "controller" : "@RestController\npublic class SignUpController {\n\n    private final CheckThenSave signUps;\n\n    SignUpController(CheckThenSave signUps) {\n        this.signUps = signUps;\n    }\n\n    @PostMapping(\"/accounts\")\n    ResponseEntity<Void> signUp(\n            @RequestParam String email) {\n        boolean created = signUps.register(email);\n        return ResponseEntity\n                .status(created ? 201 : 409)\n                .build();\n    }\n}",
+  "checkThenSave" : "@Service\npublic class CheckThenSave {\n\n    private final JdbcClient database;\n\n    CheckThenSave(JdbcClient database) {\n        this.database = database;\n    }\n\n    public boolean register(String email) {\n        int found = database\n                .sql(\"select count(*) from account \"\n                        + \"where email = ?\")\n                .param(email)\n                .query(Integer.class)\n                .single();\n        if (found > 0) {\n            return false;\n        }\n        database\n                .sql(\"insert into account (email) \"\n                        + \"values (?)\")\n                .param(email)\n                .update();\n        return true;\n    }\n}",
+  "inOneTransaction" : "/** The same check and insert, now in one transaction. */\n@Service\npublic class InOneTransaction extends CheckThenSave {\n\n    InOneTransaction(JdbcClient database) {\n        super(database);\n    }\n\n    @Override\n    @Transactional\n    public boolean register(String email) {\n        return super.register(email);\n    }\n}",
+  "takenEmail" : "/** Turns the database's \"no\" into an answer. */\n@RestControllerAdvice\npublic class TakenEmail {\n\n    @ExceptionHandler(\n            DuplicateKeyException.class)\n    @ResponseStatus(HttpStatus.CONFLICT)\n    void taken() {}\n}",
+  "v1" : {
+    "file" : "V1__create_account.sql",
+    "sql" : "create table account (\n    id    bigint primary key\n          generated always as identity,\n    email text not null\n);"
+  },
+  "v2" : {
+    "file" : "V2__unique_email.sql",
+    "sql" : "alter table account\n    add constraint account_email_key\n    unique (email);"
+  },
+  "lower" : {
+    "file" : "V3__unique_lower_email.sql",
+    "sql" : "create unique index account_email_lower_key\n    on account (lower(email));"
+  },
+  "check" : {
+    "file" : "V3__check_email.sql",
+    "sql" : "alter table account\n    add constraint account_email_check\n    check (email like '%@%');"
+  },
+  "booking" : {
+    "file" : "V4__create_booking.sql",
+    "sql" : "create table booking (\n    id   bigint primary key\n         generated always as identity,\n    seat text not null unique\n);"
+  },
+  "bookingController" : "@RestController\npublic class BookingController {\n\n    private final JdbcClient database;\n\n    BookingController(JdbcClient database) {\n        this.database = database;\n    }\n\n    @PostMapping(\"/bookings\")\n    @ResponseStatus(HttpStatus.CREATED)\n    void book(@RequestParam String seat) {\n        database.sql(\"insert into booking (seat) values (?)\")\n                .param(seat)\n                .update();\n    }\n\n    @ExceptionHandler(DuplicateKeyException.class)\n    @ResponseStatus(HttpStatus.CONFLICT)\n    void taken() {}\n}"
+}

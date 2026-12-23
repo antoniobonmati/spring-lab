@@ -1,0 +1,62 @@
+/* The two databases side by side where there is room. */
+.replay {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+/* The status boxes share a height, so the tables start on the same line. */
+.replay > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(6.5rem, auto) auto;
+  gap: 10px;
+  min-width: 0;
+}
+
+.replay h3 {
+  font-size: 1rem;
+}
+
+.replay .status {
+  display: grid;
+  align-content: center;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.production .added {
+  color: var(--three);
+  font-weight: 700;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.none {
+  color: var(--soft);
+  text-align: center;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

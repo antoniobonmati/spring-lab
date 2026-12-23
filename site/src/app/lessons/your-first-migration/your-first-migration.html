@@ -1,0 +1,194 @@
+<app-experiment
+  question="What happens at the next start?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A <b>migration</b> is a SQL file that changes your database. <b>Flyway</b> runs the migrations
+      when your application starts.
+    </p>
+    <p>
+      Yesterday the shop started with <b>V1__create_product.sql</b> and got two products. Today you
+      change something and start it again.
+    </p>
+    <app-variant-picker
+      legend="Today you"
+      [variants]="changes"
+      [selected]="change()"
+      (picked)="choose($event)"
+    />
+    <figure>
+      <figcaption>{{ changedFile().file }}</figcaption>
+      <app-code-sample [code]="changedFile().sql" [mark]="mark()" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <p class="status" [attr.data-state]="after() ? (after()!.started ? 'ok' : 'failed') : null">
+        @if (after(); as run) {
+          @if (run.started) {
+            <b>The application started.</b>
+          } @else {
+            <b>The application did not start.</b>&ngsp;<code>{{ run.error }}</code>
+          }
+        } @else {
+          <b>Not restarted yet.</b>
+        }
+      </p>
+
+      <h3>Your files</h3>
+      <ul class="files">
+        @for (file of files(); track file.file) {
+          <li [attr.data-state]="file.state">
+            <code>{{ file.file }}</code>&ngsp;<span>{{ file.state }}</span>
+          </li>
+        }
+      </ul>
+
+      <h3>The database remembers, in <code>flyway_schema_history</code></h3>
+      <table class="history">
+        <thead>
+          <tr>
+            <th scope="col">version</th>
+            <th scope="col">description</th>
+            <th scope="col">success</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of tables().history; track entry.version) {
+            <tr>
+              <td>{{ entry.version }}</td>
+              <td>{{ entry.description }}</td>
+              <td>{{ entry.success ? 'yes' : 'no' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <h3>The <code>product</code> table, with {{ tables().products }} products</h3>
+      <ul class="columns">
+        @for (column of tables().columns; track column) {
+          <li>{{ column }}</li>
+        }
+      </ul>
+    </section>
+    <p class="note">
+      Recorded from real starts of Spring Boot {{ recording.springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (predicted()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now choose another change and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <figure>
+      <figcaption>{{ recording.v1.file }}, as it ran yesterday</figcaption>
+      <app-code-sample [code]="recording.v1.sql" mark="create table product" />
+    </figure>
+    <figure>
+      <figcaption>The whole application: no line of Java calls Flyway</figcaption>
+      <app-code-sample [code]="recording.app" mark="@EnableAutoConfiguration" />
+    </figure>
+  </div>
+</section>
+
+<section class="in-depth" aria-labelledby="in-depth-title">
+  <h2 id="in-depth-title">In depth</h2>
+  <div>
+    <section>
+      <h3>The history is the memory</h3>
+      <p>
+        Flyway keeps a table in your database with one row for each file it ran. At every start it
+        compares your files with those rows. Start again with the same files and it runs nothing.
+      </p>
+    </section>
+
+    <section>
+      <h3>The name decides</h3>
+      <p>
+        <code>V2__add_price.sql</code> is: <code>V</code>, a version, <b>two</b> underscores, a
+        description. With one underscore, Flyway does not see a migration. The application starts,
+        no column appears, and nothing fails.
+      </p>
+      <figure>
+        <figcaption>{{ recording.oneUnderscore.file }}, ignored</figcaption>
+        <app-code-sample [code]="recording.oneUnderscore.sql" />
+      </figure>
+    </section>
+
+    <section>
+      <h3>Where the files go</h3>
+      <p>
+        In <code>src/main/resources/db/migration</code>. That is where Flyway looks when you set
+        nothing.
+      </p>
+    </section>
+
+    <section>
+      <h3>When you may edit a file</h3>
+      <p>
+        While it has run only on a database you can throw away. A new, empty database has no
+        history, so it takes the edited file. Once a database you care about has run it, write a new
+        file.
+      </p>
+    </section>
+
+    <section>
+      <h3>Repair does not run your change</h3>
+      <p>
+        Flyway has a <code>repair</code> command that accepts the changed file. It only rewrites the
+        checksum in the history. The application starts again, and the price column you added to V1
+        is still not there.
+      </p>
+    </section>
+
+    <section>
+      <h3>A database that already has tables</h3>
+      <p>
+        Add Flyway to an application whose database already has tables, and it does not start: there
+        is no history to compare with.
+      </p>
+      <p>
+        <code>spring.flyway.baseline-on-migrate=true</code> makes it start. Flyway then notes that
+        the database is already at version 1, so <b>your V1 never runs there</b>. Number your first
+        new file 2 or higher.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot project, on an empty PostgreSQL database, add the dependencies
+      <code>spring-boot-starter-flyway</code> and <code>flyway-database-postgresql</code>.
+    </p>
+    <p><b>Step 1:</b> write a migration that creates a book table with a title, and start.</p>
+    <p><b>Step 2:</b> give books an author, without touching that first file. Start again.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>select version, success from flyway_schema_history</code> shows versions 1 and 2, both
+    true, and after one more restart it still shows only those two.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>db/migration/{{ recording.book.file }}</figcaption>
+      <app-code-sample [code]="recording.book.sql" />
+    </figure>
+    <figure>
+      <figcaption>db/migration/{{ recording.author.file }}</figcaption>
+      <app-code-sample [code]="recording.author.sql" />
+    </figure>
+  </ng-container>
+</app-build-it>

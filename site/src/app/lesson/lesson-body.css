@@ -1,0 +1,136 @@
+/* The words, the code and "In depth" of a lesson, for the lessons that list this file. */
+:host {
+  display: contents;
+}
+
+[setup] > p {
+  margin-top: 8px;
+  color: var(--soft);
+}
+
+[setup] > p:first-child {
+  margin-top: 0;
+}
+
+[setup] b {
+  color: var(--ink);
+}
+
+figure {
+  min-width: 0;
+  margin: 14px 0 0;
+}
+
+figcaption {
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+.status {
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.status code {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.status[data-state='ok'] {
+  border-color: var(--three);
+}
+
+.status[data-state='failed'] {
+  border-color: var(--two);
+}
+
+.note {
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.answer {
+  animation: rise 0.5s var(--ease);
+}
+
+.answer h2 {
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.answer p {
+  margin-top: 6px;
+}
+
+.code {
+  grid-column: 1 / -1;
+  margin-top: 36px;
+}
+
+.code h2 {
+  margin-bottom: 12px;
+  font-size: 1.35rem;
+}
+
+.code > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.code figure {
+  margin: 0;
+}
+
+.in-depth {
+  grid-column: 1 / -1;
+  margin-top: 48px;
+}
+
+.in-depth h2 {
+  font-size: 1.7rem;
+}
+
+/* Two columns read top to bottom; one on phones. */
+.in-depth > div {
+  columns: 2;
+  column-gap: clamp(28px, 4vw, 64px);
+  margin-top: 12px;
+}
+
+.in-depth section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 28px;
+  break-inside: avoid;
+}
+
+.in-depth h3 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 860px) {
+  .in-depth > div {
+    columns: 1;
+  }
+}

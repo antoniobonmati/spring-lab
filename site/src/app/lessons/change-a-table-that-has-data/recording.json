@@ -1,0 +1,84 @@
+{
+  "springBoot" : "4.2.0",
+  "v1" : {
+    "file" : "V1__create_customer.sql",
+    "sql" : "create table customer (\n    id   bigint primary key\n         generated always as identity,\n    name text not null,\n    city text not null\n);"
+  },
+  "customers" : "insert into customer (name, city) values\n    ('Ana', 'Madrid'),\n    ('Ben', 'Lyon'),\n    ('Carla', 'Porto');",
+  "before" : {
+    "columns" : [ "name", "city" ],
+    "rows" : [ [ "Ana", "Madrid" ], [ "Ben", "Lyon" ], [ "Carla", "Porto" ] ]
+  },
+  "runs" : {
+    "notNull" : {
+      "v2" : {
+        "file" : "V2__add_country.sql",
+        "sql" : "alter table customer\n    add column country text not null;"
+      },
+      "empty" : {
+        "started" : true,
+        "error" : null,
+        "after" : {
+          "columns" : [ "name", "city", "country" ],
+          "rows" : [ ]
+        }
+      },
+      "production" : {
+        "started" : false,
+        "error" : "ERROR: column \"country\" of relation \"customer\" contains null values",
+        "after" : {
+          "columns" : [ "name", "city" ],
+          "rows" : [ [ "Ana", "Madrid" ], [ "Ben", "Lyon" ], [ "Carla", "Porto" ] ]
+        }
+      }
+    },
+    "withDefault" : {
+      "v2" : {
+        "file" : "V2__add_country.sql",
+        "sql" : "alter table customer\n    add column country text\n        not null default 'unknown';"
+      },
+      "empty" : {
+        "started" : true,
+        "error" : null,
+        "after" : {
+          "columns" : [ "name", "city", "country" ],
+          "rows" : [ ]
+        }
+      },
+      "production" : {
+        "started" : true,
+        "error" : null,
+        "after" : {
+          "columns" : [ "name", "city", "country" ],
+          "rows" : [ [ "Ana", "Madrid", "unknown" ], [ "Ben", "Lyon", "unknown" ], [ "Carla", "Porto", "unknown" ] ]
+        }
+      }
+    },
+    "fill" : {
+      "v2" : {
+        "file" : "V2__add_country.sql",
+        "sql" : "alter table customer\n    add column country text;\n\nupdate customer set country =\n    case city\n        when 'Madrid' then 'ES'\n        when 'Lyon' then 'FR'\n        when 'Porto' then 'PT'\n    end;\n\nalter table customer\n    alter column country set not null;"
+      },
+      "empty" : {
+        "started" : true,
+        "error" : null,
+        "after" : {
+          "columns" : [ "name", "city", "country" ],
+          "rows" : [ ]
+        }
+      },
+      "production" : {
+        "started" : true,
+        "error" : null,
+        "after" : {
+          "columns" : [ "name", "city", "country" ],
+          "rows" : [ [ "Ana", "Madrid", "ES" ], [ "Ben", "Lyon", "FR" ], [ "Carla", "Porto", "PT" ] ]
+        }
+      }
+    }
+  },
+  "format" : {
+    "file" : "V3__add_format.sql",
+    "sql" : "alter table book\n    add column format text\n        not null default 'paperback';\n\nalter table book\n    alter column format drop default;"
+  }
+}

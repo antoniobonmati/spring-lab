@@ -1,0 +1,89 @@
+{
+  "springBoot" : "4.2.0",
+  "v1" : {
+    "file" : "V1__create_product.sql",
+    "sql" : "-- The prodcuts of the shop.\ncreate table product (\n    id   bigint primary key\n         generated always as identity,\n    name text not null\n);"
+  },
+  "before" : {
+    "history" : [ {
+      "version" : "1",
+      "description" : "create product",
+      "success" : true
+    } ],
+    "columns" : [ "id", "name" ],
+    "products" : 2
+  },
+  "runs" : {
+    "columnInV1" : {
+      "files" : [ {
+        "file" : "V1__create_product.sql",
+        "sql" : "-- The prodcuts of the shop.\ncreate table product (\n    id   bigint primary key\n         generated always as identity,\n    name text not null,\n    price numeric(10, 2)\n);"
+      } ],
+      "started" : false,
+      "error" : "Migration checksum mismatch for migration version 1",
+      "after" : {
+        "history" : [ {
+          "version" : "1",
+          "description" : "create product",
+          "success" : true
+        } ],
+        "columns" : [ "id", "name" ],
+        "products" : 2
+      }
+    },
+    "commentInV1" : {
+      "files" : [ {
+        "file" : "V1__create_product.sql",
+        "sql" : "-- The products of the shop.\ncreate table product (\n    id   bigint primary key\n         generated always as identity,\n    name text not null\n);"
+      } ],
+      "started" : false,
+      "error" : "Migration checksum mismatch for migration version 1",
+      "after" : {
+        "history" : [ {
+          "version" : "1",
+          "description" : "create product",
+          "success" : true
+        } ],
+        "columns" : [ "id", "name" ],
+        "products" : 2
+      }
+    },
+    "newFile" : {
+      "files" : [ {
+        "file" : "V1__create_product.sql",
+        "sql" : "-- The prodcuts of the shop.\ncreate table product (\n    id   bigint primary key\n         generated always as identity,\n    name text not null\n);"
+      }, {
+        "file" : "V2__add_price.sql",
+        "sql" : "alter table product\n    add column price numeric(10, 2);"
+      } ],
+      "started" : true,
+      "error" : null,
+      "after" : {
+        "history" : [ {
+          "version" : "1",
+          "description" : "create product",
+          "success" : true
+        }, {
+          "version" : "2",
+          "description" : "add price",
+          "success" : true
+        } ],
+        "columns" : [ "id", "name", "price" ],
+        "products" : 2
+      }
+    }
+  },
+  "app" : "/**\n * An application with a database.\n * Flyway runs its migrations while it starts.\n */\n@SpringBootConfiguration\n@EnableAutoConfiguration\npublic class ShopApp {}",
+  "oneUnderscore" : {
+    "file" : "V2_add_price.sql",
+    "sql" : "alter table product\n    add column price numeric(10, 2);"
+  },
+  "book" : {
+    "file" : "V1__create_book.sql",
+    "sql" : "create table book (\n    id    bigint primary key\n          generated always as identity,\n    title text not null\n);"
+  },
+  "author" : {
+    "file" : "V2__add_author.sql",
+    "sql" : "alter table book\n    add column author text;"
+  }
+}

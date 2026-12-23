@@ -1,0 +1,81 @@
+h3 {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+}
+
+.in-depth h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.files,
+.columns {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+}
+
+.files li span {
+  font-weight: 700;
+}
+
+.files li[data-state='Changed since it ran'] {
+  border: 2px solid var(--two);
+}
+
+.files li[data-state='Changed since it ran'] span {
+  color: var(--two);
+}
+
+.files li[data-state='Ran now'] {
+  border: 2px solid var(--three);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.files li[data-state='Ran now'] span {
+  color: var(--three);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  text-align: left;
+}
+
+th {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.columns {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.columns li {
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
