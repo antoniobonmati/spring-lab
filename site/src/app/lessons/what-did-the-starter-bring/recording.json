@@ -1,0 +1,31 @@
+{
+  "springBoot" : "4.2.0",
+  "parent" : "<parent>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-parent</artifactId>\n    <version>4.2.0</version>\n    <relativePath/>\n</parent>",
+  "dependency" : "<dependency>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-webmvc</artifactId>\n</dependency>",
+  "asks" : [ "spring-boot-starter", "spring-boot-starter-jackson", "spring-boot-starter-tomcat", "spring-boot-http-converter", "spring-boot-webmvc" ],
+  "total" : 39,
+  "shelves" : [ {
+    "id" : "server",
+    "libraries" : [ "spring-boot-tomcat", "spring-boot-web-server", "tomcat-embed-core", "tomcat-embed-el", "tomcat-embed-websocket" ]
+  }, {
+    "id" : "web",
+    "libraries" : [ "spring-boot-http-converter", "spring-boot-servlet", "spring-boot-webmvc", "spring-web", "spring-webmvc" ]
+  }, {
+    "id" : "json",
+    "libraries" : [ "jackson-annotations", "jackson-core", "jackson-databind", "spring-boot-jackson" ]
+  }, {
+    "id" : "logging",
+    "libraries" : [ "commons-logging", "jul-to-slf4j", "log4j-api", "log4j-to-slf4j", "logback-classic", "logback-core", "slf4j-api" ]
+  }, {
+    "id" : "spring",
+    "libraries" : [ "spring-aop", "spring-beans", "spring-boot", "spring-boot-autoconfigure", "spring-context", "spring-core", "spring-expression" ]
+  }, {
+    "id" : "helpers",
+    "libraries" : [ "jakarta.annotation-api", "jspecify", "micrometer-commons", "micrometer-observation", "snakeyaml" ]
+  }, {
+    "id" : "starters",
+    "libraries" : [ "spring-boot-starter", "spring-boot-starter-jackson", "spring-boot-starter-logging", "spring-boot-starter-tomcat", "spring-boot-starter-tomcat-runtime", "spring-boot-starter-webmvc" ]
+  } ],
+  "solution" : "@RestController\npublic class BookController {\n\n    record Book(String title, int pages) {}\n\n    @GetMapping(\"/book\")\n    Book book() {\n        return new Book(\"Dune\", 412);\n    }\n}",
+  "book" : "{\"title\":\"Dune\",\"pages\":412}"
+}

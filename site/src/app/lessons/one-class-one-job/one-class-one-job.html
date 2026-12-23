@@ -1,0 +1,148 @@
+<app-experiment
+  question="What does Greeter need for /hello to keep working?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Your controller does two jobs. It deals with the <b>web</b>: an address and its response. And
+      it builds the <b>words</b> of the greeting.
+    </p>
+    <p>
+      You move the words into a new class of their own, <b>Greeter</b>. The controller creates one
+      with <code>new</code> and asks it for the words.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="classes" aria-label="Your classes">
+      @for (item of classes(); track item.name; let first = $first) {
+        @if (!first) {
+          <p class="asks">asks ↓</p>
+        }
+        <div class="class">
+          <h3>{{ item.name }}</h3>
+          <p class="labels">
+            @for (annotation of item.annotations; track annotation) {
+              <code>{{ annotation }}</code>
+              {{ ' ' }}
+            } @empty {
+              <span>no annotation</span>
+            }
+          </p>
+          <ul>
+            @for (job of item.jobs; track job) {
+              <li [class.words]="job.startsWith('The words')">{{ job }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+
+    <section class="response" aria-label="The browser gets">
+      <p>
+        One class <output>{{ before.answer }}</output>
+      </p>
+      <p>
+        Two classes <output>{{ answered() ? after.answer : '?' }}</output>
+      </p>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}, one application for each version.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: nothing from Spring.
+        } @else {
+          Not quite: it needs nothing from Spring.
+        }
+      </h2>
+      <p>
+        Greeter is a plain Java class. Your controller creates it with <code>new</code>, as you
+        would any Java object, so Spring never hears about it.
+      </p>
+      <p>
+        The browser gets the same text. Only your code changed shape: the controller does the web,
+        and Greeter does the words.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="block" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    First, one class with both jobs. Then the two that replace it. Look for where
+    <code>String.join</code> went: it puts the names together with “and” between them.
+  </p>
+  <div class="samples">
+    <app-code-sample [code]="before.controller" mark="String.join" />
+    <app-code-sample [code]="after.controller" mark="new Greeter()" />
+    <app-code-sample [code]="greeterCode" mark="String.join" />
+  </div>
+</section>
+
+<section class="block" aria-labelledby="depth-title">
+  <h2 id="depth-title">In depth</h2>
+  <div class="depth">
+    <section>
+      <h3>What is one job?</h3>
+      <p>
+        One reason to change. A new address changes the controller. New words change Greeter. When
+        one change never touches the other, they are two jobs.
+      </p>
+    </section>
+    <section>
+      <h3>Try the words with nothing started</h3>
+      <p>
+        Greeter needs no Spring, so a small <code>main</code> method in the same folder can create
+        one and call <code>greet</code>: no server and no browser. That is a quick way to see
+        whether the words are right.
+      </p>
+    </section>
+    <section>
+      <h3>One address, one method</h3>
+      <p>
+        Splitting is safe, copying is not. If two methods claim <code>/hello</code>, Spring does not
+        pick one: the application does not start, and the log says “Ambiguous mapping”.
+      </p>
+    </section>
+    <section>
+      <h3>Small is not the goal</h3>
+      <p>
+        A class for every method only spreads one job over many files. Split when you can name two
+        jobs, as here: the web and the words.
+      </p>
+    </section>
+    <section>
+      <h3>Who creates the Greeter?</h3>
+      <p>
+        Here your controller does, with <code>new</code>. That is not the only way. The next topic,
+        about who creates your objects, starts from there.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Give the names a job of their own too. Write a class <code>GuestList</code> with a method
+      <code>names()</code>. The controller asks GuestList who came, and Greeter for the words.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>localhost:8080/hello</code> still shows {{ before.answer }} Then add a name in GuestList
+    only, restart, and the new name appears.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="guestListCode" />
+    <app-code-sample [code]="solutionCode" mark="guestList.names()" />
+    <p>Greeter stays as it was.</p>
+  </ng-container>
+</app-build-it>

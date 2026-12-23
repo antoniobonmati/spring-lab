@@ -1,0 +1,71 @@
+/* No box of its own: the parts are placed by the grid of the lesson page. */
+:host {
+  display: contents;
+}
+
+.class {
+  padding: 16px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+  animation: rise 0.45s var(--ease);
+}
+
+.class h3 {
+  font-size: 1.15rem;
+}
+
+.labels {
+  overflow-wrap: anywhere;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.labels code {
+  margin-right: 6px;
+}
+
+.class ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* One colour per job; the words say the same without it. */
+.class li {
+  padding: 8px 12px;
+  border-left: 6px solid var(--one);
+  border-radius: 8px;
+  background: var(--fog);
+  font-weight: 600;
+}
+
+.class li.words {
+  border-left-color: var(--two);
+}
+
+.asks {
+  padding: 6px;
+  color: var(--soft);
+  font-weight: 700;
+  text-align: center;
+}
+
+.response {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.response p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+
+.response output {
+  font-weight: 700;
+}

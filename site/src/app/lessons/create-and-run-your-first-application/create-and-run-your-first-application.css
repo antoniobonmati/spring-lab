@@ -1,0 +1,120 @@
+/* No box of its own: the parts are placed by the grid of the lesson page. */
+:host {
+  display: contents;
+}
+
+.project ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project li {
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.project .new {
+  border-color: var(--three);
+  animation: rise 0.45s var(--ease);
+}
+
+.project small {
+  color: var(--three);
+  font-weight: 700;
+}
+
+.browser {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.address {
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--control);
+  background: var(--fog);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+}
+
+/* Tall enough for the error page, so the run does not move what is below. */
+.page {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 230px;
+  padding: 18px;
+}
+
+.page p {
+  animation: rise 0.45s var(--ease);
+}
+
+.page p:first-child {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.status {
+  padding: 8px 14px;
+  border-top: 2px solid var(--line);
+  color: var(--soft);
+}
+
+output {
+  margin-left: 6px;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+output[data-status='404'] {
+  color: var(--two);
+}
+
+output[data-status='200'] {
+  color: var(--three);
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.where h3 {
+  flex: 1 1 100%;
+  font-size: 1.05rem;
+}
+
+.where button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.where button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  max-width: 42rem;
+  margin: 0;
+  padding-left: 1.4em;
+}
