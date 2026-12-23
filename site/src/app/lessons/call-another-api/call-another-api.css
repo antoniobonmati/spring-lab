@@ -1,0 +1,57 @@
+/* Who asks whom, from the top down: each call and, under it, what came back. */
+.relay {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.party {
+  width: min(100%, 340px);
+  padding: 12px 8px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.threw {
+  display: block;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.threw code {
+  font-size: 0.78rem;
+}
+
+.hop {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: 50%;
+  padding: 14px 0 14px 16px;
+  border-left: 3px dashed var(--line);
+  justify-self: start;
+  text-align: left;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.hop b {
+  font-size: 1.5rem;
+}
+
+[data-status] b {
+  color: var(--two);
+}
+
+[data-status='200'] b {
+  color: var(--three);
+}

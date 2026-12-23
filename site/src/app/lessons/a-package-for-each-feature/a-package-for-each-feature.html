@@ -1,0 +1,154 @@
+<app-experiment
+  question="Billing reads the orders’ repository itself. What does the bill say?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A shop has orders of <b>40 €</b> and <b>20 €</b> to be paid, and one of <b>30 €</b> that was
+      cancelled. <b>OrderService</b> knows to leave that one out.
+    </p>
+    <p>Somebody writes billing and asks <b>OrderRepository</b> for the orders directly.</p>
+    <app-setting
+      legend="How the classes are packaged"
+      name="variant"
+      [options]="layouts"
+      [value]="layout()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample
+        [code]="repository()"
+        [mark]="layout() === 'closed' ? 'class OrderRepository' : 'public class OrderRepository'"
+      />
+    </figure>
+    <figure>
+      <figcaption>The shortcut</figcaption>
+      <app-code-sample [code]="recording.shortcut" mark="orders.findAll()" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <div class="tree">
+        @for (folder of folders(); track folder.name) {
+          <div class="folder">
+            <h3>{{ folder.name }}</h3>
+            <ul>
+              @for (type of folder.classes; track type.name) {
+                <li [class.hidden-class]="!type.isPublic">
+                  <span>{{ type.name }}</span>&ngsp;<small>{{
+                    type.isPublic ? 'public' : 'its package only'
+                  }}</small>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+      <div class="result">
+        @if (predicted() === null) {
+          <p><code>GET /bill</code>&ngsp;<b>?</b></p>
+        } @else if (error()) {
+          <p class="refused">
+            The compiler says:&ngsp;<code>{{ error() }}</code>
+          </p>
+        } @else {
+          <p>
+            <code>GET /bill</code> answers <b>{{ run().bill }}</b>, so {{ run().bill }} € are billed
+          </p>
+        }
+      </div>
+    </section>
+    <p class="note">
+      Recorded from the Java compiler and from real requests to Spring Boot
+      {{ recording.springBoot }}.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the packages and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The rule the shortcut walks past</figcaption>
+    <app-code-sample [code]="recording.service" mark="!order.cancelled()" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Spring does not need public</h3>
+    <p>
+      It creates classes that are not public, puts them into constructors and serves requests with
+      such a controller. <code>public</code> is for your colleagues’ code, not for Spring.
+    </p>
+  </section>
+
+  <section>
+    <h3>One public door</h3>
+    <p>
+      What is public in <code>orders</code> is what the rest of the application may ask of orders.
+      Keep it small and you can change everything behind it.
+    </p>
+  </section>
+
+  <section>
+    <h3>A package inside a package</h3>
+    <p>
+      To Java, <code>orders.internal</code> is another package: it cannot see those classes either.
+      A feature split into folders needs them public again, and then only a test can hold the line:
+      see “What may call what?”.
+    </p>
+  </section>
+
+  <section>
+    <h3>Habit or rule?</h3>
+    <p>
+      A package for each feature is a habit. Who may see a class is a rule of Java that the compiler
+      enforces. Spring cares about neither, as long as it finds your classes.
+    </p>
+  </section>
+
+  <section>
+    <h3>When layers are enough</h3>
+    <p>
+      In a small application that one person writes, either way works. Change when features start
+      reaching into each other.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give books a package <code>books</code> with a repository that is not
+      public and a public service. Let a package <code>shop</code> ask the service.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl localhost:8080/shop/books</code> lists the books, and using
+    <code>BookRepository</code> in <code>shop</code> stops the build with “is not public”.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>books</figcaption>
+      <app-code-sample [code]="recording.buildRepository" />
+    </figure>
+    <figure>
+      <figcaption>books</figcaption>
+      <app-code-sample [code]="recording.buildService" mark="public class BookService" />
+    </figure>
+    <figure>
+      <figcaption>shop</figcaption>
+      <app-code-sample [code]="recording.buildController" />
+    </figure>
+  </ng-container>
+</app-build-it>

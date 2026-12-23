@@ -1,0 +1,128 @@
+<app-experiment
+  question="Cleo opens /about, which never calls the warehouse. When does she get it?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Today the warehouse takes each request and <b>says nothing</b>. Ana and Ben have asked your
+      shop about a product, so the shop is waiting for the warehouse twice.
+    </p>
+    <p>
+      The shop’s web server, Tomcat, normally works on 200 requests at a time, one thread each. Here
+      it has <b>2</b> threads, so two waiting customers are enough.
+    </p>
+    <app-setting
+      legend="The shop"
+      name="variant"
+      [options]="shops"
+      [value]="shop()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample
+        [code]="properties()"
+        [mark]="
+          shop() === 'limit'
+            ? 'spring.http.clients.read-timeout=1s'
+            : 'spring.threads.virtual.enabled=true'
+        "
+      />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      @for (zone of zones(); track zone.title) {
+        <div class="zone">
+          <h3>{{ zone.title }}</h3>
+          <ul>
+            @for (customer of zone.customers; track customer.name) {
+              <li [attr.data-status]="customer.answer?.status">
+                <b>{{ customer.name }}</b>&ngsp;<code>{{ customer.path }}</code
+                >&ngsp;<span>{{ customer.answer?.status ?? '?' }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. The warehouse is a
+      small server of the test, silent until the test lets it answer. No times are shown: only who
+      was answered before it spoke.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the shop and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="recording.controller" mark="catch (ResourceAccessException noAnswer)" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Two different limits</h3>
+    <p>
+      <code>spring.http.clients.connect-timeout</code> is for reaching the server,
+      <code>read-timeout</code> for waiting for its answer. Spring Boot sets neither.
+    </p>
+  </section>
+
+  <section>
+    <h3>One service at a time</h3>
+    <p>
+      For an interface client, each group can have its own:
+      <code>spring.http.serviceclient.warehouse.read-timeout=1s</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>Giving up does not cancel</h3>
+    <p>
+      The warehouse may still do the work after your shop stopped waiting. For a question that does
+      not matter. For an order or a payment it does, and that is the next lesson.
+    </p>
+  </section>
+
+  <section>
+    <h3>How long should it be?</h3>
+    <p>
+      Longer than a healthy answer takes, shorter than your customer is willing to wait. Spring
+      cannot know that: it is your choice.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add <code>GET /slow-price</code> that sleeps five seconds, and
+      <code>GET /books/1</code> that asks it for the price.
+    </p>
+    <p>Give up after one second and answer 503.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i localhost:8080/books/1</code> answers 503 after about one second, not five.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.properties" mark="read-timeout=1s" />
+    </figure>
+    <figure>
+      <figcaption>The slow side</figcaption>
+      <app-code-sample [code]="recording.slowController" />
+    </figure>
+    <app-code-sample [code]="recording.bookController" mark="ResourceAccessException tooSlow" />
+  </ng-container>
+</app-build-it>

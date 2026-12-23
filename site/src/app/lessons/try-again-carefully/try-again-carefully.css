@@ -1,0 +1,59 @@
+/* The bank's list of what reached it, like a card statement. */
+.statement h3 {
+  font-size: 1rem;
+}
+
+.statement ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statement li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.statement li code {
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.money {
+  font-weight: 700;
+  text-align: right;
+}
+
+[data-charged='true'] .money {
+  color: var(--two);
+}
+
+[data-charged='false'] .money {
+  color: var(--three);
+}
+
+.reply {
+  grid-column: 2 / -1;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.empty {
+  padding: 24px 0;
+  color: var(--soft);
+}
+
+.total {
+  margin-top: 14px;
+  text-align: right;
+}
+
+.total b {
+  font-size: 1.6rem;
+}

@@ -1,0 +1,60 @@
+/* The request at the top, and what in the code each part of it met. */
+.request {
+  font-weight: 700;
+  text-align: center;
+}
+
+.matches {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.matches > div {
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.matches dt {
+  font-weight: 700;
+}
+
+.matches dd {
+  margin: 4px 0 0;
+  color: var(--soft);
+}
+
+.ran dd {
+  animation: rise 0.45s var(--ease) both;
+}
+
+.ran > .missing {
+  border-style: dashed;
+  border-color: var(--two);
+}
+
+.missing dd {
+  color: var(--two);
+}
+
+.reply {
+  text-align: center;
+}
+
+.reply b {
+  font-size: 1.6rem;
+}
+
+.reply code {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.reply[data-status='200'] b {
+  color: var(--three);
+}
+
+.reply[data-status='400'] b {
+  color: var(--two);
+}

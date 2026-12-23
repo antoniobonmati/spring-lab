@@ -1,0 +1,161 @@
+<app-experiment
+  question="A customer asks the shop for product 9. What does the shop answer?"
+  [choices]="statuses"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Your shop does not know how many products are left. A <b>warehouse</b>, another application,
+      does. The shop asks it over HTTP and passes on the answer.
+    </p>
+    <p>
+      For product 1 that works. There is no product 9, so the warehouse answers
+      <b>404 Not Found</b>.
+    </p>
+    <app-setting
+      legend="How the shop calls the warehouse"
+      name="variant"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+    @if (way() === 'plain') {
+      <figure>
+        <app-code-sample [code]="recording.plain" mark=".retrieve()" />
+      </figure>
+    } @else if (way() === 'declared') {
+      <figure>
+        <figcaption>The interface</figcaption>
+        <app-code-sample [code]="recording.client" mark="@GetExchange" />
+      </figure>
+      <figure>
+        <app-code-sample [code]="recording.declared" mark="@ImportHttpServices" />
+      </figure>
+    } @else {
+      <figure>
+        <app-code-sample [code]="recording.translated" mark=".onStatus" />
+      </figure>
+    }
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <ol class="relay">
+        <li class="party">Customer</li>
+        <li class="hop" [attr.data-status]="predicted() === null ? null : run().shop">
+          <code>GET /products/9</code>&ngsp;
+          <span
+            >answers <b>{{ predicted() === null ? '?' : run().shop }}</b></span
+          >
+        </li>
+        <li class="party">
+          Your shop
+          @if (predicted() !== null) {
+            <span class="threw"
+              >threw <code>{{ run().thrown }}</code></span
+            >
+          }
+        </li>
+        <li class="hop" [attr.data-status]="run().warehouse">
+          <code>GET /stock/9</code>&ngsp;
+          <span
+            >answers <b>{{ run().warehouse }}</b></span
+          >
+        </li>
+        <li class="party">Warehouse</li>
+      </ol>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. The warehouse is a
+      small server that the test starts on the same machine.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change how the shop calls and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>What the shop reads from the answer</figcaption>
+    <app-code-sample [code]="recording.stock" mark="record Stock" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>4xx and 5xx</h3>
+    <p>
+      A 4xx throws <code>HttpClientErrorException</code> and a 5xx
+      <code>HttpServerErrorException</code>. Both keep the status and the body, so you can read what
+      the other side said.
+    </p>
+  </section>
+
+  <section>
+    <h3>No answer at all</h3>
+    <p>
+      If nobody listens at that address there is no status to read: you get a
+      <code>ResourceAccessException</code>. Catch it where you can answer something better than 500.
+    </p>
+  </section>
+
+  <section>
+    <h3>Read only what you need</h3>
+    <p>
+      The record names the fields you use. Other fields in the answer are ignored, so the warehouse
+      can add some without breaking your shop.
+    </p>
+  </section>
+
+  <section>
+    <h3>Ask for the builder</h3>
+    <p>
+      Inject <code>RestClient.Builder</code> instead of calling <code>RestClient.create()</code>.
+      Each class gets its own, already set up from your application’s settings. The next lesson
+      needs one of them.
+    </p>
+  </section>
+
+  <section>
+    <h3>RestClient or an interface?</h3>
+    <p>
+      For one call, <code>RestClient</code> is shorter. For many calls to one service, an interface
+      keeps them in one place. This is taste, not a rule of Spring.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make <code>GET /books/1</code> answer with a title and a price that comes
+      from another server.
+    </p>
+    <p>
+      The other server can be the same project, started a second time on port 8081, with
+      <code>GET /prices/1</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With both running, <code>curl localhost:8080/books/1</code> shows the price, and
+    <code>curl -i localhost:8080/books/9</code> answers 404, not 500.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.properties" />
+    </figure>
+    <figure>
+      <figcaption>The other side</figcaption>
+      <app-code-sample [code]="recording.priceController" />
+    </figure>
+    <app-code-sample [code]="recording.bookController" mark=".onStatus" />
+  </ng-container>
+</app-build-it>

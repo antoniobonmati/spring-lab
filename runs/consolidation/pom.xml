@@ -16,6 +16,8 @@
 		<module>transactions</module>
 		<module>api-design</module>
 		<module>security</module>
+		<module>other-services</module>
+		<module>best-practices</module>
 	</modules>
 	<dependencies>
 		<dependency>

@@ -1,0 +1,74 @@
+{
+  "springBoot" : "4.2.0",
+  "rightBill" : 60,
+  "runs" : {
+    "layers" : {
+      "files" : [ {
+        "path" : "controller/BillingController",
+        "isPublic" : true
+      }, {
+        "path" : "controller/OrderController",
+        "isPublic" : true
+      }, {
+        "path" : "model/Order",
+        "isPublic" : true
+      }, {
+        "path" : "repository/OrderRepository",
+        "isPublic" : true
+      }, {
+        "path" : "service/OrderService",
+        "isPublic" : true
+      } ],
+      "bill" : 90,
+      "error" : null
+    },
+    "open" : {
+      "files" : [ {
+        "path" : "billing/BillingController",
+        "isPublic" : true
+      }, {
+        "path" : "orders/Order",
+        "isPublic" : true
+      }, {
+        "path" : "orders/OrderController",
+        "isPublic" : true
+      }, {
+        "path" : "orders/OrderRepository",
+        "isPublic" : true
+      }, {
+        "path" : "orders/OrderService",
+        "isPublic" : true
+      } ],
+      "bill" : 90,
+      "error" : null
+    },
+    "closed" : {
+      "files" : [ {
+        "path" : "billing/BillingController",
+        "isPublic" : true
+      }, {
+        "path" : "orders/Order",
+        "isPublic" : false
+      }, {
+        "path" : "orders/OrderController",
+        "isPublic" : false
+      }, {
+        "path" : "orders/OrderRepository",
+        "isPublic" : false
+      }, {
+        "path" : "orders/OrderService",
+        "isPublic" : true
+      } ],
+      "bill" : null,
+      "error" : "springlab.apackageforeachfeature.closed.orders.OrderRepository is not public in springlab.apackageforeachfeature.closed.orders; cannot be accessed from outside package"
+    }
+  },
+  "shortcut" : "@RestController\npublic class BillingController {\n\n    private final OrderRepository orders;\n\n    public BillingController(OrderRepository orders) {\n        this.orders = orders;\n    }\n\n    /** Straight to the data: nobody said it could not. */\n    @GetMapping(\"/bill\")\n    int bill() {\n        return orders.findAll().stream().mapToInt(Order::euros).sum();\n    }\n}",
+  "service" : "@Service\npublic class OrderService {\n\n    private final OrderRepository orders;\n\n    OrderService(OrderRepository orders) {\n        this.orders = orders;\n    }\n\n    /** What is to be paid: a cancelled order is not. */\n    public int total() {\n        return orders.findAll().stream()\n                .filter(order -> !order.cancelled())\n                .mapToInt(Order::euros)\n                .sum();\n    }\n}",
+  "repository" : "@Repository\nclass OrderRepository {\n\n    List<Order> findAll() {\n        return List.of(new Order(40, false), new Order(20, false), new Order(30, true));\n    }\n}",
+  "openRepository" : "@Repository\npublic class OrderRepository {\n\n    public List<Order> findAll() {\n        return List.of(new Order(40, false), new Order(20, false), new Order(30, true));\n    }\n}",
+  "layeredRepository" : "@Repository\npublic class OrderRepository {\n\n    public List<Order> findAll() {\n        return List.of(new Order(40, false), new Order(20, false), new Order(30, true));\n    }\n}",
+  "buildRepository" : "/** Not public: only the books package can use it. */\n@Repository\nclass BookRepository {\n\n    List<String> titles() {\n        return List.of(\"Dune\");\n    }\n}",
+  "buildService" : "/** The one public door to the books. */\n@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    public List<String> titles() {\n        return books.titles();\n    }\n}",
+  "buildController" : "@RestController\npublic class ShopController {\n\n    private final BookService books;\n\n    public ShopController(BookService books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/shop/books\")\n    List<String> books() {\n        return books.titles();\n    }\n}"
+}

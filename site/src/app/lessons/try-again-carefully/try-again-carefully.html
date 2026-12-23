@@ -1,0 +1,160 @@
+<app-experiment
+  question="The customer presses Pay once. How many times is the card charged?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A customer pays <b>{{ recording.euros }} €</b> for order 7. Your shop asks the bank to take
+      the money.
+    </p>
+    <p>
+      The bank takes it, but its answer is <b>lost on the way</b>, twice in a row: the shop gets
+      <b>503 Service Unavailable</b>. So the shop tries again, with Spring’s
+      <code>&#64;Retryable</code>.
+    </p>
+    <app-setting
+      legend="The shop"
+      name="variant"
+      [options]="shops"
+      [value]="shop()"
+      (valueChange)="choose($event)"
+    />
+    @if (shop() === 'noKey') {
+      <figure>
+        <app-code-sample [code]="recording.noKey" mark="@Retryable" />
+      </figure>
+    } @else if (shop() === 'freshKey') {
+      <figure>
+        <app-code-sample [code]="recording.freshKey" mark="UUID.randomUUID().toString()" />
+      </figure>
+    } @else {
+      <figure>
+        <app-code-sample [code]="recording.orderKey" mark='"order-" + order' />
+      </figure>
+    }
+  </div>
+
+  <div stage>
+    <section class="statement" aria-label="What happened">
+      <h3>What the bank got</h3>
+      @if (attempts().length) {
+        <ol>
+          @for (attempt of attempts(); track $index) {
+            <li [attr.data-charged]="attempt.charged">
+              <b>Try {{ $index + 1 }}</b
+              >&ngsp;<code>{{ attempt.idempotencyKey ?? 'no key' }}</code
+              >&ngsp;<span class="money">{{
+                attempt.charged ? recording.euros + ' € taken' : 'nothing taken'
+              }}</span
+              >&ngsp;<span class="reply"
+                >{{ attempt.answer }},
+                {{ attempt.answer === 200 ? 'answer arrives' : 'answer lost' }}</span
+              >
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="empty">No requests yet.</p>
+      }
+      <p class="total">
+        Taken from the card: <b>{{ taken() }} €</b>
+      </p>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. The bank is a small
+      server of the test that loses its first two answers.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the shop and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro><code>&#64;Retryable</code> does nothing until the application turns it on.</p>
+  <app-code-sample [code]="recording.application" mark="@EnableResilientMethods" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Without the switch</h3>
+    <p>
+      Leave out <code>&#64;EnableResilientMethods</code> and the application starts, but the method
+      runs once. The annotation alone is only a mark.
+    </p>
+  </section>
+
+  <section>
+    <h3>Say what is worth retrying</h3>
+    <p>
+      By default every exception is retried, three times, one second apart. A request the bank
+      refuses with 400 will be refused again. <code>includes</code> names what can go better next
+      time.
+    </p>
+  </section>
+
+  <section>
+    <h3>Wait longer each time</h3>
+    <p>
+      With <code>multiplier = 2</code> and a delay of 100, the waits are 100, 200 and 400
+      milliseconds. A server in trouble gets room to recover.
+    </p>
+  </section>
+
+  <section>
+    <h3>When the tries run out</h3>
+    <p>
+      The last exception reaches you, and you still do not know whether the money moved. Keep the
+      order as “not confirmed” and ask the bank later.
+    </p>
+  </section>
+
+  <section>
+    <h3>The key is their promise</h3>
+    <p>
+      Spring does nothing with <code>Idempotency-Key</code>. It works only if the other service
+      remembers keys, as many payment services do. Read their documentation before you retry.
+    </p>
+  </section>
+
+  <section>
+    <h3>When a retry is safe anyway</h3>
+    <p>
+      Reading changes nothing: asking twice how many mugs are left does no harm. Retry that without
+      a key.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make <code>POST /books/1/order</code> call a supplier that loses its
+      first two answers.
+    </p>
+    <p>Try again, and make sure the supplier records one order.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i -X POST localhost:8080/books/1/order</code> answers 200, and
+    <code>curl localhost:8080/supplier/orders</code> answers 1.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.properties" />
+    </figure>
+    <app-code-sample [code]="recording.buildApp" mark="@EnableResilientMethods" />
+    <app-code-sample [code]="recording.bookOrders" mark='"book-" + id' />
+    <figure>
+      <figcaption>The other side</figcaption>
+      <app-code-sample [code]="recording.supplier" />
+    </figure>
+  </ng-container>
+</app-build-it>

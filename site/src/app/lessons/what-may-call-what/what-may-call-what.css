@@ -1,0 +1,78 @@
+/* The road from the request to the data, and what each test says about it. */
+.chain {
+  display: grid;
+  justify-items: center;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.chain li {
+  width: min(100%, 260px);
+  padding: 8px 12px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.chain li + li {
+  position: relative;
+  margin-top: 28px;
+}
+
+.chain li + li::before {
+  content: '↓';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 2px;
+  color: var(--soft);
+  translate: -50%;
+}
+
+.report {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.report h3 {
+  font-size: 1rem;
+}
+
+.report h3 b {
+  font-size: 1.2rem;
+}
+
+.report[data-result='passes'] h3 b {
+  color: var(--three);
+}
+
+.report[data-result='fails'] {
+  border-color: var(--two);
+}
+
+.report[data-result='fails'] h3 b {
+  color: var(--two);
+}
+
+.reply,
+.violations {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.reply code,
+.violations li {
+  overflow-wrap: anywhere;
+}
+
+.violations li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+}

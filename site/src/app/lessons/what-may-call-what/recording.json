@@ -1,0 +1,26 @@
+{
+  "springBoot" : "4.2.0",
+  "request" : "GET /books?title=Dune",
+  "runs" : {
+    "direct" : {
+      "status" : 200,
+      "body" : "[\"Dune\",\"Dune, the unfinished draft\"]",
+      "notFromTheWeb" : [ "Constructor <web.BookController.<init>(data.BookRepository)> has parameter of type <data.BookRepository> in (BookController.java:0)", "Field <web.BookController.books> has type <data.BookRepository> in (BookController.java:0)", "Method <web.BookController.search(java.lang.String)> calls method <data.BookRepository.findByTitle(java.lang.String)> in (BookController.java:21)", "Method <web.BookController.search(java.lang.String)> references method <data.BookRepository$Book.title()> in (BookController.java:21)" ],
+      "onlyFromServices" : [ "Constructor <web.BookController.<init>(data.BookRepository)> has parameter of type <data.BookRepository> in (BookController.java:0)", "Field <web.BookController.books> has type <data.BookRepository> in (BookController.java:0)", "Method <web.BookController.search(java.lang.String)> calls method <data.BookRepository.findByTitle(java.lang.String)> in (BookController.java:21)", "Method <web.BookController.search(java.lang.String)> references method <data.BookRepository$Book.title()> in (BookController.java:21)" ]
+    },
+    "helper" : {
+      "status" : 200,
+      "body" : "[\"Dune\",\"Dune, the unfinished draft\"]",
+      "notFromTheWeb" : [ ],
+      "onlyFromServices" : [ "Constructor <util.BookFinder.<init>(data.BookRepository)> has parameter of type <data.BookRepository> in (BookFinder.java:0)", "Field <util.BookFinder.books> has type <data.BookRepository> in (BookFinder.java:0)", "Method <util.BookFinder.titles(java.lang.String)> calls method <data.BookRepository.findByTitle(java.lang.String)> in (BookFinder.java:18)", "Method <util.BookFinder.titles(java.lang.String)> references method <data.BookRepository$Book.title()> in (BookFinder.java:18)" ]
+    }
+  },
+  "directController" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    public BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books\")\n    List<String> search(@RequestParam String title) {\n        return books.findByTitle(title).stream().map(Book::title).toList();\n    }\n}",
+  "helperController" : "@RestController\npublic class BookController {\n\n    private final BookFinder finder;\n\n    public BookController(BookFinder finder) {\n        this.finder = finder;\n    }\n\n    @GetMapping(\"/books\")\n    List<String> search(@RequestParam String title) {\n        return finder.titles(title);\n    }\n}",
+  "finder" : "@Component\npublic class BookFinder {\n\n    private final BookRepository books;\n\n    public BookFinder(BookRepository books) {\n        this.books = books;\n    }\n\n    public List<String> titles(String part) {\n        return books.findByTitle(part).stream().map(Book::title).toList();\n    }\n}",
+  "service" : "@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    public BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    /** A visitor sees published books and no others. */\n    public List<String> search(String part) {\n        return books.findByTitle(part).stream()\n                .filter(Book::published)\n                .map(Book::title)\n                .toList();\n    }\n}",
+  "notFromTheWeb" : "/** Forbids one way: from the web straight to the data. */\npublic class NotFromTheWeb {\n\n    public static final ArchRule RULE = noClasses()\n            .that().resideInAPackage(\"..web..\")\n            .should().dependOnClassesThat().resideInAPackage(\"..data..\");\n}",
+  "onlyFromServices" : "/** Names who may use the data, so every other way is refused. */\npublic class OnlyFromServices {\n\n    public static final ArchRule RULE = classes()\n            .that().resideInAPackage(\"..data..\")\n            .should().onlyHaveDependentClassesThat()\n            .resideInAnyPackage(\"..service..\", \"..data..\");\n}",
+  "architectureTest" : "class ArchitectureTest {\n\n    static final ArchRule RULE = classes()\n            .that().haveSimpleNameEndingWith(\"Repository\")\n            .should().onlyHaveDependentClassesThat()\n            .haveNameMatching(\".*(Service|Repository)\");\n\n    @Test\n    void onlyServicesUseRepositories() {\n        // Your application's own package.\n        RULE.check(new ClassFileImporter()\n                .importPackages(\"springlab.whatmaycallwhat.buildit\"));\n    }\n}",
+  "archunit" : "com.tngtech.archunit:archunit:1.4.1"
+}

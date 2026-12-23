@@ -1,0 +1,48 @@
+/* The log as a console shows it, and a checklist of what it answers. */
+.log {
+  max-height: 340px;
+  overflow: auto;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--code);
+  color: var(--code-ink);
+  font:
+    12px/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.log ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.facts {
+  margin-top: 16px;
+}
+
+.facts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-found='true'] b {
+  color: var(--three);
+}
+
+[data-found='false'] b {
+  color: var(--two);
+}

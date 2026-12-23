@@ -1,0 +1,35 @@
+{
+  "springBoot" : "4.2.0",
+  "request" : "GET /products?q=mug",
+  "runs" : {
+    "classRenamed" : {
+      "className" : "ProductSearch",
+      "method" : "productsNamedLike",
+      "wants" : "q",
+      "status" : 200,
+      "body" : "[\"Mug\",\"Travel mug\"]",
+      "error" : null
+    },
+    "parameterRenamed" : {
+      "className" : "ProductController",
+      "method" : "get",
+      "wants" : "searchText",
+      "status" : 400,
+      "body" : null,
+      "error" : "Required request parameter 'searchText' for method parameter type String is not present"
+    },
+    "pinned" : {
+      "className" : "ProductController",
+      "method" : "get",
+      "wants" : "q",
+      "status" : 200,
+      "body" : "[\"Mug\",\"Travel mug\"]",
+      "error" : null
+    }
+  },
+  "before" : "@RestController\npublic class ProductController {\n\n    @GetMapping(\"/products\")\n    List<String> get(@RequestParam String q) {\n        return Stream.of(\"Mug\", \"Teapot\", \"Travel mug\")\n                .filter(name -> name.toLowerCase().contains(q))\n                .toList();\n    }\n}",
+  "classRenamed" : "@RestController\npublic class ProductSearch {\n\n    @GetMapping(\"/products\")\n    List<String> productsNamedLike(@RequestParam String q) {\n        return Stream.of(\"Mug\", \"Teapot\", \"Travel mug\")\n                .filter(name -> name.toLowerCase().contains(q))\n                .toList();\n    }\n}",
+  "parameterRenamed" : "@RestController\npublic class ProductController {\n\n    @GetMapping(\"/products\")\n    List<String> get(@RequestParam String searchText) {\n        return Stream.of(\"Mug\", \"Teapot\", \"Travel mug\")\n                .filter(name -> name.toLowerCase().contains(searchText))\n                .toList();\n    }\n}",
+  "pinned" : "@RestController\npublic class ProductController {\n\n    @GetMapping(\"/products\")\n    List<String> get(@RequestParam(\"q\") String searchText) {\n        return Stream.of(\"Mug\", \"Teapot\", \"Travel mug\")\n                .filter(name -> name.toLowerCase().contains(searchText))\n                .toList();\n    }\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    private final Map<String, List<String>> booksByWriter =\n            Map.of(\"Herbert\", List.of(\"Dune\"), \"Le Guin\", List.of(\"The Dispossessed\"));\n\n    @GetMapping(\"/books\")\n    List<String> booksBy(@RequestParam(\"author\") String writerName) {\n        return booksByWriter.getOrDefault(writerName, List.of());\n    }\n}"
+}

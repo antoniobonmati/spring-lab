@@ -1,0 +1,32 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "messageOnly" : {
+      "status" : 502,
+      "log" : [ "ERROR MessageOnly : Payment failed: Payment not accepted" ],
+      "order" : false,
+      "reason" : false,
+      "place" : false
+    },
+    "orderAndException" : {
+      "status" : 502,
+      "log" : [ "ERROR OrderAndException : Payment of order 7 failed", "PaymentFailed: Payment not accepted", "    at Checkout.pay(Checkout.java:15)", "    at OrderAndException.pay(OrderAndException.java:24)", "    …", "Caused by: java.lang.IllegalStateException: card expired", "    at Bank.charge(Bank.java:7)", "    at Checkout.pay(Checkout.java:13)", "    …" ],
+      "order" : true,
+      "reason" : true,
+      "place" : true
+    },
+    "catchesNothing" : {
+      "status" : 500,
+      "log" : [ "ERROR [dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: PaymentFailed: Payment not accepted] with root cause", "java.lang.IllegalStateException: card expired", "    at Bank.charge(Bank.java:7)", "    at Checkout.pay(Checkout.java:13)", "    at CatchesNothing.pay(CatchesNothing.java:18)", "    …" ],
+      "order" : false,
+      "reason" : true,
+      "place" : true
+    }
+  },
+  "messageOnly" : "@RestController\npublic class MessageOnly {\n\n    private static final Logger log = LoggerFactory.getLogger(MessageOnly.class);\n    private final Checkout checkout;\n\n    public MessageOnly(Checkout checkout) {\n        this.checkout = checkout;\n    }\n\n    @PostMapping(\"/orders/{order}/pay\")\n    void pay(@PathVariable int order) {\n        try {\n            checkout.pay(order);\n        } catch (PaymentFailed failure) {\n            log.error(\"Payment failed: \" + failure.getMessage());\n            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY);\n        }\n    }\n}",
+  "orderAndException" : "@RestController\npublic class OrderAndException {\n\n    private static final Logger log = LoggerFactory.getLogger(OrderAndException.class);\n    private final Checkout checkout;\n\n    public OrderAndException(Checkout checkout) {\n        this.checkout = checkout;\n    }\n\n    @PostMapping(\"/orders/{order}/pay\")\n    void pay(@PathVariable int order) {\n        try {\n            checkout.pay(order);\n        } catch (PaymentFailed failure) {\n            log.error(\"Payment of order {} failed\", order, failure);\n            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY);\n        }\n    }\n}",
+  "catchesNothing" : "@RestController\npublic class CatchesNothing {\n\n    private final Checkout checkout;\n\n    public CatchesNothing(Checkout checkout) {\n        this.checkout = checkout;\n    }\n\n    @PostMapping(\"/orders/{order}/pay\")\n    void pay(@PathVariable int order) {\n        checkout.pay(order);\n    }\n}",
+  "checkout" : "public class Checkout {\n\n    private final Bank bank;\n\n    public Checkout(Bank bank) {\n        this.bank = bank;\n    }\n\n    public void pay(int order) {\n        try {\n            bank.charge(order);\n        } catch (IllegalStateException refusal) {\n            throw new PaymentFailed(refusal);\n        }\n    }\n}",
+  "bank" : "/** Refuses this card. */\npublic class Bank {\n\n    void charge(int order) {\n        throw new IllegalStateException(\"card expired\");\n    }\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    private static final Logger log = LoggerFactory.getLogger(BookController.class);\n\n    @PostMapping(\"/books/{id}/order\")\n    void order(@PathVariable int id) {\n        try {\n            takeFromTheShelf();\n        } catch (IllegalStateException failure) {\n            // Which book, and the exception itself as the last argument.\n            log.error(\"Could not order book {}\", id, failure);\n            throw new ResponseStatusException(HttpStatus.CONFLICT);\n        }\n    }\n\n    private void takeFromTheShelf() {\n        throw new IllegalStateException(\"no copies left\");\n    }\n}"
+}
