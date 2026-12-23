@@ -63,9 +63,9 @@ The visitor knows basic Java: classes, interfaces, collections and records (S4).
 - [x] F1 Your first application (4 lessons): from an empty folder to a program that answers.
 - [x] F2 First beans (4): who creates the objects, and how to ask for one.
 - [x] F3 First endpoints (5): a URL reaches a method; path, query, JSON in and out.
-- [ ] F4 Check the input (3): reject what makes no sense and say why.
-- [ ] F5 Status codes (3): created, missing, and one place for errors.
-- [ ] F6 Settings (4): values outside the code, one profile for each place, no secrets.
+- [x] F4 Check the input (3): reject what makes no sense and say why.
+- [x] F5 Status codes (3): created, missing, and one place for errors.
+- [x] F6 Settings (4): values outside the code, one profile for each place, no secrets.
 - [ ] F7 First database (4): save, find, query by method name, change and delete.
 - [ ] F8 Layers (3): controller, service, repository, and what the API shows.
 - [ ] F9 First tests (3): a plain class, an endpoint, a fake.
@@ -80,3 +80,10 @@ The visitor knows basic Java: classes, interfaces, collections and records (S4).
   piece added or changed.
 - L4: F3 written, not committed: module `first-endpoints`, five lessons; `./mvnw test`, lint, unit and browser tests passed. No
   shared piece added or changed. Stray empty file to delete before committing: `site/src/app/lessons/ask-for-it-in-the-constructor.tmp`.
+- L5: F4 written, not committed: module `validation`, three lessons; `Web.java` now lives once in the module
+  `runs/first-steps/testing/`; `./mvnw test`, lint, unit and browser tests passed. No shared site piece added or changed.
+- L6: F5 written, not committed: module `status-codes`, three lessons; `./mvnw test`, lint, unit and browser tests passed. No
+  shared site piece added or changed.
+- L7: F6 written, not committed: module `settings`, four lessons; `./mvnw test`, lint, unit and browser tests passed. A second
+  full `./mvnw test` stopped in Consolidation with "Could not connect to Ryuk"; the three new First steps modules passed again
+  with identical recordings. No shared site piece added or changed.

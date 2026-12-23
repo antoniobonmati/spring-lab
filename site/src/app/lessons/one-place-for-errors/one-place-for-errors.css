@@ -1,0 +1,74 @@
+.asked {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.thrown {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.thrown output {
+  font:
+    700 0.9rem ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The exception goes down the list until something takes it. */
+.handlers ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handlers li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+/* "takes it" says the same as the border. */
+.handlers li[data-catches] {
+  border: 2px solid var(--one);
+  background: var(--fog);
+  color: var(--ink);
+}
+
+.reply {
+  min-height: 76px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--line);
+  border-radius: 8px;
+  background: var(--fog);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.reply[data-status='404'],
+.reply[data-status='405'],
+.reply[data-status='500'] {
+  border-left-color: var(--two);
+}
+
+.reply output {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}

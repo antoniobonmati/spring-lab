@@ -1,0 +1,149 @@
+<app-experiment
+  question="You add @NotBlank to the record’s name. A request sends an empty name. What comes back?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A request can leave a text empty, and your program takes it. A <b>rule</b> on the record says
+      what a value must be. <code>&#64;NotBlank</code> says: there must be a text, and not only
+      spaces. Rules need one more starter, <b>spring-boot-starter-validation</b>.
+    </p>
+    <p>
+      Your method takes a <code>Guest</code>, a record with one part,
+      <code>&#64;NotBlank String name</code>, and answers “Welcome, ”, the name and “!”.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="request" aria-label="The request">
+      <p class="label">POST /guests</p>
+      <app-code-sample [code]="sent().body" />
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="check" aria-label="The rule" [attr.data-state]="check()">
+      <p><code>&#64;NotBlank</code></p>
+      <p>
+        <output>{{ check() }}</output>
+      </p>
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="method" aria-label="Your method" [attr.data-state]="method()">
+      <p><code>welcome(guest)</code></p>
+      <p>
+        <output>{{ method() }}</output>
+      </p>
+    </section>
+    <section class="reply" aria-label="The response" [attr.data-status]="response()?.status">
+      <p>
+        Status <output>{{ response()?.status ?? '?' }}</output>
+      </p>
+      @if (response()?.answer; as answer) {
+        <p class="text">{{ answer }}</p>
+      }
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="The parameter"
+        name="parameter"
+        [options]="versions"
+        [(value)]="version"
+      />
+      <app-setting legend="The name sent" name="sent" [options]="names" [(value)]="picked" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}, one application for each version
+      of the parameter. Error responses are left out here.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: “Welcome, !”
+        } @else {
+          Not quite: it is “Welcome, !”
+        }
+      </h2>
+      <p>
+        <code>&#64;NotBlank</code> only writes the rule down. Spring checks the rules of a body when
+        the parameter also says <code>&#64;Valid</code>. Without it nothing reads the rule, and
+        there is no error and no warning.
+      </p>
+      <p>
+        Choose <code>&#64;Valid</code> and send the names again. A request that breaks the rule gets
+        400, and your method is not called.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    You need three things: the starter, a rule on a part of the record, and
+    <code>&#64;Valid</code> on the parameter. The controller shown is the one chosen above.
+  </p>
+  <figure>
+    <figcaption>pom.xml</figcaption>
+    <app-code-sample [code]="starterCode" mark="spring-boot-starter-validation" />
+  </figure>
+  <app-code-sample [code]="guestCode" mark="@NotBlank" />
+  <app-code-sample [code]="controllerCode()" mark="@Valid" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Three rules that look alike</h3>
+    <p>
+      <code>&#64;NotNull</code> only wants a value: an empty text passes.
+      <code>&#64;NotEmpty</code> wants at least one character: spaces pass.
+      <code>&#64;NotBlank</code> wants a character that is not a space.
+    </p>
+  </section>
+  <section>
+    <h3>The log knows more than the client</h3>
+    <p>
+      The 400 does not tell the client which field was wrong. Your program’s log does: it names
+      <code>name</code> and says “must not be blank”. A later lesson sends that to the client.
+    </p>
+  </section>
+  <section>
+    <h3><code>new</code> does not check</h3>
+    <p>
+      <code>new Guest("")</code> still works. A rule is checked when somebody asks for the check:
+      here Spring, because of <code>&#64;Valid</code>.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, add the validation starter to <code>pom.xml</code>. Then let
+      <code>POST /books</code> take a book with a title and pages, answer “Added ” and the title,
+      and refuse an empty title.
+    </p>
+    <p>
+      Save the JSON in <code>book.json</code> and send it:
+      <code
+        >curl -i -H "Content-Type: application/json" -d "&#64;book.json"
+        http://localhost:8080/books</code
+      >. In Windows PowerShell, write <code>curl.exe</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With <code>"title": ""</code>, the first line curl prints says 400. With
+    <code>"title": "Emma"</code>, it says 200 and the last line is Added Emma.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>pom.xml, beside your other dependencies</figcaption>
+      <app-code-sample [code]="starterCode" />
+    </figure>
+    <app-code-sample [code]="solutionBookCode" mark="@NotBlank" />
+    <app-code-sample [code]="solutionCode" mark="@Valid" />
+  </ng-container>
+</app-build-it>

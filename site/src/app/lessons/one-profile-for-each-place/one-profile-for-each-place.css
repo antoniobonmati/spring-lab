@@ -1,0 +1,91 @@
+/* Files laid over each other: the one on top wins where both speak. */
+.layers {
+  display: grid;
+}
+
+.layer {
+  position: relative;
+  padding: 12px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.layer:not(:last-child) {
+  z-index: 1;
+  margin: 0 0 -10px 18px;
+  border-color: var(--one);
+}
+
+.layer:last-child:not(:first-child) {
+  margin-right: 18px;
+  padding-top: 20px;
+}
+
+.layer.none {
+  border-style: dashed;
+  color: var(--soft);
+}
+
+.name {
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.held {
+  display: grid;
+  gap: 8px;
+}
+
+.held li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* The file's name says the same as the colour. */
+.held li.over {
+  border-color: var(--one);
+}
+
+.held small {
+  color: var(--soft);
+}
+
+.log {
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.log code {
+  display: block;
+  color: var(--ink);
+}
+
+.reply {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--line);
+  border-radius: 8px;
+  background: var(--fog);
+}
+
+.reply output {
+  display: block;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

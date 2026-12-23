@@ -1,0 +1,31 @@
+{
+  "springBoot" : "4.2.0",
+  "sent" : "{\"title\":\"Emma\"}",
+  "exchanges" : [ {
+    "version" : "plain",
+    "status" : 200,
+    "location" : null,
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  }, {
+    "version" : "status",
+    "status" : 201,
+    "location" : null,
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  }, {
+    "version" : "entity",
+    "status" : 201,
+    "location" : "/books/1",
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  } ],
+  "follow" : {
+    "path" : "/books/1",
+    "status" : 200,
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  },
+  "book" : "public record Book(int id, String title) {}",
+  "newBook" : "public record NewBook(String title) {}",
+  "plain" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = new HashMap<>();\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        var book = new Book(books.size() + 1, newBook.title());\n        books.put(book.id(), book);\n        return book;\n    }\n}",
+  "status" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = new HashMap<>();\n\n    @PostMapping(\"/books\")\n    @ResponseStatus(HttpStatus.CREATED)\n    Book add(@RequestBody NewBook newBook) {\n        var book = new Book(books.size() + 1, newBook.title());\n        books.put(book.id(), book);\n        return book;\n    }\n}",
+  "entity" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = new HashMap<>();\n\n    @PostMapping(\"/books\")\n    ResponseEntity<Book> add(@RequestBody NewBook newBook) {\n        var book = new Book(books.size() + 1, newBook.title());\n        books.put(book.id(), book);\n        var address = URI.create(\"/books/\" + book.id());\n        return ResponseEntity.created(address).body(book);\n    }\n\n    @GetMapping(\"/books/{id}\")\n    Book book(@PathVariable int id) {\n        return books.get(id);\n    }\n}",
+  "solution" : "@RestController\npublic class AuthorController {\n\n    record NewAuthor(String name) {}\n\n    record Author(int id, String name) {}\n\n    private final Map<Integer, Author> authors = new HashMap<>();\n    private int lastId;\n\n    @PostMapping(\"/authors\")\n    ResponseEntity<Author> add(@RequestBody NewAuthor newAuthor) {\n        var author = new Author(++lastId, newAuthor.name());\n        authors.put(author.id(), author);\n        var address = URI.create(\"/authors/\" + author.id());\n        return ResponseEntity.created(address).body(author);\n    }\n\n    @DeleteMapping(\"/authors/{id}\")\n    @ResponseStatus(HttpStatus.NO_CONTENT)\n    void remove(@PathVariable int id) {\n        authors.remove(id);\n    }\n}"
+}

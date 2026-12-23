@@ -1,0 +1,95 @@
+.asked {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* The books, and the number that was asked for. */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.shelf li {
+  display: grid;
+  justify-items: center;
+  padding: 12px 6px;
+  border: 2px solid var(--control);
+  border-bottom-width: 8px;
+  border-radius: 8px 8px 2px 2px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* A dashed place is empty; the words say so too. */
+.shelf li.missing {
+  border-style: dashed;
+  color: var(--soft);
+}
+
+.shelf li[data-asked] {
+  background: var(--fog);
+  outline: 3px solid var(--one);
+  outline-offset: 2px;
+}
+
+.does {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+
+.does output {
+  margin-left: 6px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.response {
+  min-height: 90px;
+  padding: 10px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.response[data-status='200'] {
+  border-color: var(--three);
+}
+
+.response[data-status='404'] {
+  border-color: var(--two);
+}
+
+.response output {
+  margin-left: 6px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--fog);
+  font:
+    0.85rem/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.body.none {
+  border: 2px dashed var(--line);
+  background: transparent;
+  color: var(--soft);
+}

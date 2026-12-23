@@ -1,0 +1,159 @@
+<app-experiment
+  question="The file says shop.max-boks=5, a typing mistake. The record has int maxBooks. What happens?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Settings that belong together can fill one record.
+      <code>&#64;ConfigurationProperties("shop")</code> says: fill its parts from the settings whose
+      names start with <code>shop.</code>
+    </p>
+    <p>
+      So <code>shop.name</code> fills <code>name</code>, and <code>shop.max-books</code> fills
+      <code>maxBooks</code>: in the file, a dash stands where Java has a capital letter.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="file" aria-label="application.properties">
+      <p class="label">application.properties</p>
+      <app-code-sample [code]="fileCode()" />
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="parts" aria-label="Your record">
+      <p class="label">ShopSettings</p>
+      <ul>
+        @for (part of parts(); track part.name) {
+          <li [class.zero]="part.value === '0'">
+            <code>{{ part.name }}</code>
+            {{ ' ' }}
+            <b>{{ part.value }}</b>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (start(); as start) {
+      @if (start.problem; as problem) {
+        <p class="status" data-state="failed">
+          <b>Did not start</b>
+          <code>{{ problem.property }} = “{{ problem.value }}”</code>
+          <code>{{ problem.reason }}</code>
+        </p>
+      } @else {
+        <p class="status" data-state="ok">
+          <b>Started</b>
+          <code>/shop answers {{ start.answer }}</code>
+        </p>
+      }
+    } @else {
+      <p class="status"><b>Not started yet</b></p>
+    }
+
+    @if (answered()) {
+      <app-setting legend="The second line" name="line" [options]="files" [(value)]="file" />
+      <app-setting legend="The record" name="record" [options]="versions" [(value)]="version" />
+    }
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ springBoot }}. Of its report of a failed start, the
+      setting, its value and the reason are shown.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: it starts, with 0 books.
+        } @else {
+          Not quite: it starts, with 0 books.
+        }
+      </h2>
+      <p>
+        No part is called <code>maxBoks</code>, so that line fills nothing, without a warning.
+        <code>maxBooks</code> has no line, and an <code>int</code> left out is 0. The shop runs, and
+        lends nobody anything.
+      </p>
+      <p>
+        Give the record rules. With <code>&#64;Validated</code>, Spring checks them while the
+        program starts, and a bad value stops it. Try it on this line.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    <code>&#64;ConfigurationPropertiesScan</code> tells Spring to look for such records. Spring
+    makes one object of each, and your controller asks for it in its constructor.
+  </p>
+  <figure>
+    <figcaption>application.properties</figcaption>
+    <app-code-sample [code]="fileCode()" />
+  </figure>
+  <app-code-sample
+    [code]="recordCode()"
+    [mark]="version() === 'checked' ? '@Validated' : '@ConfigurationProperties(&quot;shop&quot;)'"
+  />
+  <app-code-sample [code]="applicationCode" mark="@ConfigurationPropertiesScan" />
+  <app-code-sample [code]="controllerCode" mark="ShopController(ShopSettings settings)" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Two spellings, one part</h3>
+    <p>
+      <code>shop.max-books</code> and <code>shop.maxBooks</code> both filled <code>maxBooks</code>.
+      The form with a dash is the usual one in settings files.
+    </p>
+  </section>
+  <section>
+    <h3>A word is not a number</h3>
+    <p>
+      <code>five</code> stopped the start with and without rules. Spring cannot put it in an
+      <code>int</code>, and says which setting it could not take.
+    </p>
+  </section>
+  <section>
+    <h3>Rules need <code>&#64;Validated</code></h3>
+    <p>
+      The same rules as for a request. On a settings record, without
+      <code>&#64;Validated</code> nobody reads them.
+    </p>
+  </section>
+  <section>
+    <h3>Why a record?</h3>
+    <p>
+      The names and types of your settings are written once, in one place. A record cannot be
+      changed after it is made, so every class sees the same values.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, group <code>library.name</code> and <code>library.days</code>, how long a
+      loan lasts, in a record. Refuse to start without a name or with less than 1 day.
+    </p>
+    <p>
+      When there is no line for the days, use 14: <code>&#64;DefaultValue("14")</code> gives that
+      value. The project needs the validation starter.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>/library</code> shows “Town Library: loans last 14 days”, and with
+    <code>library.days=0</code> the program does not start.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="solutionPropertiesCode" />
+    </figure>
+    <app-code-sample [code]="solutionSettingsCode" mark='@DefaultValue("14")' />
+    <app-code-sample [code]="solutionApplicationCode" mark="@ConfigurationPropertiesScan" />
+    <app-code-sample [code]="solutionCode" />
+  </ng-container>
+</app-build-it>

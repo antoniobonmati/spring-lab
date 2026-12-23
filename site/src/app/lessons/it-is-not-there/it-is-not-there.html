@@ -1,0 +1,128 @@
+<app-experiment
+  question="The shelf has books 1 and 2, and your method returns books.get(id). What does GET /books/99 answer?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Your controller keeps its books in a <code>Map</code>, by number.
+      <code>&#64;GetMapping("/books/&#123;id&#125;")</code> takes a number and returns
+      <code>books.get(id)</code>.
+    </p>
+    <p>
+      For a number that no book has, a map gives <code>null</code>. And the path
+      <code>/books/99</code> fits the slot just as well as <code>/books/1</code>.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="asked">
+      <code>GET {{ path() }}</code>
+    </p>
+    <ul class="shelf" aria-label="The books">
+      @for (book of shelf(); track book.id) {
+        <li [attr.data-asked]="book.asked ? '' : null" [class.missing]="!book.title">
+          <b>{{ book.id }}</b>
+          {{ ' ' }}
+          <span>{{ book.title ?? 'no book' }}</span>
+        </li>
+      }
+    </ul>
+    <p class="does">
+      Your method <output>{{ does() }}</output>
+    </p>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="response" aria-label="The response" [attr.data-status]="response()?.status">
+      <p>
+        Status <output>{{ response()?.status ?? '?' }}</output>
+      </p>
+      @if (response(); as response) {
+        <p class="body" [class.none]="!response.body">{{ response.body || 'no body at all' }}</p>
+      }
+    </section>
+
+    @if (answered()) {
+      <app-setting legend="Your method" name="method" [options]="versions" [(value)]="version" />
+      <app-setting legend="The request" name="path" [options]="paths" [(value)]="path" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}, one application for each version
+      of the method.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 200, with nothing.
+        } @else {
+          Not quite: it is 200, with nothing.
+        }
+      </h2>
+      <p>
+        To Spring this went well. The path matched, your method ran and returned, so the status is
+        200. There was nothing to write, so the body is empty.
+      </p>
+      <p>
+        A client cannot tell that from success. “Not there” has its own status,
+        <b>404</b>, and your code has to choose it. Try the other two methods.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The controller chosen above. All three keep the same two books; they differ in what they do when
+    the map has nothing.
+  </p>
+  <app-code-sample [code]="controller().code" [mark]="controller().mark" />
+  <figure>
+    <figcaption>application.properties, for the third method’s sentence</figcaption>
+    <app-code-sample [code]="settingCode" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What is an <code>Optional</code>?</h3>
+    <p>
+      A Java object that holds a value or nothing. <code>Optional.ofNullable</code> makes one from a
+      value that may be <code>null</code>. <code>ResponseEntity.of</code> turns it into 200 with the
+      value, or 404 with nothing.
+    </p>
+  </section>
+  <section>
+    <h3>Two kinds of not found</h3>
+    <p>
+      <code>/bok/1</code> is 404 too: no method has that path, so Spring says so before your code
+      runs. A sentence such as “There is no book 99” tells a client which of the two happened.
+    </p>
+  </section>
+  <section>
+    <h3>The sentence needs the setting</h3>
+    <p>
+      The third method’s sentence travels in a ProblemDetail because problem details are turned on.
+      Without that line the status is still 404, and your sentence is not sent.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>DELETE /books/&#123;id&#125;</code> say whether there was a book:
+      204 when it removed one, 404 when there was none. Start with a map of two books.
+      <code>&#64;DeleteMapping</code> is for the method DELETE.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i -X DELETE http://localhost:8080/books/1</code> prints 204 the first time and 404
+    the second.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="books.remove(id) == null" />
+  </ng-container>
+</app-build-it>

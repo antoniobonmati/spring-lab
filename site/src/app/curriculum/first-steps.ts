@@ -140,14 +140,26 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'reject-an-empty-name',
               title: 'Reject an empty name',
+              load: () =>
+                import('../lessons/reject-an-empty-name/reject-an-empty-name').then(
+                  (m) => m.RejectAnEmptyName,
+                ),
             },
             {
               slug: 'rules-that-fit-the-field',
               title: 'Rules that fit the field',
+              load: () =>
+                import('../lessons/rules-that-fit-the-field/rules-that-fit-the-field').then(
+                  (m) => m.RulesThatFitTheField,
+                ),
             },
             {
               slug: 'say-what-was-wrong',
               title: 'Say what was wrong',
+              load: () =>
+                import('../lessons/say-what-was-wrong/say-what-was-wrong').then(
+                  (m) => m.SayWhatWasWrong,
+                ),
             },
           ],
         },
@@ -159,14 +171,24 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'created-not-just-ok',
               title: 'Created, not just OK',
+              load: () =>
+                import('../lessons/created-not-just-ok/created-not-just-ok').then(
+                  (m) => m.CreatedNotJustOk,
+                ),
             },
             {
               slug: 'it-is-not-there',
               title: 'It is not there',
+              load: () =>
+                import('../lessons/it-is-not-there/it-is-not-there').then((m) => m.ItIsNotThere),
             },
             {
               slug: 'one-place-for-errors',
               title: 'One place for errors',
+              load: () =>
+                import('../lessons/one-place-for-errors/one-place-for-errors').then(
+                  (m) => m.OnePlaceForErrors,
+                ),
             },
           ],
         },
@@ -178,18 +200,34 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'move-it-to-a-settings-file',
               title: 'Move it to a settings file',
+              load: () =>
+                import('../lessons/move-it-to-a-settings-file/move-it-to-a-settings-file').then(
+                  (m) => m.MoveItToASettingsFile,
+                ),
             },
             {
               slug: 'group-settings-in-a-record',
               title: 'Group settings in a record',
+              load: () =>
+                import('../lessons/group-settings-in-a-record/group-settings-in-a-record').then(
+                  (m) => m.GroupSettingsInARecord,
+                ),
             },
             {
               slug: 'one-profile-for-each-place',
               title: 'One profile for each place',
+              load: () =>
+                import('../lessons/one-profile-for-each-place/one-profile-for-each-place').then(
+                  (m) => m.OneProfileForEachPlace,
+                ),
             },
             {
               slug: 'where-secrets-do-not-go',
               title: 'Where secrets do not go',
+              load: () =>
+                import('../lessons/where-secrets-do-not-go/where-secrets-do-not-go').then(
+                  (m) => m.WhereSecretsDoNotGo,
+                ),
             },
           ],
         },

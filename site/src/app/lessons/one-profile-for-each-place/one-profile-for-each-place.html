@@ -1,0 +1,154 @@
+<app-experiment
+  question="application-prod.properties has one line, shop.payments=real money. With the profile prod on, what does /shop answer?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      One program runs in several places: on your computer, and on the server that serves your
+      customers. Some settings must differ. A <b>profile</b> is a name you switch on when you start
+      the program. With the profile <code>prod</code> on, Spring also reads
+      <code>application-prod.properties</code>.
+    </p>
+    <p>
+      Your <code>application.properties</code> has two lines: the shop’s name, and test money for
+      payments. <code>/shop</code> answers the name, “takes” and the payments.
+    </p>
+  </div>
+
+  <div stage>
+    <div class="layers">
+      @for (layer of layers(); track layer.name) {
+        <section class="layer" [class.none]="!layer.content" [attr.aria-label]="layer.name">
+          <p class="name">{{ layer.name }}</p>
+          @if (layer.content; as content) {
+            <app-code-sample [code]="content" />
+          } @else {
+            <p>There is no such file.</p>
+          }
+        </section>
+      }
+    </div>
+    <p class="arrow" aria-hidden="true">↓</p>
+
+    <section class="program" aria-label="What the program has">
+      <ul class="held">
+        @for (setting of held(); track setting.name) {
+          <li [class.over]="setting.held && setting.held.from !== 'application.properties'">
+            <code>{{ setting.name }}</code>
+            {{ ' ' }}
+            @if (setting.held; as held) {
+              <b>{{ held.value }}</b>
+              {{ ' ' }}
+              <small>from {{ held.from }}</small>
+            } @else {
+              <b>?</b>
+            }
+          </li>
+        }
+      </ul>
+      <p class="log">
+        The log says <code>{{ response()?.log ?? '?' }}</code>
+      </p>
+      <p class="reply">
+        /shop answers <output>{{ response()?.answer ?? '?' }}</output>
+      </p>
+    </section>
+
+    @if (answered()) {
+      <app-setting legend="Started with" name="profile" [options]="profiles" [(value)]="picked" />
+    }
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ springBoot }}. Of each log line, only the message is
+      shown.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: {{ right }}.
+        } @else {
+          Not quite: {{ right }}.
+        }
+      </h2>
+      <p>
+        The profile’s file <b>does not replace</b>
+        {{ ' ' }}
+        <code>application.properties</code>. Spring reads both. Where both have a setting, the
+        profile wins; the rest stays. So the file of a profile holds only what differs.
+      </p>
+      <p>Now start it with no profile, and then with <code>prd</code>, a typing mistake.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The two files, in the same folder. The record and the controller have nothing about profiles:
+    they get whichever values won.
+  </p>
+  <figure>
+    <figcaption>application.properties</figcaption>
+    <app-code-sample [code]="baseCode" />
+  </figure>
+  <figure>
+    <figcaption>application-prod.properties</figcaption>
+    <app-code-sample [code]="prodCode" />
+  </figure>
+  <app-code-sample [code]="settingsCode" />
+  <app-code-sample [code]="controllerCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A typo is silent</h3>
+    <p>
+      With <code>prd</code> the log said that <code>prd</code> was on, and nothing more: no warning.
+      The shop took test money. After a deploy, read that line.
+    </p>
+  </section>
+  <section>
+    <h3>No profile is called <code>default</code></h3>
+    <p>
+      With none on, Spring also reads <code>application-default.properties</code>, if there is one.
+    </p>
+  </section>
+  <section>
+    <h3>More than one</h3>
+    <p>
+      <code>--spring.profiles.active=prod,fair</code> switches on both. Where two profile files have
+      the same setting, the one named last wins.
+    </p>
+  </section>
+  <section>
+    <h3>Switching one on with Maven</h3>
+    <p>
+      <code>./mvnw spring-boot:run -Dspring-boot.run.arguments=--spring.profiles.active=prod</code>
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Take the library of the last lesson. Keep its name for every place, and lend for 3 days only
+      with the profile <code>demo</code>. Change no Java.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With <code>demo</code> on, <code>/library</code> says the loans last 3 days. Without it, 14.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="solutionBaseCode" />
+    </figure>
+    <figure>
+      <figcaption>application-demo.properties</figcaption>
+      <app-code-sample [code]="solutionDemoCode" />
+    </figure>
+  </ng-container>
+</app-build-it>

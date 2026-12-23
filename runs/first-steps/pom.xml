@@ -10,9 +10,13 @@
 	<artifactId>first-steps</artifactId>
 	<packaging>pom</packaging>
 	<modules>
+		<module>testing</module>
 		<module>first-application</module>
 		<module>first-beans</module>
 		<module>first-endpoints</module>
+		<module>validation</module>
+		<module>status-codes</module>
+		<module>settings</module>
 	</modules>
 	<dependencies>
 		<dependency>

@@ -1,0 +1,40 @@
+{
+  "springBoot" : "4.2.0",
+  "line" : "shop.payment-key=change-me",
+  "value" : "change-me-on-the-server",
+  "starts" : [ {
+    "line" : true,
+    "variable" : "",
+    "answer" : "Not ready: the key is still the placeholder",
+    "problem" : null
+  }, {
+    "line" : true,
+    "variable" : "SHOP_PAYMENTKEY",
+    "answer" : "Ready to take payments",
+    "problem" : null
+  }, {
+    "line" : true,
+    "variable" : "PAYMENT_KEY",
+    "answer" : "Not ready: the key is still the placeholder",
+    "problem" : null
+  }, {
+    "line" : false,
+    "variable" : "",
+    "answer" : null,
+    "problem" : "shop.paymentKey must not be blank"
+  }, {
+    "line" : false,
+    "variable" : "SHOP_PAYMENTKEY",
+    "answer" : "Ready to take payments",
+    "problem" : null
+  }, {
+    "line" : false,
+    "variable" : "PAYMENT_KEY",
+    "answer" : null,
+    "problem" : "shop.paymentKey must not be blank"
+  } ],
+  "settings" : "@Validated\n@ConfigurationProperties(\"shop\")\npublic record ShopSettings(@NotBlank String paymentKey) {}",
+  "controller" : "@RestController\npublic class PaymentController {\n\n    private final ShopSettings settings;\n\n    PaymentController(ShopSettings settings) {\n        this.settings = settings;\n    }\n\n    /** Says whether there is a key, never what it is. */\n    @GetMapping(\"/payments\")\n    String payments() {\n        if (settings.paymentKey().equals(\"change-me\")) {\n            return \"Not ready: the key is still the placeholder\";\n        }\n        return \"Ready to take payments\";\n    }\n}",
+  "solution" : "@Validated\n@ConfigurationProperties(\"library\")\npublic record LibrarySettings(@NotBlank String apiKey) {}",
+  "solutionApplication" : "@SpringBootApplication\n@ConfigurationPropertiesScan\npublic class LibraryApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(LibraryApplication.class, args);\n    }\n}"
+}

@@ -1,0 +1,58 @@
+{
+  "springBoot" : "4.2.0",
+  "exchanges" : [ {
+    "valid" : false,
+    "name" : "empty",
+    "body" : "{\"name\":\"\"}",
+    "status" : 200,
+    "answer" : "Welcome, !"
+  }, {
+    "valid" : false,
+    "name" : "spaces",
+    "body" : "{\"name\":\"   \"}",
+    "status" : 200,
+    "answer" : "Welcome,    !"
+  }, {
+    "valid" : false,
+    "name" : "missing",
+    "body" : "{}",
+    "status" : 200,
+    "answer" : "Welcome, null!"
+  }, {
+    "valid" : false,
+    "name" : "ada",
+    "body" : "{\"name\":\"Ada\"}",
+    "status" : 200,
+    "answer" : "Welcome, Ada!"
+  }, {
+    "valid" : true,
+    "name" : "empty",
+    "body" : "{\"name\":\"\"}",
+    "status" : 400,
+    "answer" : null
+  }, {
+    "valid" : true,
+    "name" : "spaces",
+    "body" : "{\"name\":\"   \"}",
+    "status" : 400,
+    "answer" : null
+  }, {
+    "valid" : true,
+    "name" : "missing",
+    "body" : "{}",
+    "status" : 400,
+    "answer" : null
+  }, {
+    "valid" : true,
+    "name" : "ada",
+    "body" : "{\"name\":\"Ada\"}",
+    "status" : 200,
+    "answer" : "Welcome, Ada!"
+  } ],
+  "starter" : "<dependency>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-validation</artifactId>\n</dependency>",
+  "guest" : "public record Guest(@NotBlank String name) {}",
+  "unchecked" : "@RestController\npublic class GuestController {\n\n    @PostMapping(\"/guests\")\n    String welcome(@RequestBody Guest guest) {\n        return \"Welcome, \" + guest.name() + \"!\";\n    }\n}",
+  "checked" : "@RestController\npublic class GuestController {\n\n    @PostMapping(\"/guests\")\n    String welcome(@Valid @RequestBody Guest guest) {\n        return \"Welcome, \" + guest.name() + \"!\";\n    }\n}",
+  "solutionBook" : "public record NewBook(@NotBlank String title, int pages) {}",
+  "solution" : "@RestController\npublic class BookController {\n\n    @PostMapping(\"/books\")\n    String add(@Valid @RequestBody NewBook book) {\n        return \"Added \" + book.title();\n    }\n}"
+}

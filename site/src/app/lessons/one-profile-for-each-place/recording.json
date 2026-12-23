@@ -1,0 +1,49 @@
+{
+  "springBoot" : "4.2.0",
+  "base" : "shop.name=Corner Books\nshop.payments=test money",
+  "prod" : "shop.payments=real money",
+  "starts" : [ {
+    "profile" : "",
+    "log" : "No active profile set, falling back to 1 default profile: \"default\"",
+    "answer" : "Corner Books takes test money",
+    "held" : [ {
+      "name" : "shop.name",
+      "value" : "Corner Books",
+      "from" : "application.properties"
+    }, {
+      "name" : "shop.payments",
+      "value" : "test money",
+      "from" : "application.properties"
+    } ]
+  }, {
+    "profile" : "prod",
+    "log" : "The following 1 profile is active: \"prod\"",
+    "answer" : "Corner Books takes real money",
+    "held" : [ {
+      "name" : "shop.name",
+      "value" : "Corner Books",
+      "from" : "application.properties"
+    }, {
+      "name" : "shop.payments",
+      "value" : "real money",
+      "from" : "application-prod.properties"
+    } ]
+  }, {
+    "profile" : "prd",
+    "log" : "The following 1 profile is active: \"prd\"",
+    "answer" : "Corner Books takes test money",
+    "held" : [ {
+      "name" : "shop.name",
+      "value" : "Corner Books",
+      "from" : "application.properties"
+    }, {
+      "name" : "shop.payments",
+      "value" : "test money",
+      "from" : "application.properties"
+    } ]
+  } ],
+  "settings" : "@ConfigurationProperties(\"shop\")\npublic record ShopSettings(String name, String payments) {}",
+  "controller" : "@RestController\npublic class ShopController {\n\n    private final ShopSettings settings;\n\n    ShopController(ShopSettings settings) {\n        this.settings = settings;\n    }\n\n    @GetMapping(\"/shop\")\n    String shop() {\n        return settings.name() + \" takes \" + settings.payments();\n    }\n}",
+  "solutionBase" : "library.name=Town Library",
+  "solutionDemo" : "library.days=3"
+}

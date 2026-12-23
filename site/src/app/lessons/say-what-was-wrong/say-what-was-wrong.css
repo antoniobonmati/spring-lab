@@ -1,0 +1,55 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* What is wrong with the request, and whether the client would know. */
+.broken {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.broken li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* The words say the same as the borders. */
+.broken li[data-named='named'] {
+  border-color: var(--three);
+}
+
+.broken li[data-named='not named'] {
+  border-color: var(--two);
+  border-style: dashed;
+}
+
+.reply {
+  min-height: 76px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.reply output {
+  margin-left: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.type {
+  margin-bottom: 8px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
