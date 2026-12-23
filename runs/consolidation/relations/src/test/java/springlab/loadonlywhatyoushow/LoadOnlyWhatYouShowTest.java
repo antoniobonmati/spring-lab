@@ -13,8 +13,8 @@ import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import springlab.Recording;
-import springlab.relations.Database;
-import springlab.relations.SqlLog;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
 
 /** Lists three titles in three ways, and records what the database sent for each. */
 class LoadOnlyWhatYouShowTest {

@@ -8,7 +8,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import springlab.schema.Database;
+import springlab.testing.Database;
 
 /** Proves that the "Now build it" solution does what "You are done when" says. */
 class BuildItTest {
@@ -19,7 +19,7 @@ class BuildItTest {
     void theSecondBookingOfASeatAnswers409() throws Exception {
         Database database = Database.empty();
         try (var app = new SpringApplicationBuilder(SignUpApp.class, BookingController.class)
-                        .run(database.settings(FOLDERS));
+                        .run(database.connection(FOLDERS));
                 var http = HttpClient.newHttpClient()) {
             var post = HttpRequest.newBuilder(address(app.getEnvironment().getProperty("local.server.port")))
                     .POST(HttpRequest.BodyPublishers.noBody())
@@ -38,7 +38,7 @@ class BuildItTest {
     void itHoldsWhenBothBookAtTheSameMoment() throws Exception {
         Database database = Database.empty();
         try (var app = new SpringApplicationBuilder(SignUpApp.class, BookingController.class)
-                .run(database.settings(FOLDERS))) {
+                .run(database.connection(FOLDERS))) {
             var race = LetTheDatabaseSayNoTest.twice(
                     database,
                     "booking",

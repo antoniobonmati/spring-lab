@@ -22,9 +22,9 @@ import org.springframework.core.PriorityOrdered;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 import springlab.Recording;
-import springlab.transactions.Database;
-import springlab.transactions.SqlLog;
-import springlab.transactions.SqlLog.Event;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
+import springlab.testing.SqlLog.Event;
 
 /** Orders a product that is out of stock in three ways, and records what stays. */
 class WhatRollsBackTest {

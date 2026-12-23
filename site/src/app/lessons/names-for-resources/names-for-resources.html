@@ -1,0 +1,135 @@
+<app-experiment
+  question="How many of the four requests delete order 7?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>A shop has one order, number 7. Its API can show it and delete it.</p>
+    <p>
+      Somebody sends the same address four times, with <b>GET</b>, <b>POST</b>, <b>PUT</b> and
+      <b>DELETE</b>. Each request finds the order there.
+    </p>
+    <app-setting
+      legend="The address names"
+      name="variant"
+      [options]="namings"
+      [value]="naming()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <ol class="requests">
+        @for (request of requests(); track request.method) {
+          <li [attr.data-order]="request.order">
+            <code class="line"
+              ><b>{{ request.method }}</b
+              >&ngsp;{{ request.address }}</code
+            >
+            <span class="status-line"
+              >Answer: {{ request.status }}
+              @if (request.allow) {
+                <small>Allow: {{ request.allow }}</small>
+              }
+            </span>
+            <span class="fate">Order 7: {{ request.order }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. Spring lists the
+      methods of <code>Allow</code> in no fixed order; here they are sorted.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now name it the other way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The orders, the same for both controllers</figcaption>
+    <app-code-sample [code]="recording.orders" mark="orders.remove(id);" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Name the things, in the plural</h3>
+    <p>
+      <code>/orders</code> is all of them, <code>/orders/7</code> is one, and
+      <code>/customers/3/orders</code> are the orders of one customer. A client that has seen one
+      address can guess the next.
+    </p>
+  </section>
+
+  <section>
+    <h3>Creating one</h3>
+    <p>
+      <code>POST /orders</code> adds to the collection. Answer <code>201 Created</code> with the new
+      address in the <code>Location</code> header: <code>ResponseEntity.created(...)</code> does
+      both.
+    </p>
+  </section>
+
+  <section>
+    <h3>Ask an address what it takes</h3>
+    <p>
+      Without any code of yours, <code>OPTIONS /orders/7</code> answers 200 and lists the methods in
+      <code>Allow</code>. <code>HEAD</code> is answered by the <code>&#64;GetMapping</code> method,
+      without a body.
+    </p>
+  </section>
+
+  <section>
+    <h3>A slash at the end</h3>
+    <p>
+      <code>/orders/7/</code> is another address. Spring does not match it to
+      <code>/orders/&#123;id&#125;</code>, so it answers 404.
+    </p>
+  </section>
+
+  <section>
+    <h3>An action that is not one of the four</h3>
+    <p>
+      Name what the action creates: <code>POST /orders/7/cancellation</code>. The address still
+      names a thing, and only POST does anything.
+    </p>
+  </section>
+
+  <section>
+    <h3>When a verb is enough</h3>
+    <p>
+      For a call that only your own code makes, <code>/deleteOrder</code> can do, as long as it is a
+      <code>&#64;PostMapping</code>. Never leave a mapping without a method.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give books these addresses: <code>GET /books</code>,
+      <code>GET /books/1</code>, <code>POST /books</code> and <code>DELETE /books/1</code>. A new
+      book answers 201 with its address.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i -X PUT localhost:8080/books/1</code> answers 405 with an <code>Allow</code> header
+    that lists GET and DELETE, and a POST answers 201 with a <code>Location</code> header.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.book" mark="ResponseEntity.created(" />
+  </ng-container>
+</app-build-it>

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import springlab.schema.Database;
+import springlab.testing.Database;
 
 /** Proves that the "Now build it" solution does what "You are done when" says. */
 class BuildItTest {

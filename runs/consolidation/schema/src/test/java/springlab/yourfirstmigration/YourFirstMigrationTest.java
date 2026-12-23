@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.core.NestedExceptionUtils;
 import springlab.Recording;
-import springlab.schema.Database;
-import springlab.schema.Database.Script;
+import springlab.testing.Database;
+import springlab.testing.Database.Script;
 
 /** Starts the shop, changes a migration, starts it again, and records what happened. */
 class YourFirstMigrationTest {

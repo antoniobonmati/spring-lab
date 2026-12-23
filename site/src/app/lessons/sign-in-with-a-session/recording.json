@@ -1,0 +1,81 @@
+{
+  "springBoot" : "4.2.0",
+  "cookie" : "JSESSIONID=‹32 random characters›; Path=/; HttpOnly",
+  "runs" : {
+    "nothing" : {
+      "before" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/login"
+      },
+      "signIn" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/me?continue"
+      },
+      "signedIn" : {
+        "status" : 200,
+        "body" : "ana",
+        "to" : null
+      },
+      "held" : 1,
+      "heldAfter" : 1,
+      "after" : {
+        "status" : 200,
+        "body" : "ana",
+        "to" : null
+      }
+    },
+    "signOut" : {
+      "before" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/login"
+      },
+      "signIn" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/me?continue"
+      },
+      "signedIn" : {
+        "status" : 200,
+        "body" : "ana",
+        "to" : null
+      },
+      "held" : 1,
+      "heldAfter" : 0,
+      "after" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/login"
+      }
+    },
+    "restart" : {
+      "before" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/login"
+      },
+      "signIn" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/me?continue"
+      },
+      "signedIn" : {
+        "status" : 200,
+        "body" : "ana",
+        "to" : null
+      },
+      "held" : 1,
+      "heldAfter" : 0,
+      "after" : {
+        "status" : 302,
+        "body" : null,
+        "to" : "/login"
+      }
+    }
+  },
+  "rules" : "@Configuration\npublic class SessionRules {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(urls -> urls\n            .anyRequest().authenticated());\n        // A sign-in page at /login. A session remembers who signed in.\n        http.formLogin(Customizer.withDefaults());\n        return http.build();\n    }\n}",
+  "me" : "@RestController\npublic class MeController {\n\n    @GetMapping(\"/me\")\n    String me(Principal user) {\n        return user.getName();\n    }\n}",
+  "visits" : "@RestController\npublic class VisitsController {\n\n    @GetMapping(\"/visits\")\n    String visits(HttpSession session) {\n        Integer before = (Integer) session.getAttribute(\"visits\");\n        int visits = before == null ? 1 : before + 1;\n        session.setAttribute(\"visits\", visits);\n        return \"Visit \" + visits;\n    }\n}"
+}

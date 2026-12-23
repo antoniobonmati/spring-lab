@@ -1,0 +1,50 @@
+/* The document: one block for each address, with the statuses it promises. */
+.replay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.title {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.address {
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.address h3 {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.address ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.address li {
+  padding: 2px 14px;
+  border: 2px solid var(--three);
+  border-radius: 999px;
+  color: var(--three);
+  font-weight: 700;
+}
+
+.address li[data-status='404'] {
+  border-color: var(--two);
+  color: var(--two);
+}
+
+.real {
+  padding-top: 12px;
+  border-top: 2px dashed var(--line);
+  overflow-wrap: anywhere;
+}

@@ -11,7 +11,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import springlab.relations.Database;
+import springlab.testing.Database;
 import springlab.whoownstherelation.nocascade.NoCascade;
 
 /** Proves what the lesson's "In depth" says. */

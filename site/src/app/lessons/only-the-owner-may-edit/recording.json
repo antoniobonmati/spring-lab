@@ -1,0 +1,43 @@
+{
+  "springBoot" : "4.2.0",
+  "note" : "Call the dentist",
+  "runs" : {
+    "signedIn" : {
+      "ben" : {
+        "status" : 200,
+        "note" : "Ben was here"
+      },
+      "ana" : {
+        "status" : 200,
+        "note" : "Call the dentist at 9"
+      }
+    },
+    "annotated" : {
+      "ben" : {
+        "status" : 200,
+        "note" : "Ben was here"
+      },
+      "ana" : {
+        "status" : 200,
+        "note" : "Call the dentist at 9"
+      }
+    },
+    "enabled" : {
+      "ben" : {
+        "status" : 403,
+        "note" : "Call the dentist"
+      },
+      "ana" : {
+        "status" : 200,
+        "note" : "Call the dentist at 9"
+      }
+    }
+  },
+  "anyone" : "@RestController\npublic class AnyoneSignedIn {\n\n    private final Notes notes;\n\n    AnyoneSignedIn(Notes notes) {\n        this.notes = notes;\n    }\n\n    @PutMapping(\"/notes/{id}\")\n    void edit(@PathVariable long id, @RequestBody String text) {\n        notes.edit(id, text);\n    }\n}",
+  "ownerOnly" : "@RestController\npublic class OwnerOnly {\n\n    private final Notes notes;\n\n    OwnerOnly(Notes notes) {\n        this.notes = notes;\n    }\n\n    // \"notes\" is the bean that knows the owners.\n    @PreAuthorize(\n            \"@notes.isOwner(#id, authentication.name)\")\n    @PutMapping(\"/notes/{id}\")\n    void edit(@PathVariable long id, @RequestBody String text) {\n        notes.edit(id, text);\n    }\n}",
+  "methodSecurity" : "@Configuration\n@EnableMethodSecurity\npublic class MethodSecurity {}",
+  "notes" : "/** Two notes, each with its owner. */\n@Component(\"notes\")\npublic class Notes {\n\n    record Note(String owner, String text) {}\n\n    private final Map<Long, Note> notes = new ConcurrentHashMap<>(Map.of(\n            1L, new Note(\"ana\", \"Call the dentist\"),\n            2L, new Note(\"ben\", \"Buy milk\")));\n\n    public boolean isOwner(long id, String name) {\n        return notes.containsKey(id) && notes.get(id).owner().equals(name);\n    }\n\n    public String text(long id) {\n        return notes.get(id).text();\n    }\n\n    public void edit(long id, String text) {\n        notes.computeIfPresent(id, (key, note) -> new Note(note.owner(), text));\n    }\n}",
+  "buildDraftSecurity" : "@Configuration\n@EnableMethodSecurity\npublic class DraftSecurity {\n\n    @Bean\n    UserDetailsService users(\n            @Value(\"${ana.password}\") String ana, @Value(\"${ben.password}\") String ben) {\n        PasswordEncoder encoder = PasswordEncoderFactories\n                .createDelegatingPasswordEncoder();\n        return new InMemoryUserDetailsManager(\n                user(\"ana\", encoder.encode(ana)), user(\"ben\", encoder.encode(ben)));\n    }\n\n    private static UserDetails user(String name, String password) {\n        return User.withUsername(name).password(password).roles(\"USER\").build();\n    }\n}",
+  "buildDrafts" : "@Component(\"drafts\")\npublic class Drafts {\n\n    private final Map<Long, String> owners = Map.of(1L, \"ana\", 2L, \"ben\");\n\n    public boolean isOwner(long id, String name) {\n        return name.equals(owners.get(id));\n    }\n}",
+  "buildDraftController" : "@RestController\npublic class DraftController {\n\n    @PreAuthorize(\n            \"@drafts.isOwner(#id, authentication.name)\")\n    @GetMapping(\"/drafts/{id}\")\n    String read(@PathVariable long id) {\n        return \"Draft \" + id;\n    }\n}"
+}

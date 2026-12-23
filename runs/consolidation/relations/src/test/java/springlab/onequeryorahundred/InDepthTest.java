@@ -9,8 +9,8 @@ import springlab.onequeryorahundred.eager.EagerApp;
 import springlab.onequeryorahundred.lazy.FindAll;
 import springlab.onequeryorahundred.lazy.LazyApp;
 import springlab.onequeryorahundred.lazy.OrderRepository;
-import springlab.relations.Database;
-import springlab.relations.SqlLog;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {

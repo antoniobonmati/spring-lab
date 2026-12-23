@@ -1,0 +1,53 @@
+/* The two places that must agree, then what was sent between them. */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+
+.sides > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.sides h3 {
+  font-size: 1rem;
+}
+
+.browser code {
+  font-size: 0.85rem;
+}
+
+.memory p {
+  font-weight: 700;
+}
+
+.sides .gone {
+  border: 2px dashed var(--two);
+}
+
+.gone p {
+  color: var(--two);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding-left: 1.4rem;
+}
+
+.steps li {
+  overflow-wrap: anywhere;
+}
+
+.steps li:last-child {
+  font-weight: 700;
+}

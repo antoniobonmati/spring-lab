@@ -8,7 +8,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import springlab.transactions.Database;
+import springlab.testing.Database;
 import springlab.twopeopleeditthesamerow.buildit.BookApp;
 
 /** Proves that the "Now build it" solution does what "You are done when" says. */

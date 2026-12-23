@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import springlab.Recording;
-import springlab.transactions.Database;
-import springlab.transactions.SqlLog;
-import springlab.transactions.SqlLog.Event;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
+import springlab.testing.SqlLog.Event;
 
 /** Sends money to a closed account in three ways, and records where the money is. */
 class AllOfItOrNoneOfItTest {

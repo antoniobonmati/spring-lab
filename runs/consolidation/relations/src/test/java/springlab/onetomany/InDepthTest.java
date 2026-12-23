@@ -12,8 +12,8 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import springlab.relations.Database;
-import springlab.relations.SqlLog;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
 
 /** Proves what the lesson's "In depth" says. */
 @ExtendWith(OutputCaptureExtension.class)

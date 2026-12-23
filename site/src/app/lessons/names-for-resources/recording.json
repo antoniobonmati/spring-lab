@@ -1,0 +1,57 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "verbs" : {
+      "address" : "/deleteOrder?id=7",
+      "answers" : [ {
+        "method" : "GET",
+        "status" : 200,
+        "allow" : null,
+        "deleted" : true
+      }, {
+        "method" : "POST",
+        "status" : 200,
+        "allow" : null,
+        "deleted" : true
+      }, {
+        "method" : "PUT",
+        "status" : 200,
+        "allow" : null,
+        "deleted" : true
+      }, {
+        "method" : "DELETE",
+        "status" : 200,
+        "allow" : null,
+        "deleted" : true
+      } ]
+    },
+    "resources" : {
+      "address" : "/orders/7",
+      "answers" : [ {
+        "method" : "GET",
+        "status" : 200,
+        "allow" : null,
+        "deleted" : false
+      }, {
+        "method" : "POST",
+        "status" : 405,
+        "allow" : "DELETE, GET",
+        "deleted" : false
+      }, {
+        "method" : "PUT",
+        "status" : 405,
+        "allow" : "DELETE, GET",
+        "deleted" : false
+      }, {
+        "method" : "DELETE",
+        "status" : 204,
+        "allow" : null,
+        "deleted" : true
+      } ]
+    }
+  },
+  "verbs" : "@RestController\npublic class OrderController {\n\n    private final Orders orders;\n\n    OrderController(Orders orders) {\n        this.orders = orders;\n    }\n\n    @RequestMapping(\"/getOrder\")\n    Orders.Order get(@RequestParam long id) {\n        return orders.get(id);\n    }\n\n    @RequestMapping(\"/deleteOrder\")\n    void delete(@RequestParam long id) {\n        orders.delete(id);\n    }\n}",
+  "resources" : "@RestController\n@RequestMapping(\"/orders\")\npublic class OrderController {\n\n    private final Orders orders;\n\n    OrderController(Orders orders) {\n        this.orders = orders;\n    }\n\n    @GetMapping(\"/{id}\")\n    Orders.Order one(@PathVariable long id) {\n        Orders.Order order = orders.get(id);\n        if (order == null) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return order;\n    }\n\n    @DeleteMapping(\"/{id}\")\n    @ResponseStatus(HttpStatus.NO_CONTENT)\n    void delete(@PathVariable long id) {\n        orders.delete(id);\n    }\n}",
+  "orders" : "/** The orders the shop has: one to start with. */\npublic class Orders {\n\n    public record Order(long id, String item) {}\n\n    private final Map<Long, Order> orders = new ConcurrentHashMap<>(Map.of(7L, new Order(7, \"Mug\")));\n\n    public Order get(long id) {\n        return orders.get(id);\n    }\n\n    public void delete(long id) {\n        orders.remove(id);\n    }\n}",
+  "book" : "@RestController\n@RequestMapping(\"/books\")\npublic class BookController {\n\n    record Book(long id, String title) {}\n\n    record NewBook(String title) {}\n\n    private final Map<Long, Book> books = new ConcurrentHashMap<>(Map.of(1L, new Book(1, \"Dune\")));\n    private final AtomicLong ids = new AtomicLong(1);\n\n    @GetMapping\n    List<Book> all() {\n        return List.copyOf(books.values());\n    }\n\n    @GetMapping(\"/{id}\")\n    Book one(@PathVariable long id) {\n        Book book = books.get(id);\n        if (book == null) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return book;\n    }\n\n    @PostMapping\n    ResponseEntity<Book> add(@RequestBody NewBook request) {\n        Book book = new Book(ids.incrementAndGet(), request.title());\n        books.put(book.id(), book);\n        return ResponseEntity.created(URI.create(\"/books/\" + book.id())).body(book);\n    }\n\n    @DeleteMapping(\"/{id}\")\n    @ResponseStatus(HttpStatus.NO_CONTENT)\n    void delete(@PathVariable long id) {\n        books.remove(id);\n    }\n}"
+}

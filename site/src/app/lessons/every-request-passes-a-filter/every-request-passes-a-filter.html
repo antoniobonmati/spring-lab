@@ -1,0 +1,134 @@
+<app-experiment
+  question="There is no product 99. What does GET /products/99 answer?"
+  [choices]="statuses"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A shop’s API got Spring Security today. Yesterday anybody could read its one product, and
+      asking for a missing one gave a 404.
+    </p>
+    <p>Three requests arrive now, from somebody who is <b>not signed in</b>.</p>
+    <app-setting
+      legend="The application has"
+      name="variant"
+      [options]="applications"
+      [value]="application()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <ol class="requests">
+        @for (request of requests(); track request.path) {
+          <li>
+            <h3>
+              <code>GET {{ request.path }}</code>
+            </h3>
+            <ol class="path">
+              @for (step of request.steps; track step.name) {
+                <li [class.passed]="step.passed">
+                  <b>{{ step.name }}:</b>&ngsp;<span>{{ step.text }}</span>
+                </li>
+              }
+            </ol>
+            <p class="result" [attr.data-status]="request.status">Answer: {{ request.status }}</p>
+          </li>
+        }
+      </ol>
+    </section>
+    <p class="note">Recorded from real requests to Spring Boot {{ recording.springBoot }}.</p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now choose another application and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The controller, which knows nothing about security</figcaption>
+    <app-code-sample [code]="recording.controller" mark="HttpStatus.NOT_FOUND" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Closed unless you open it</h3>
+    <p>
+      <code>anyRequest().authenticated()</code> comes last, so an address you add tomorrow is closed
+      until you open it. A stranger cannot even tell which addresses exist.
+    </p>
+  </section>
+
+  <section>
+    <h3>What the error line opens</h3>
+    <p>
+      Only the second pass that writes an error. A client that asks for <code>/error</code> itself
+      still gets 401.
+    </p>
+  </section>
+
+  <section>
+    <h3>Open is not unprotected</h3>
+    <p>
+      Even with <code>permitAll()</code> on everything, a <code>POST</code> or
+      <code>DELETE</code> without a CSRF token is refused with 403. How CSRF works belongs to Deep
+      knowledge.
+    </p>
+  </section>
+
+  <section>
+    <h3>What these rules do not protect</h3>
+    <p>
+      They look at the method and the address, not at whose row is asked for. And
+      <code>httpBasic</code> sends the password with every request: use it only over HTTPS.
+    </p>
+  </section>
+
+  <section>
+    <h3>The password in the log</h3>
+    <p>
+      With only the starter there is one user, named <code>user</code>, whose password is printed at
+      startup and changes every time. It is for trying things out.
+    </p>
+  </section>
+
+  <section>
+    <h3>A browser is not told 401</h3>
+    <p>
+      With only the starter, a request that asks for a web page is sent to a sign-in page instead,
+      with a 302. An API client gets the 401.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add Spring Security. Let anybody read <code>/books</code> and
+      <code>/books/1</code>, and close everything else.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i localhost:8080/books/99</code> answers 404, and
+    <code>curl -i localhost:8080/admin</code> answers 401.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>pom.xml</figcaption>
+      <app-code-sample [code]="recording.dependency" />
+    </figure>
+    <app-code-sample [code]="recording.bookRules" mark="DispatcherType.ERROR" />
+    <app-code-sample [code]="recording.bookController" />
+  </ng-container>
+</app-build-it>

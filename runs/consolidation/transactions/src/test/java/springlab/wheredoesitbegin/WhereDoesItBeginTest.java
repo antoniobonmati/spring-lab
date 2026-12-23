@@ -23,8 +23,8 @@ import org.springframework.transaction.interceptor.TransactionInterceptor;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 import springlab.Recording;
-import springlab.transactions.Database;
-import springlab.transactions.SqlLog;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
 
 /** Signs a student up through four paths, and records where each transaction began. */
 class WhereDoesItBeginTest {

@@ -1,0 +1,63 @@
+{
+  "springBoot" : "4.2.0",
+  "shop" : "https://shop.example",
+  "other" : "https://other.example",
+  "runs" : {
+    "none" : {
+      "shop" : {
+        "preflight" : 401,
+        "status" : null,
+        "gets" : false
+      },
+      "other" : {
+        "preflight" : 401,
+        "status" : null,
+        "gets" : false
+      },
+      "script" : {
+        "preflight" : null,
+        "status" : 200,
+        "gets" : true
+      }
+    },
+    "annotated" : {
+      "shop" : {
+        "preflight" : 401,
+        "status" : null,
+        "gets" : false
+      },
+      "other" : {
+        "preflight" : 401,
+        "status" : null,
+        "gets" : false
+      },
+      "script" : {
+        "preflight" : null,
+        "status" : 200,
+        "gets" : true
+      }
+    },
+    "rules" : {
+      "shop" : {
+        "preflight" : 200,
+        "status" : 200,
+        "gets" : true
+      },
+      "other" : {
+        "preflight" : 403,
+        "status" : null,
+        "gets" : false
+      },
+      "script" : {
+        "preflight" : null,
+        "status" : 200,
+        "gets" : true
+      }
+    }
+  },
+  "controller" : "@RestController\npublic class OrderController {\n\n    @GetMapping(\"/orders\")\n    List<String> orders() {\n        return List.of(\"Mug\");\n    }\n}",
+  "annotatedController" : "@RestController\n@CrossOrigin(\"https://shop.example\")\npublic class AnnotatedOrderController {\n\n    @GetMapping(\"/orders\")\n    List<String> orders() {\n        return List.of(\"Mug\");\n    }\n}",
+  "signInOnly" : "@Configuration\npublic class SignInOnly {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(urls -> urls\n            .anyRequest().authenticated());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n}",
+  "shopMayCall" : "@Configuration\npublic class ShopMayCall {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(urls -> urls\n            .anyRequest().authenticated());\n        // Answers the preflight, before the sign-in.\n        http.cors(Customizer.withDefaults());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n\n    // Spring Security looks for this name.\n    @Bean\n    CorsConfigurationSource corsConfigurationSource() {\n        var allowed = new CorsConfiguration();\n        allowed.setAllowedOrigins(\n            List.of(\"https://shop.example\"));\n        allowed.setAllowedMethods(List.of(\"GET\"));\n        allowed.setAllowedHeaders(\n            List.of(\"Authorization\"));\n        var source = new UrlBasedCorsConfigurationSource();\n        source.registerCorsConfiguration(\"/**\", allowed);\n        return source;\n    }\n}",
+  "bookRules" : "@Configuration\npublic class BookRules {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(urls -> urls\n            .anyRequest().authenticated());\n        // Answers the preflight, before the sign-in.\n        http.cors(Customizer.withDefaults());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n\n    // Spring Security looks for this name.\n    @Bean\n    CorsConfigurationSource corsConfigurationSource() {\n        var allowed = new CorsConfiguration();\n        allowed.setAllowedOrigins(\n            List.of(\"http://localhost:4200\"));\n        allowed.setAllowedMethods(List.of(\"GET\"));\n        allowed.setAllowedHeaders(\n            List.of(\"Authorization\"));\n        var source = new UrlBasedCorsConfigurationSource();\n        source.registerCorsConfiguration(\"/books\", allowed);\n        return source;\n    }\n}"
+}

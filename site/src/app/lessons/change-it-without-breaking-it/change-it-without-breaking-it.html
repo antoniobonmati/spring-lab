@@ -1,0 +1,143 @@
+<app-experiment
+  question="What does the old app show after the release?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      An app on people’s phones lists a shop’s products. It reads the field <b>name</b> from the
+      API.
+    </p>
+    <p>
+      The new app wants that field to be called <b>title</b>. Nobody can update the phones for you:
+      the old app stays out there for months.
+    </p>
+    <app-setting
+      legend="The new release of the API"
+      name="variant"
+      [options]="releases"
+      [value]="release()"
+      (valueChange)="choose($event)"
+    />
+    @if (release() === 'renamed') {
+      <figure>
+        <app-code-sample [code]="recording.renamed" mark="List<ProductV2>" />
+      </figure>
+    } @else {
+      <figure>
+        <app-code-sample [code]="recording.versioned" mark='version = "1"' />
+      </figure>
+      <figure>
+        <figcaption>application.properties</figcaption>
+        <app-code-sample [code]="properties()" mark="spring.mvc.apiversion.default=1" />
+      </figure>
+    }
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      @for (phone of phones(); track phone.name) {
+        <div class="phone">
+          <h3>{{ phone.name }}</h3>
+          <p class="sends">{{ phone.sends }}</p>
+          <div class="screen">
+            @if (phone.error) {
+              <p class="failed">Error {{ phone.error }}</p>
+            } @else if (phone.lines) {
+              <ul>
+                @for (line of phone.lines; track $index) {
+                  <li>
+                    @if (line.text) {
+                      <span>{{ line.text }}</span>
+                    } @else {
+                      <span class="missing">no name</span>
+                    }
+                    <b>&ngsp;{{ line.price }}</b>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p>?</p>
+            }
+          </div>
+        </div>
+      }
+    </section>
+    <p class="note">Recorded from real requests to Spring Boot {{ recording.springBoot }}.</p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now choose another release and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The old shape</figcaption>
+    <app-code-sample [code]="recording.v1" mark="String name" />
+  </figure>
+  <figure>
+    <figcaption>The new shape</figcaption>
+    <app-code-sample [code]="recording.v2" mark="String title" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Adding is easier than renaming</h3>
+    <p>
+      Spring’s JSON reader ignores a field it does not know. If your clients do the same, a new
+      field breaks nobody and needs no version. Start there.
+    </p>
+  </section>
+
+  <section>
+    <h3>Where the version travels</h3>
+    <p>
+      In a header, as here, or in the address, as in <code>?version=2</code>, with
+      <code>spring.mvc.apiversion.use.query-parameter=version</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>A version nobody has</h3>
+    <p>
+      A request for version 3 is refused with 400. The client learns that it asked for something
+      that is not there, instead of getting another shape.
+    </p>
+  </section>
+
+  <section>
+    <h3>When you need no version</h3>
+    <p>
+      If the API and its only client are deployed together, change both. Versions are for clients
+      you cannot update, and every old one is a method you keep.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, let <code>GET /books/1</code> answer with one <code>author</code> in
+      version 1 and a list of <code>authors</code> in version 2. A request without a version gets
+      version 1.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl localhost:8080/books/1</code> shows <code>author</code>, and with
+    <code>-H "API-Version: 2"</code> it shows <code>authors</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.properties" mark="default=1" />
+    </figure>
+    <app-code-sample [code]="recording.bookController" mark='version = "2"' />
+  </ng-container>
+</app-build-it>

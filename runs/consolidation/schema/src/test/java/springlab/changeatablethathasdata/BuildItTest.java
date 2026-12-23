@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
-import springlab.schema.Database;
+import springlab.testing.Database;
 
 /** Proves that the "Now build it" solution does what "You are done when" says. */
 class BuildItTest {

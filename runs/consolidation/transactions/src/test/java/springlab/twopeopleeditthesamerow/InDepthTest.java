@@ -12,7 +12,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import springlab.transactions.Database;
+import springlab.testing.Database;
 import springlab.twopeopleeditthesamerow.versioned.SavesTheVersion;
 import springlab.twopeopleeditthesamerow.versioned.ShopApp;
 
