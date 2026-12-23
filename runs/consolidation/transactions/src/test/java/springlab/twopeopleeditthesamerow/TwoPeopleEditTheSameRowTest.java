@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import springlab.Recording;
-import springlab.transactions.Database;
-import springlab.transactions.SqlLog;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Two people open the same product, and save one after the other. Records each step. */

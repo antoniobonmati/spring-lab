@@ -9,7 +9,7 @@ import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import springlab.onetomany.buildit.BookApp;
-import springlab.relations.Database;
+import springlab.testing.Database;
 
 /** Proves that the "Now build it" solution does what "You are done when" says. */
 class BuildItTest {

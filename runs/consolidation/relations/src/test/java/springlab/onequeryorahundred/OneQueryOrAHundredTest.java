@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import springlab.Recording;
-import springlab.relations.Database;
-import springlab.relations.SqlLog;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
 
 /** Lists a hundred orders in four ways, and records the SQL each one sent. */
 class OneQueryOrAHundredTest {

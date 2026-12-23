@@ -12,7 +12,7 @@ import org.springframework.transaction.UnexpectedRollbackException;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.annotation.RollbackOn;
 import org.springframework.transaction.annotation.Transactional;
-import springlab.transactions.Database;
+import springlab.testing.Database;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {

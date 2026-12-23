@@ -1,0 +1,59 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "starter" : [ {
+      "path" : "/products",
+      "ran" : false,
+      "errorPage" : false,
+      "status" : 401
+    }, {
+      "path" : "/products/99",
+      "ran" : false,
+      "errorPage" : false,
+      "status" : 401
+    }, {
+      "path" : "/nowhere",
+      "ran" : false,
+      "errorPage" : false,
+      "status" : 401
+    } ],
+    "open" : [ {
+      "path" : "/products",
+      "ran" : true,
+      "errorPage" : false,
+      "status" : 200
+    }, {
+      "path" : "/products/99",
+      "ran" : true,
+      "errorPage" : false,
+      "status" : 401
+    }, {
+      "path" : "/nowhere",
+      "ran" : false,
+      "errorPage" : false,
+      "status" : 401
+    } ],
+    "errors" : [ {
+      "path" : "/products",
+      "ran" : true,
+      "errorPage" : false,
+      "status" : 200
+    }, {
+      "path" : "/products/99",
+      "ran" : true,
+      "errorPage" : true,
+      "status" : 404
+    }, {
+      "path" : "/nowhere",
+      "ran" : false,
+      "errorPage" : true,
+      "status" : 401
+    } ]
+  },
+  "dependency" : "<dependency>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-security</artifactId>\n</dependency>",
+  "controller" : "@RestController\npublic class ProductController {\n\n    @GetMapping(\"/products\")\n    List<String> all() {\n        return List.of(\"Mug\");\n    }\n\n    @GetMapping(\"/products/{id}\")\n    String one(@PathVariable long id) {\n        if (id != 1) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return \"Mug\";\n    }\n}",
+  "open" : "@Configuration\npublic class OpenProducts {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(urls -> urls\n            .requestMatchers(HttpMethod.GET,\n                \"/products\", \"/products/*\")\n            .permitAll()\n            .anyRequest().authenticated());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n}",
+  "errors" : "@Configuration\npublic class OpenProductsAndErrors {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(urls -> urls\n            // The second pass, to write an error.\n            .dispatcherTypeMatchers(\n                DispatcherType.ERROR)\n            .permitAll()\n            .requestMatchers(HttpMethod.GET,\n                \"/products\", \"/products/*\")\n            .permitAll()\n            .anyRequest().authenticated());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n}",
+  "bookRules" : "@Configuration\npublic class BookRules {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(urls -> urls\n            // The second pass, to write an error.\n            .dispatcherTypeMatchers(\n                DispatcherType.ERROR)\n            .permitAll()\n            .requestMatchers(HttpMethod.GET,\n                \"/books\", \"/books/*\")\n            .permitAll()\n            .anyRequest().authenticated());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    @GetMapping(\"/books\")\n    List<String> all() {\n        return List.of(\"Dune\");\n    }\n\n    @GetMapping(\"/books/{id}\")\n    String one(@PathVariable long id) {\n        if (id != 1) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return \"Dune\";\n    }\n}"
+}

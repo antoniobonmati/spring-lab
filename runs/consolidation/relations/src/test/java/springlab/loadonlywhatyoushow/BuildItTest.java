@@ -9,8 +9,8 @@ import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import springlab.loadonlywhatyoushow.buildit.BookApp;
-import springlab.relations.Database;
-import springlab.relations.SqlLog;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
 
 /** Proves that the "Now build it" solution does what "You are done when" says. */
 class BuildItTest {

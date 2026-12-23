@@ -1,0 +1,139 @@
+<app-experiment
+  question="She asks /me once more, with the same cookie. What does she get?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Ana opens <b>/me</b>, which answers her name. She is sent to a sign-in page, signs in, and
+      gets her name. Her browser now holds a cookie.
+    </p>
+    <p>Before her next request, something may happen.</p>
+    <app-setting
+      legend="Before that request"
+      name="variant"
+      [options]="events"
+      [value]="event()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="recording.rules" mark="http.formLogin(Customizer.withDefaults());" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <div class="sides">
+        <div class="browser">
+          <h3>Ana’s browser holds</h3>
+          <code>{{ recording.cookie }}</code>
+        </div>
+        <div class="memory" [class.gone]="held() === 0">
+          <h3>The application remembers</h3>
+          <p>
+            @if (held() === 0) {
+              No sessions
+            } @else {
+              One session: the id in the cookie → ana
+            }
+          </p>
+        </div>
+      </div>
+      <ol class="steps">
+        @for (step of steps(); track $index) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. The id is random, so it
+      is left out.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now let something else happen and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>Who is asking comes from the session</figcaption>
+    <app-code-sample [code]="recording.me" mark="Principal user" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The id changes at sign-in</h3>
+    <p>
+      The browser may get a cookie before signing in. Spring gives the session a new id then, so an
+      id somebody else planted in that browser stays signed out.
+    </p>
+  </section>
+
+  <section>
+    <h3>Who can read the cookie</h3>
+    <p>
+      <code>HttpOnly</code> keeps it from the scripts of the page. Over plain HTTP anybody on the
+      way can still read it: in production, set
+      <code>server.servlet.session.cookie.secure=true</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>How long it lasts</h3>
+    <p>
+      Half an hour without a request, unless <code>server.servlet.session.timeout</code> says
+      otherwise.
+    </p>
+  </section>
+
+  <section>
+    <h3>Keeping sessions over a restart</h3>
+    <p>
+      <code>server.servlet.session.persistent=true</code> writes them to disk and reads them back.
+      That serves one application; several copies need a place for sessions that they all read.
+    </p>
+  </section>
+
+  <section>
+    <h3>The hidden field in the form</h3>
+    <p>
+      The sign-in page carries a token, and a sign-in without it is refused even with the right
+      password. It stops another site from using your browser. How CSRF works belongs to Deep
+      knowledge.
+    </p>
+  </section>
+
+  <section>
+    <h3>When a session is enough</h3>
+    <p>
+      For one application used from browsers, it is the simplest choice, and signing out works at
+      once. Tokens belong to Deep knowledge.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, sign in at Spring’s page and make <code>GET /visits</code> count how many
+      times you have opened it since you signed in.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Start with <code>--spring.security.user.password=</code> and a password of your own, then sign
+    in as <code>user</code>. Reloading <code>/visits</code> counts 1, 2, 3; after
+    <code>/logout</code> it starts at 1 again.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.rules" />
+    <app-code-sample [code]="recording.visits" mark="HttpSession session" />
+  </ng-container>
+</app-build-it>

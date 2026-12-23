@@ -8,7 +8,7 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import springlab.schema.Database;
+import springlab.testing.Database;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {
@@ -82,7 +82,7 @@ class InDepthTest {
         new SpringApplicationBuilder(ShopApp.class)
                 .web(WebApplicationType.NONE)
                 .properties("spring.flyway.baseline-on-migrate=true")
-                .run(database.settings(V1))
+                .run(database.connection(V1))
                 .close();
 
         assertThat(database.sql().sql("select type from flyway_schema_history")

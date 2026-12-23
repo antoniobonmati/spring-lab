@@ -1,0 +1,129 @@
+<app-experiment
+  question="What goes wrong on page 2?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A blog shows its posts newest first, three at a time. You read the first page:
+      <b>Post 6, 5 and 4</b>.
+    </p>
+    <p>Before you ask for the next page, somebody changes the list.</p>
+    <app-setting
+      legend="Meanwhile, somebody"
+      name="change"
+      [options]="changes"
+      [value]="change()"
+      (valueChange)="choose($event, paging())"
+    />
+    <app-setting
+      legend="You ask for page 2 by"
+      name="variant"
+      [options]="pagings"
+      [value]="paging()"
+      (valueChange)="choose(change(), $event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <p class="request">
+        Page 2:&ngsp;<code>GET {{ request() }}</code>
+      </p>
+      <ol class="posts">
+        @for (post of posts(); track post.id) {
+          <li [attr.data-seen]="post.seen">
+            <b>Post {{ post.id }}</b>
+            @if (post.seen) {
+              &ngsp;<span>{{ post.seen }}</span>
+            }
+          </li>
+        }
+      </ol>
+      @if (run(); as run) {
+        <h3>What Hibernate sent for page 2</h3>
+        <code class="sql">{{ run.sql }}</code>
+      }
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change one of the two settings and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The queries both controllers use</figcaption>
+    <app-code-sample [code]="recording.repository" mark="findAllBy(Pageable page)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The client chooses the size</h3>
+    <p>
+      Pages count from 0, and <code>?size=1000000</code> gets 2,000 rows at most. Lower that limit
+      with <code>spring.data.web.pageable.max-page-size</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>Always sort</h3>
+    <p>
+      Without a sort there is no <code>order by</code>, and the database may answer in any order.
+      After one row was edited, PostgreSQL returned it last. End the sort with something unique,
+      such as the id.
+    </p>
+  </section>
+
+  <section>
+    <h3>The total costs a query</h3>
+    <p>
+      A <code>Page</code> also counts every row, in a second query. Return
+      <code>new PagedModel&lt;&gt;(page)</code> for JSON with <code>content</code> and
+      <code>page</code>. A <code>List</code> costs one query.
+    </p>
+  </section>
+
+  <section>
+    <h3>When page numbers are enough</h3>
+    <p>
+      Asking by the last id cannot jump to page 7. For a list that rarely changes, or a table where
+      people jump around, page numbers are fine.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make <code>GET /books?after=3</code> answer the three books that follow
+      that id, ordered by id.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Ask for the first page, delete one of its books, then ask with <code>after</code> set to the
+    last id you got. No book is missed.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The table and its books</figcaption>
+      <app-code-sample [code]="recording.migration" />
+    </figure>
+    <app-code-sample [code]="recording.book" />
+    <app-code-sample [code]="recording.bookRepository" mark="IdGreaterThan" />
+    <app-code-sample [code]="recording.bookController" mark="@RequestParam" />
+  </ng-container>
+</app-build-it>

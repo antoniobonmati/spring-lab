@@ -1,0 +1,32 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "status" : {
+      "unknown" : 404,
+      "promises" : {
+        "/products" : [ "200" ],
+        "/products/{id}" : [ "200" ]
+      }
+    },
+    "handler" : {
+      "unknown" : 404,
+      "promises" : {
+        "/products" : [ "200", "404" ],
+        "/products/{id}" : [ "200", "404" ]
+      }
+    },
+    "annotated" : {
+      "unknown" : 404,
+      "promises" : {
+        "/products" : [ "200" ],
+        "/products/{id}" : [ "200", "404" ]
+      }
+    }
+  },
+  "status" : "@RestController\n@RequestMapping(\"/products\")\npublic class ThrowsStatus {\n\n    @GetMapping\n    List<Product> all() {\n        return List.of(new Product(1, \"Mug\"));\n    }\n\n    @GetMapping(\"/{id}\")\n    Product one(@PathVariable long id) {\n        if (id != 1) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return new Product(1, \"Mug\");\n    }\n}",
+  "handler" : "@RestController\n@RequestMapping(\"/products\")\npublic class ThrowsItsOwn {\n\n    @GetMapping\n    List<Product> all() {\n        return List.of(new Product(1, \"Mug\"));\n    }\n\n    @GetMapping(\"/{id}\")\n    Product one(@PathVariable long id) {\n        if (id != 1) {\n            throw new NoSuchProduct();\n        }\n        return new Product(1, \"Mug\");\n    }\n}",
+  "advice" : "@RestControllerAdvice\npublic class NoSuchProductHandler {\n\n    @ExceptionHandler(NoSuchProduct.class)\n    @ResponseStatus(HttpStatus.NOT_FOUND)\n    void noSuchProduct() {}\n}",
+  "annotated" : "@RestController\n@RequestMapping(\"/products\")\npublic class Annotated {\n\n    @GetMapping\n    List<Product> all() {\n        return List.of(new Product(1, \"Mug\"));\n    }\n\n    @Operation(summary = \"One product\")\n    @ApiResponse(responseCode = \"200\", description = \"The product\")\n    @ApiResponse(responseCode = \"404\", description = \"No such product\")\n    @GetMapping(\"/{id}\")\n    Product one(@PathVariable long id) {\n        if (id != 1) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return new Product(1, \"Mug\");\n    }\n}",
+  "dependency" : "<dependency>\n    <groupId>org.springdoc</groupId>\n    <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>\n    <version>3.3.0</version>\n</dependency>",
+  "bookController" : "@RestController\npublic class BookController {\n\n    record Book(long id, String title) {}\n\n    @ApiResponse(responseCode = \"200\", description = \"The book\")\n    @ApiResponse(responseCode = \"404\", description = \"No such book\")\n    @GetMapping(\"/books/{id}\")\n    Book one(@PathVariable long id) {\n        if (id != 1) {\n            throw new ResponseStatusException(HttpStatus.NOT_FOUND);\n        }\n        return new Book(1, \"Dune\");\n    }\n}"
+}

@@ -1,0 +1,64 @@
+/* The two apps that call the API, each drawn as a phone. */
+.replay {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.phone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 8px;
+  padding: 14px 14px 22px;
+  border: 3px solid var(--control);
+  border-radius: 26px;
+  text-align: center;
+}
+
+.phone h3 {
+  font-size: 1rem;
+}
+
+.sends {
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.screen {
+  min-height: 130px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+
+.screen ul {
+  margin: 0;
+  animation: rise 0.45s var(--ease) both;
+}
+
+.screen li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.missing {
+  padding: 0 10px;
+  border: 2px dashed var(--two);
+  border-radius: 6px;
+  color: var(--two);
+  font-size: 0.85rem;
+}
+
+.failed {
+  margin-top: 36px;
+  color: var(--two);
+  font-size: 1.2rem;
+  font-weight: 700;
+  animation: rise 0.45s var(--ease) both;
+}

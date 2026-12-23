@@ -1,0 +1,48 @@
+/* One line for each request: what was sent, what came back and what became of the order. */
+.requests {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requests li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.line {
+  flex: 1 1 100%;
+  font-size: 0.95rem;
+}
+
+.status-line small {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--soft);
+}
+
+.fate {
+  font-weight: 700;
+}
+
+.requests [data-order='deleted'] {
+  border-color: var(--two);
+}
+
+[data-order='deleted'] .fate {
+  color: var(--two);
+  animation: rise 0.45s var(--ease) both;
+}
+
+[data-order='still there'] .fate {
+  color: var(--three);
+  animation: rise 0.45s var(--ease) both;
+}

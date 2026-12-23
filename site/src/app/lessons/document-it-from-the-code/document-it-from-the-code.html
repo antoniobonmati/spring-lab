@@ -1,0 +1,138 @@
+<app-experiment
+  question="Which addresses does the document say can answer 404?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Another team wants to know what your API answers. <b>springdoc</b> writes an OpenAPI document
+      from your controllers, at <b>/v3/api-docs</b>.
+    </p>
+    <p>There is a list of products and one product. An unknown product gets a 404.</p>
+    <app-setting
+      legend="For an unknown product, the code"
+      name="variant"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+    @switch (way()) {
+      @case ('status') {
+        <figure>
+          <app-code-sample [code]="recording.status" mark="throw new ResponseStatusException(" />
+        </figure>
+      }
+      @case ('handler') {
+        <figure>
+          <app-code-sample [code]="recording.handler" mark="throw new NoSuchProduct();" />
+        </figure>
+        <figure>
+          <app-code-sample [code]="recording.advice" mark="@ResponseStatus(HttpStatus.NOT_FOUND)" />
+        </figure>
+      }
+      @case ('annotated') {
+        <figure>
+          <app-code-sample [code]="recording.annotated" mark='responseCode = "404"' />
+        </figure>
+      }
+    }
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <p class="title">The generated document</p>
+      @for (address of addresses(); track address.path) {
+        <div class="address">
+          <h3>
+            <code>GET {{ address.path }}</code>
+          </h3>
+          @if (address.statuses) {
+            <ul>
+              @for (status of address.statuses; track status) {
+                <li [attr.data-status]="status">{{ status }}</li>
+              }
+            </ul>
+          } @else {
+            <p>?</p>
+          }
+        </div>
+      }
+      @if (run(); as run) {
+        <p class="real">The real call: <code>GET /products/99</code> answers {{ run.unknown }}.</p>
+      }
+    </section>
+    <p class="note">
+      Recorded from the document of a running Spring Boot {{ recording.springBoot }} application.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the code and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>What adds the document, in pom.xml</figcaption>
+    <app-code-sample [code]="recording.dependency" mark="springdoc-openapi-starter-webmvc-api" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What you get for nothing</h3>
+    <p>
+      Every address and parameter, and the types of each answer: a product has an integer
+      <code>id</code> and a string <code>name</code>. These follow the code by themselves.
+    </p>
+  </section>
+
+  <section>
+    <h3>Words for the reader</h3>
+    <p>
+      <code>&#64;Operation(summary = "...")</code> names what an address is for, and the
+      <code>description</code> of <code>&#64;ApiResponse</code> says when a status comes.
+    </p>
+  </section>
+
+  <section>
+    <h3>Who may read it</h3>
+    <p>
+      The document lists every address you have. If only your team should see it, turn it off in
+      production with <code>springdoc.api-docs.enabled=false</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>When a README is enough</h3>
+    <p>
+      If the only client lives in the same repository, a few <code>curl</code> lines and your tests
+      may say all it needs.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add springdoc and make the document say that
+      <code>GET /books/&#123;id&#125;</code> answers 200 or 404.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl localhost:8080/v3/api-docs</code> shows <code>"404"</code> under
+    <code>/books/&#123;id&#125;</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>pom.xml</figcaption>
+      <app-code-sample [code]="recording.dependency" />
+    </figure>
+    <app-code-sample [code]="recording.bookController" mark='responseCode = "404"' />
+  </ng-container>
+</app-build-it>

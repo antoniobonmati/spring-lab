@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
-import springlab.schema.Database;
+import springlab.testing.Database;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {

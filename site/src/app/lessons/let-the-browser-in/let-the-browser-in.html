@@ -1,0 +1,123 @@
+<app-experiment
+  question="All three ask for the orders, with the password. Who gets them?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Your shop’s page, at <b>{{ recording.shop }}</b>, calls your API at another address. The
+      browser says “blocked by CORS”.
+    </p>
+    <p>
+      A page somewhere else and a script on somebody’s computer send the same request. All three
+      know the password.
+    </p>
+    <app-setting
+      legend="The API"
+      name="variant"
+      [options]="applications"
+      [value]="application()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      @for (caller of callers(); track caller.where) {
+        <div class="caller" [class.terminal]="!caller.page" [attr.data-gets]="caller.gets">
+          <h3 class="where">{{ caller.where }}</h3>
+          <div class="sent">
+            @for (line of caller.lines; track $index) {
+              <p>{{ line }}</p>
+            }
+          </div>
+        </div>
+      }
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. A test plays the two
+      pages and does what a browser does: ask first, and send only if the answer allows it.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the API and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The rules of the first two: a sign-in for everything</figcaption>
+    <app-code-sample [code]="recording.signInOnly" mark=".anyRequest().authenticated()" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Without Spring Security</h3>
+    <p>
+      In an application with no security filters, <code>&#64;CrossOrigin</code> is all it takes: it
+      answers the browser’s first question too.
+    </p>
+  </section>
+
+  <section>
+    <h3>The name matters</h3>
+    <p>
+      The bean must be called <code>corsConfigurationSource</code>. Under another name,
+      <code>http.cors()</code> does not use it, and nothing says so.
+    </p>
+  </section>
+
+  <section>
+    <h3>What an origin is</h3>
+    <p>
+      The scheme, the host and the port, together. <code>http://shop.example</code> is not
+      <code>https://shop.example</code>, and is refused.
+    </p>
+  </section>
+
+  <section>
+    <h3>Some requests are not asked about</h3>
+    <p>
+      A plain <code>GET</code> is sent straight away. With no CORS rules, your method runs and the
+      browser only keeps the answer from the page. So CORS does not stop requests: the sign-in and
+      CSRF protection do.
+    </p>
+  </section>
+
+  <section>
+    <h3>Name who may call</h3>
+    <p>
+      <code>"*"</code> allows every origin. Spring refuses it together with cookies and other
+      credentials of the browser. List your own front ends.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, with Spring Security, let a front end at
+      <code>http://localhost:4200</code> read <code>GET /books</code>, and nobody else’s page.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code
+      >curl -i -X OPTIONS localhost:8080/books -H "Origin: http://localhost:4200" -H
+      "Access-Control-Request-Method: GET"</code
+    >
+    answers 200 with <code>Access-Control-Allow-Origin</code>, and with another origin 403.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.bookRules" mark="http://localhost:4200" />
+  </ng-container>
+</app-build-it>

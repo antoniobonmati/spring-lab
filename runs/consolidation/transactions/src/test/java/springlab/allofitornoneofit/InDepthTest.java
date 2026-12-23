@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import springlab.allofitornoneofit.AllOfItOrNoneOfItTest.Account;
-import springlab.transactions.Database;
+import springlab.testing.Database;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {

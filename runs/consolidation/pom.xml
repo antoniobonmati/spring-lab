@@ -10,9 +10,12 @@
 	<artifactId>consolidation</artifactId>
 	<packaging>pom</packaging>
 	<modules>
+		<module>testing</module>
 		<module>schema</module>
 		<module>relations</module>
 		<module>transactions</module>
+		<module>api-design</module>
+		<module>security</module>
 	</modules>
 	<dependencies>
 		<dependency>

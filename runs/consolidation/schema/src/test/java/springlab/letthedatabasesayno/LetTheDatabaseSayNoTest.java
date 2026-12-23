@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import springlab.Recording;
-import springlab.schema.Database;
-import springlab.schema.Database.Script;
+import springlab.testing.Database;
+import springlab.testing.Database.Script;
 
 /** Sends the same sign-up twice at the same moment to each version, and records what happened. */
 class LetTheDatabaseSayNoTest {
@@ -76,7 +76,7 @@ class LetTheDatabaseSayNoTest {
         Database database = Database.empty();
         var builder = new SpringApplicationBuilder(SignUpApp.class, SignUpController.class, signUp);
         if (more.length > 0) builder.sources(more);
-        try (var app = builder.run(database.settings(folders.toArray(String[]::new)))) {
+        try (var app = builder.run(database.connection(folders.toArray(String[]::new)))) {
             String root = "http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port");
             return twice(database, "account", URI.create(root + "/accounts?email=" + EMAIL));
         }

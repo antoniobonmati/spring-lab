@@ -7,7 +7,7 @@ import static springlab.changeatablethathasdata.ChangeATableThatHasDataTest.with
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
-import springlab.schema.Database;
+import springlab.testing.Database;
 
 /** Proves what the lesson's "In depth" says. */
 class InDepthTest {

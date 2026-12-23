@@ -22,9 +22,9 @@ import org.springframework.core.PriorityOrdered;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 import springlab.Recording;
-import springlab.relations.Database;
-import springlab.relations.SqlLog;
-import springlab.relations.SqlLog.Event;
+import springlab.testing.Database;
+import springlab.testing.SqlLog;
+import springlab.testing.SqlLog.Event;
 
 /** Counts the lines of one order from four places, and records the SQL and the transaction. */
 class OneToManyTest {

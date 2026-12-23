@@ -125,18 +125,34 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'names-for-resources',
               title: 'Names for resources',
+              load: () =>
+                import('../lessons/names-for-resources/names-for-resources').then(
+                  (m) => m.NamesForResources,
+                ),
             },
             {
               slug: 'one-page-at-a-time',
               title: 'One page at a time',
+              load: () =>
+                import('../lessons/one-page-at-a-time/one-page-at-a-time').then(
+                  (m) => m.OnePageAtATime,
+                ),
             },
             {
               slug: 'change-it-without-breaking-it',
               title: 'Change it without breaking it',
+              load: () =>
+                import('../lessons/change-it-without-breaking-it/change-it-without-breaking-it').then(
+                  (m) => m.ChangeItWithoutBreakingIt,
+                ),
             },
             {
               slug: 'document-it-from-the-code',
               title: 'Document it from the code',
+              load: () =>
+                import('../lessons/document-it-from-the-code/document-it-from-the-code').then(
+                  (m) => m.DocumentItFromTheCode,
+                ),
             },
           ],
         },
@@ -148,22 +164,42 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'every-request-passes-a-filter',
               title: 'Every request passes a filter',
+              load: () =>
+                import('../lessons/every-request-passes-a-filter/every-request-passes-a-filter').then(
+                  (m) => m.EveryRequestPassesAFilter,
+                ),
             },
             {
               slug: 'passwords-you-cannot-read-back',
               title: 'Passwords you cannot read back',
+              load: () =>
+                import('../lessons/passwords-you-cannot-read-back/passwords-you-cannot-read-back').then(
+                  (m) => m.PasswordsYouCannotReadBack,
+                ),
             },
             {
               slug: 'sign-in-with-a-session',
               title: 'Sign in with a session',
+              load: () =>
+                import('../lessons/sign-in-with-a-session/sign-in-with-a-session').then(
+                  (m) => m.SignInWithASession,
+                ),
             },
             {
               slug: 'only-the-owner-may-edit',
               title: 'Only the owner may edit',
+              load: () =>
+                import('../lessons/only-the-owner-may-edit/only-the-owner-may-edit').then(
+                  (m) => m.OnlyTheOwnerMayEdit,
+                ),
             },
             {
               slug: 'let-the-browser-in',
               title: 'Let the browser in',
+              load: () =>
+                import('../lessons/let-the-browser-in/let-the-browser-in').then(
+                  (m) => m.LetTheBrowserIn,
+                ),
             },
           ],
         },

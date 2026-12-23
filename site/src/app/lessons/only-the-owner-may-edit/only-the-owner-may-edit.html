@@ -1,0 +1,120 @@
+<app-experiment
+  question="Ben sends a new text for Ana’s note. What does he get?"
+  [choices]="statuses"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A notes application has two users, each with a note. Every request needs a sign-in, which is
+      what Spring Boot does by default.
+    </p>
+    <p>Ben is signed in. He sends <b>PUT /notes/1</b>, and note 1 is Ana’s.</p>
+    <app-setting
+      legend="The method"
+      name="variant"
+      [options]="methods"
+      [value]="method()"
+      (valueChange)="choose($event)"
+    />
+    @if (method() === 'signedIn') {
+      <figure>
+        <app-code-sample [code]="recording.anyone" mark="notes.edit(id, text);" />
+      </figure>
+    } @else {
+      <figure>
+        <app-code-sample [code]="recording.ownerOnly" mark="@PreAuthorize" />
+      </figure>
+    }
+    @if (method() === 'enabled') {
+      <figure>
+        <app-code-sample [code]="recording.methodSecurity" mark="@EnableMethodSecurity" />
+      </figure>
+    }
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <ol class="timeline">
+        @for (moment of timeline(); track $index) {
+          <li [attr.data-status]="moment.status">
+            <p class="request">{{ moment.request }}</p>
+            <p class="text">{{ moment.text === null ? '?' : '“' + moment.text + '”' }}</p>
+          </li>
+        }
+      </ol>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. Under each request is
+      the text of Ana’s note after it.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the method and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The notes, which know their owners</figcaption>
+    <app-code-sample [code]="recording.notes" mark="public boolean isOwner(long id, String name)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Test what must fail</h3>
+    <p>
+      Ana could edit her note in all three. A test that only checks that passes with no protection
+      at all. Write the one where Ben is refused.
+    </p>
+  </section>
+
+  <section>
+    <h3>On a service too</h3>
+    <p>
+      <code>&#64;PreAuthorize</code> on a service method guards it whoever calls it. As with
+      <code>&#64;Transactional</code>, a call from inside the same class skips it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Letting an administrator in</h3>
+    <p>
+      The expression can say both:
+      <code>hasRole('ADMIN') or &#64;notes.isOwner(#id, authentication.name)</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>Or ask only for your own</h3>
+    <p>
+      A query by id <em>and</em> owner finds nothing for Ben, so you answer 404 and do not even say
+      that the note exists. It is also what a list needs: this check looks at one note.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give two users a draft each and let only its owner read
+      <code>GET /drafts/1</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Start with <code>--ana.password=</code> and <code>--ben.password=</code> and passwords of your
+    own. <code>curl -u ana:… localhost:8080/drafts/1</code> answers 200, and the same as
+    <code>ben</code> answers 403.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.buildDraftSecurity" mark="@EnableMethodSecurity" />
+    <app-code-sample [code]="recording.buildDrafts" />
+    <app-code-sample [code]="recording.buildDraftController" mark="@PreAuthorize" />
+  </ng-container>
+</app-build-it>

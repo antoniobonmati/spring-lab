@@ -1,0 +1,54 @@
+/* The life of one note: each request on a line down, with the text it left. */
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 20px 24px;
+  border-left: 3px solid var(--line);
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -10px;
+  width: 11px;
+  height: 11px;
+  border: 3px solid var(--control);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.request {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.text {
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 4px 16px 4px 4px;
+  overflow-wrap: anywhere;
+}
+
+[data-status] .request,
+[data-status] .text {
+  animation: rise 0.45s var(--ease) both;
+}
+
+[data-status='200'] .request {
+  color: var(--three);
+}
+
+[data-status='403'] .request {
+  color: var(--two);
+}

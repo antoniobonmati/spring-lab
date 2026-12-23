@@ -1,0 +1,50 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "renamed" : {
+      "properties" : [ ],
+      "oldApp" : {
+        "version" : null,
+        "status" : 200,
+        "body" : "[{\"id\":1,\"title\":\"Mug\",\"price\":10},{\"id\":2,\"title\":\"Teapot\",\"price\":25}]"
+      },
+      "newApp" : {
+        "version" : "2",
+        "status" : 200,
+        "body" : "[{\"id\":1,\"title\":\"Mug\",\"price\":10},{\"id\":2,\"title\":\"Teapot\",\"price\":25}]"
+      }
+    },
+    "versioned" : {
+      "properties" : [ "spring.mvc.apiversion.use.header=API-Version" ],
+      "oldApp" : {
+        "version" : null,
+        "status" : 400,
+        "body" : null
+      },
+      "newApp" : {
+        "version" : "2",
+        "status" : 200,
+        "body" : "[{\"id\":1,\"title\":\"Mug\",\"price\":10},{\"id\":2,\"title\":\"Teapot\",\"price\":25}]"
+      }
+    },
+    "defaulted" : {
+      "properties" : [ "spring.mvc.apiversion.use.header=API-Version", "spring.mvc.apiversion.default=1" ],
+      "oldApp" : {
+        "version" : null,
+        "status" : 200,
+        "body" : "[{\"id\":1,\"name\":\"Mug\",\"price\":10},{\"id\":2,\"name\":\"Teapot\",\"price\":25}]"
+      },
+      "newApp" : {
+        "version" : "2",
+        "status" : 200,
+        "body" : "[{\"id\":1,\"title\":\"Mug\",\"price\":10},{\"id\":2,\"title\":\"Teapot\",\"price\":25}]"
+      }
+    }
+  },
+  "renamed" : "@RestController\npublic class Renamed {\n\n    @GetMapping(\"/products\")\n    List<ProductV2> products() {\n        return List.of(new ProductV2(1, \"Mug\", 10), new ProductV2(2, \"Teapot\", 25));\n    }\n}",
+  "versioned" : "@RestController\n@RequestMapping(\"/products\")\npublic class Versioned {\n\n    @GetMapping(version = \"1\")\n    List<ProductV1> oldProducts() {\n        return List.of(new ProductV1(1, \"Mug\", 10), new ProductV1(2, \"Teapot\", 25));\n    }\n\n    @GetMapping(version = \"2\")\n    List<ProductV2> products() {\n        return List.of(new ProductV2(1, \"Mug\", 10), new ProductV2(2, \"Teapot\", 25));\n    }\n}",
+  "v1" : "/** What the apps already installed read. */\npublic record ProductV1(long id, String name, int price) {}",
+  "v2" : "/** The new shape: \"name\" became \"title\". */\npublic record ProductV2(long id, String title, int price) {}",
+  "properties" : "spring.mvc.apiversion.use.header=API-Version\nspring.mvc.apiversion.default=1",
+  "bookController" : "@RestController\n@RequestMapping(\"/books/1\")\npublic class BookController {\n\n    record OneAuthor(String title, String author) {}\n\n    record ManyAuthors(String title, List<String> authors) {}\n\n    @GetMapping(version = \"1\")\n    OneAuthor oldBook() {\n        return new OneAuthor(\"Dune\", \"Frank Herbert\");\n    }\n\n    @GetMapping(version = \"2\")\n    ManyAuthors book() {\n        return new ManyAuthors(\"Dune\", List.of(\"Frank Herbert\"));\n    }\n}"
+}

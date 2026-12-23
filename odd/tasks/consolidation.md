@@ -64,8 +64,8 @@ The visitor finished First steps, or can already build an API with a database an
 - [x] C1 A schema that grows (3 lessons): migrations with Flyway, and constraints.
 - [x] C2 Related data (4): relations, and how many queries they cost.
 - [x] C3 Transactions (4): all or nothing, what rolls back, where it begins, two editors.
-- [ ] C4 API design (4): names, pages, versions, documentation.
-- [ ] C5 Security (5): filters, passwords, sessions, ownership, CORS.
+- [x] C4 API design (4): names, pages, versions, documentation.
+- [x] C5 Security (5): filters, passwords, sessions, ownership, CORS.
 - [ ] C6 Other services (3): call, time out, retry.
 - [ ] C7 Best practices (4): packages, names, who may call what, logs.
 - [ ] C8 Tests you trust (4): slices, a real database, who may enter, clean data.
@@ -78,3 +78,5 @@ The visitor finished First steps, or can already build an API with a database an
 - C1: three lessons in `runs/consolidation/schema/`, on `postgres:17.12-alpine`; `./mvnw test` now needs Docker.
 - C2: four lessons in `runs/consolidation/relations/` (JPA on PostgreSQL); each records the real SQL Hibernate sent.
 - C3: four lessons in `runs/consolidation/transactions/`; transaction begin, commit and rollback are recorded with a `TransactionExecutionListener`.
+- C4: four lessons in `runs/consolidation/api-design/`; springdoc 3.3.0 is built on Spring Boot 4.2. `Database` and `SqlLog` moved to `runs/consolidation/testing/`.
+- C5: five lessons in `runs/consolidation/security/`. Every account and password is made up by the test, and only the shape of a hash or session id is recorded.
