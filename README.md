@@ -103,6 +103,8 @@ site/                      Angular static site
       code-behind          "The code behind it": the samples, under any "intro" paragraphs
       deep-dive            "In depth": sections in two columns, one on phones
       build-it             "Now build it": the task, and the solution in a <details>
+      db-table             a database table with its rows
+      test-run             what a run of the visitor's tests printed
       lesson.css           styles of the words around a run, captioned code and start status
     lessons/               one folder for each written lesson, with its recording.json
     not-found-page.ts
