@@ -1,0 +1,158 @@
+<app-experiment
+  question="Does the application start?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>OrderService</b> needs <b>InvoiceService</b>, and InvoiceService needs OrderService. Choose
+      how they ask, and whether circular references are allowed. Then predict.
+    </p>
+    <app-setting
+      legend="The two ask for each other"
+      name="wiring"
+      [options]="wirings"
+      [value]="wiring()"
+      (valueChange)="chooseWiring($event)"
+    />
+    <app-setting
+      legend="spring.main.allow-circular-references"
+      name="setting"
+      [options]="settings"
+      [value]="allowed()"
+      (valueChange)="chooseAllowed($event)"
+    />
+  </div>
+
+  <div stage>
+    <div class="graph">
+      <p class="node order">OrderService</p>
+      <p class="need">↓ {{ needs()[0] }}</p>
+      <p class="need">↑ {{ needs()[1] }}</p>
+      <p class="node invoice">InvoiceService</p>
+    </div>
+    <section aria-label="What happened" class="starts">
+      @for (item of starts(); track item.first) {
+        <div class="start">
+          <h3>{{ item.first }} created first</h3>
+          <ol>
+            @for (step of item.steps; track $index) {
+              <li class="step" [attr.data-bean]="step.bean" [style.--turn]="$index">
+                {{ step.text }}
+              </li>
+            }
+          </ol>
+          @if (item.start; as start) {
+            <p class="end" [class.failed]="!start.started">
+              {{ start.started ? 'Starts' : 'Does not start' }}
+            </p>
+            @if (start.error) {
+              <p class="failure">{{ start.error }}</p>
+            }
+          }
+        </div>
+      }
+    </section>
+    <p class="note">Recorded from real startups of Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.answer) {
+          Right: {{ result.answer.replace('It', 'it') }}.
+        } @else {
+          You said {{ result.guess.replace('It', 'it') }}. In fact,
+          {{ result.answer.replace('It', 'it') }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the setup and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="code().order" [mark]="marks()[0]" />
+  <app-code-sample [code]="code().invoice" [mark]="marks()[1]" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Who decides which is first?</h3>
+    <p>
+      Spring creates singletons one after another, in the order their definitions were registered.
+      With component scanning that is the order the classes were found in, which nothing in these
+      two classes states. A cycle that starts today can fail after a change that has nothing to do
+      with it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Spring says yes, Spring Boot says no</h3>
+    <p>
+      A plain <code>AnnotationConfigApplicationContext</code> allows circular references. Spring
+      Boot turns them off unless you set
+      <code class="setting">spring.main.allow-circular-references</code>. Turning it on keeps the
+      cycle; it only lets Spring hand out a half-made object.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Lazy gives a stand-in</h3>
+    <p>
+      With <code>&#64;Lazy</code> on a constructor parameter Spring injects a proxy at once, and
+      looks for the real bean when you first call it. Call it inside the constructor and the cycle
+      is back.
+    </p>
+  </section>
+
+  <section>
+    <h3>ObjectProvider says it openly</h3>
+    <p>
+      Take an <code>ObjectProvider&lt;InvoiceService&gt;</code> and call
+      <code>getObject()</code> when you need it. No proxy and no setting, and the code shows that
+      the bean is fetched later.
+    </p>
+  </section>
+
+  <section>
+    <h3>Read the report</h3>
+    <p>
+      Spring Boot turns the exception into a report that says the beans in the application context
+      form a cycle, and draws the chain of beans. Start from that drawing.
+    </p>
+  </section>
+
+  <section>
+    <h3>The better fix</h3>
+    <p>
+      A cycle usually means that something is in the wrong class. Move what both services need into
+      a third bean that needs neither, and there is no order left to depend on.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot web project, write an <code>OrderService</code> and an
+      <code>InvoiceService</code> that each take the other in the constructor. A controller answers
+      <code>/orders/1/invoice</code> through the order service, which asks the invoice service,
+      which asks the order service to describe the order.
+    </p>
+    <p><b>Step 1:</b> start the application and read why it stops.</p>
+    <p><b>Step 2:</b> make it start by adding one annotation, with no setting.</p>
+  </ng-container>
+  <ng-container done-when>
+    Step 1 stops with a report that says the beans form a cycle. After step 2,
+    <code>/orders/1/invoice</code> answers <code>Invoice for order 1</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="lazyOrderCode" mark="@Lazy " />
+    <app-code-sample [code]="lazyInvoiceCode" />
+    <app-code-sample [code]="orderControllerCode" />
+    <p>Step 1 is this code without the marked annotation.</p>
+  </ng-container>
+</app-build-it>

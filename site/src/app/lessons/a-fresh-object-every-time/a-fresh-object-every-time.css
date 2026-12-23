@@ -1,0 +1,104 @@
+.stand-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.stand-in code {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* The two calls of write(), each with the objects it went to. */
+.writes {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.write {
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+h4 {
+  margin: 0;
+  color: var(--c);
+  font-size: 1.05rem;
+}
+
+.drafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.draft {
+  --c: var(--one);
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 2px solid var(--c);
+  border-radius: 12px;
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--turn) * 0.2s);
+}
+
+/* One colour for each object in a write; the number says the same without it. */
+.draft:nth-child(2) {
+  --c: var(--two);
+}
+
+.draft:nth-child(3) {
+  --c: var(--three);
+}
+
+.draft li {
+  font:
+    14px/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.draft p {
+  font-weight: 700;
+}
+
+.empty {
+  color: var(--two);
+}
+
+.returns {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+output {
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

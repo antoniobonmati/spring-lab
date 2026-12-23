@@ -24,18 +24,34 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'born-used-destroyed',
               title: 'Born, used, destroyed',
+              load: () =>
+                import('../lessons/born-used-destroyed/born-used-destroyed').then(
+                  (m) => m.BornUsedDestroyed,
+                ),
             },
             {
               slug: 'two-beans-of-one-type',
               title: 'Two beans of one type',
+              load: () =>
+                import('../lessons/two-beans-of-one-type/two-beans-of-one-type').then(
+                  (m) => m.TwoBeansOfOneType,
+                ),
             },
             {
               slug: 'beans-that-need-each-other',
               title: 'Beans that need each other',
+              load: () =>
+                import('../lessons/beans-that-need-each-other/beans-that-need-each-other').then(
+                  (m) => m.BeansThatNeedEachOther,
+                ),
             },
             {
               slug: 'a-fresh-object-every-time',
               title: 'A fresh object every time',
+              load: () =>
+                import('../lessons/a-fresh-object-every-time/a-fresh-object-every-time').then(
+                  (m) => m.AFreshObjectEveryTime,
+                ),
             },
           ],
         },

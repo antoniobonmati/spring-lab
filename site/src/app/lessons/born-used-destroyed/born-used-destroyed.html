@@ -1,0 +1,152 @@
+<app-experiment
+  question="The application stops. What does Spring call?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>MailClient</b> comes from a library. It has no annotation and no interface, but it does
+      have <code>close()</code>, <code>shutdown()</code> and <code>stop()</code>. The application
+      starts, sends one mail and stops. Choose how the client is declared, then predict.
+    </p>
+    <app-setting
+      legend="MailClient is declared with"
+      name="declaration"
+      [options]="declarations"
+      [value]="declaration()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <ol class="life">
+        @for (moment of life(); track moment.name) {
+          <li [class]="moment.name" [style.--turn]="$index">
+            <h3>{{ moment.title }}</h3>
+            <p class="when">{{ moment.when }}</p>
+            <ul>
+              @for (call of moment.calls; track call) {
+                <li class="call" [class.done]="result()">{{ call }}</li>
+              }
+            </ul>
+          </li>
+        }
+      </ol>
+      <div class="never">
+        <h3>Never called</h3>
+        <ul>
+          @for (method of never(); track method) {
+            <li class="call">{{ method }}</li>
+          }
+        </ul>
+      </div>
+    </section>
+    <p class="note">Recorded from a real start and stop of Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.answer) {
+          Right: {{ result.answer }}.
+        } @else {
+          You said {{ result.guess }}. Spring called {{ result.answer }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now declare it another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="configCode()" [mark]="line()" />
+  <app-code-sample [code]="clientCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Every callback, in order</h3>
+    <p>
+      A bean can ask to be called in three ways at each end. Ask for all of them and Spring runs
+      them like this.
+    </p>
+    <app-code-sample
+      [code]="callbacks.config"
+      [mark]="'destroyMethod = &quot;destroyMethod&quot;'"
+    />
+    <ol>
+      @for (call of callbacks.starting; track call) {
+        <li>
+          <code>{{ call }}</code>
+        </li>
+      }
+      @for (call of callbacks.stopping; track call) {
+        <li>
+          <code>{{ call }}</code>
+        </li>
+      }
+    </ol>
+    <p>The last {{ callbacks.stopping.length }} run when the application stops.</p>
+  </section>
+
+  <section>
+    <h3>What “(inferred)” looks for</h3>
+    <p>
+      A public method with no parameters called <code>close</code>. Only if there is none,
+      <code>shutdown</code>. Spring looks at the object the <code>@Bean</code> method returns, not
+      at who created it. An <code>ExecutorService</code> is the exception: it gets
+      <code>shutdown()</code>, which does not wait for its tasks as <code>close()</code> would.
+    </p>
+  </section>
+
+  <section>
+    <h3>It can close what is not yours</h3>
+    <p>
+      Return a client or a pool that other code still uses, and Spring closes it anyway when this
+      application stops. Write <code>destroyMethod = ""</code> on that method, or name the method
+      you do want.
+    </p>
+  </section>
+
+  <section>
+    <h3>Stopping comes before destroying</h3>
+    <p>
+      Beans that implement <code>SmartLifecycle</code> are stopped first, while every bean is still
+      alive. Then the destroy callbacks run, and a bean is destroyed before the beans it needs.
+    </p>
+  </section>
+
+  <section>
+    <h3>Nothing runs unless the context closes</h3>
+    <p>
+      Spring Boot registers a JVM shutdown hook that closes the context. It is on by default, as
+      <code>spring.main.register-shutdown-hook</code>.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot web project, write a <code>ReportFile</code> class with a public
+      <code>close()</code> that prints <code>closed</code>. Give it no annotation and no interface.
+    </p>
+    <p>
+      <b>Step 1:</b> return it from a <code>@Bean</code> method, start the application and stop it
+      with Ctrl+C.
+    </p>
+    <p><b>Step 2:</b> change one line so Spring leaves it open.</p>
+  </ng-container>
+  <ng-container done-when>
+    Step 1 prints <code>closed</code> as the application stops, and step 2 stops without printing
+    it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="reportFileCode" />
+    <app-code-sample [code]="reportConfigCode" [mark]="'@Bean(destroyMethod = &quot;&quot;)'" />
+    <p>Step 1 is this code with a plain <code>&#64;Bean</code>.</p>
+  </ng-container>
+</app-build-it>

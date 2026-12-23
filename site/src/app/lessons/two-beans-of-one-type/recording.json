@@ -1,0 +1,40 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "plain-stripe" : {
+      "chosen" : "stripe",
+      "error" : null
+    },
+    "plain-gateway" : {
+      "chosen" : null,
+      "error" : "No qualifying bean of type 'springlab.twobeansofonetype.PaymentGateway' available: expected single matching bean but found 2: stripe,paypal"
+    },
+    "plain-qualifier" : {
+      "chosen" : "stripe",
+      "error" : null
+    },
+    "primary-stripe" : {
+      "chosen" : "paypal",
+      "error" : null
+    },
+    "primary-gateway" : {
+      "chosen" : "paypal",
+      "error" : null
+    },
+    "primary-qualifier" : {
+      "chosen" : "stripe",
+      "error" : null
+    }
+  },
+  "gateways" : {
+    "plain" : "@Configuration\npublic class Gateways {\n\n    @Bean\n    PaymentGateway stripe() {\n        return new Gateway(\"stripe\");\n    }\n\n    @Bean\n    PaymentGateway paypal() {\n        return new Gateway(\"paypal\");\n    }\n}",
+    "primary" : "@Configuration\npublic class GatewaysWithPrimary {\n\n    @Bean\n    PaymentGateway stripe() {\n        return new Gateway(\"stripe\");\n    }\n\n    @Bean\n    @Primary\n    PaymentGateway paypal() {\n        return new Gateway(\"paypal\");\n    }\n}"
+  },
+  "checkouts" : {
+    "stripe" : "public class NamedCheckout implements Checkout {\n\n    private final PaymentGateway gateway;\n\n    NamedCheckout(PaymentGateway stripe) {\n        this.gateway = stripe;\n    }\n\n    @Override\n    public PaymentGateway gateway() {\n        return gateway;\n    }\n}",
+    "gateway" : "public class PlainCheckout implements Checkout {\n\n    private final PaymentGateway gateway;\n\n    PlainCheckout(PaymentGateway gateway) {\n        this.gateway = gateway;\n    }\n\n    @Override\n    public PaymentGateway gateway() {\n        return gateway;\n    }\n}",
+    "qualifier" : "public class QualifiedCheckout implements Checkout {\n\n    private final PaymentGateway gateway;\n\n    QualifiedCheckout(@Qualifier(\"stripe\") PaymentGateway gateway) {\n        this.gateway = gateway;\n    }\n\n    @Override\n    public PaymentGateway gateway() {\n        return gateway;\n    }\n}"
+  },
+  "greeters" : "@Configuration\npublic class Greeters {\n\n    @Bean\n    @Primary\n    Greeter english() {\n        return () -> \"Hello\";\n    }\n\n    @Bean\n    Greeter spanish() {\n        return () -> \"Hola\";\n    }\n}",
+  "greetController" : "@RestController\npublic class GreetController {\n\n    private final Greeter greeter;\n\n    GreetController(@Qualifier(\"spanish\") Greeter spanish) {\n        this.greeter = spanish;\n    }\n\n    @GetMapping(\"/greet\")\n    String greet() {\n        return greeter.greet();\n    }\n}"
+}
