@@ -1,0 +1,115 @@
+/* Who needs whom: two beans, and how each asks for the other. */
+.graph {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  max-width: 24rem;
+  margin: 0 auto 20px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.node {
+  grid-column: 1 / -1;
+  padding: 10px;
+  border: 2px solid var(--c);
+  border-radius: 14px;
+  color: var(--c);
+}
+
+.order {
+  --c: var(--one);
+}
+
+.invoice {
+  --c: var(--two);
+}
+
+.need {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+/* One startup for each bean that can be created first. */
+.starts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.start {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+h3 {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: 6px 10px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.step[data-bean$='Service'] {
+  border-style: solid;
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--turn) * 0.3s);
+}
+
+.step[data-bean='OrderService'] {
+  border-color: var(--one);
+}
+
+.step[data-bean='InvoiceService'] {
+  border-color: var(--two);
+}
+
+.end {
+  color: var(--three);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.end.failed {
+  color: var(--two);
+}
+
+.failure {
+  color: var(--soft);
+  font:
+    13px/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+/* A property name reads better whole, and wraps only where it must. */
+.setting {
+  overflow-wrap: anywhere;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

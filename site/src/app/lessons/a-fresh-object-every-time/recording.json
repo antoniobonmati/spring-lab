@@ -1,0 +1,32 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "proxy" : {
+      "standIn" : "Draft$$SpringCGLIB",
+      "madeAtStartup" : 0,
+      "returned" : [ 0, 0 ],
+      "drafts" : [ [ "add(\"tea\")" ], [ "add(\"cake\")" ], [ "size()" ], [ "add(\"tea\")" ], [ "add(\"cake\")" ], [ "size()" ] ],
+      "declaration" : "@Configuration\npublic class ProxiedDraft {\n\n    @Bean\n    @Scope(value = \"prototype\", proxyMode = ScopedProxyMode.TARGET_CLASS)\n    Draft draft(Journal journal) {\n        return new Draft(journal);\n    }\n}",
+      "desk" : "public class ProxyDesk implements Desk {\n\n    private final Draft draft;\n\n    ProxyDesk(Draft draft) {\n        this.draft = draft;\n    }\n\n    @Override\n    public int write() {\n        draft.add(\"tea\");\n        draft.add(\"cake\");\n        return draft.size();\n    }\n}"
+    },
+    "provider" : {
+      "standIn" : "DependencyObjectProvider",
+      "madeAtStartup" : 0,
+      "returned" : [ 2, 2 ],
+      "drafts" : [ [ "add(\"tea\")", "add(\"cake\")", "size()" ], [ "add(\"tea\")", "add(\"cake\")", "size()" ] ],
+      "declaration" : "@Configuration\npublic class PrototypeDraft {\n\n    @Bean\n    @Scope(\"prototype\")\n    Draft draft(Journal journal) {\n        return new Draft(journal);\n    }\n}",
+      "desk" : "public class ProviderDesk implements Desk {\n\n    private final ObjectProvider<Draft> drafts;\n\n    ProviderDesk(ObjectProvider<Draft> drafts) {\n        this.drafts = drafts;\n    }\n\n    @Override\n    public int write() {\n        Draft draft = drafts.getObject();\n        draft.add(\"tea\");\n        draft.add(\"cake\");\n        return draft.size();\n    }\n}"
+    },
+    "lookup" : {
+      "standIn" : "LookupDesk$$SpringCGLIB",
+      "madeAtStartup" : 0,
+      "returned" : [ 2, 2 ],
+      "drafts" : [ [ "add(\"tea\")", "add(\"cake\")", "size()" ], [ "add(\"tea\")", "add(\"cake\")", "size()" ] ],
+      "declaration" : "@Configuration\npublic class PrototypeDraft {\n\n    @Bean\n    @Scope(\"prototype\")\n    Draft draft(Journal journal) {\n        return new Draft(journal);\n    }\n}",
+      "desk" : "public abstract class LookupDesk implements Desk {\n\n    @Lookup\n    abstract Draft newDraft();\n\n    @Override\n    public int write() {\n        Draft draft = newDraft();\n        draft.add(\"tea\");\n        draft.add(\"cake\");\n        return draft.size();\n    }\n}"
+    }
+  },
+  "draft" : "public class Draft {\n\n    private final Journal journal;\n    private final int number;\n    private final List<String> lines = new ArrayList<>();\n\n    public Draft(Journal journal) {\n        this.journal = journal;\n        this.number = journal.newDraft();\n    }\n\n    public void add(String line) {\n        journal.note(number, \"add(\\\"\" + line + \"\\\")\");\n        lines.add(line);\n    }\n\n    public int size() {\n        journal.note(number, \"size()\");\n        return lines.size();\n    }\n}",
+  "note" : "@Component\n@Scope(\"prototype\")\npublic class Note {\n\n    private final List<String> lines = new ArrayList<>();\n\n    public void add(String line) {\n        lines.add(line);\n    }\n\n    public int size() {\n        return lines.size();\n    }\n}",
+  "noteController" : "@RestController\npublic class NoteController {\n\n    private final ObjectProvider<Note> notes;\n\n    NoteController(ObjectProvider<Note> notes) {\n        this.notes = notes;\n    }\n\n    @GetMapping(\"/note\")\n    int write() {\n        Note note = notes.getObject();\n        note.add(\"tea\");\n        note.add(\"cake\");\n        return note.size();\n    }\n}"
+}

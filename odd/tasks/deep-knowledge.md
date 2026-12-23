@@ -58,7 +58,7 @@ The visitor ships Spring applications and wants to know why they do what they do
 
 ## Tasks
 
-- [ ] D1 Beans and scopes (5 lessons; the first is the guide and is written): life of a bean, two of one type, cycles, fresh objects.
+- [x] D1 Beans and scopes (5 lessons; the first is the guide and is written): life of a bean, two of one type, cycles, fresh objects.
 - [ ] D2 Auto-configuration (4): why a bean is there, how yours wins, your own starter.
 - [ ] D3 Proxies (4): self-invocation, what wraps a bean, aspects, limits.
 - [ ] D4 Persistence context (4): dirty checking, identity, lazy loading, batches.
@@ -72,3 +72,4 @@ The visitor ships Spring applications and wants to know why they do what they do
 ## Log
 
 - L1: Created from `odd/tasks/spring-lab.md`, S12 and S13.
+- L2: D1 written: lessons 2-5 of Beans and scopes, recorded from Spring Boot 4.2.0. New shared pieces: `lesson/setting.ts`, `code-behind.ts`, `deep-dive.ts`, `lesson.css`. Checked against bytecode (no source jars installed). In Spring 7.1 an `@Async` bean in a permitted cycle no longer fails, so no lesson says it does.

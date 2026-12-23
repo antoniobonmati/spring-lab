@@ -1,0 +1,29 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "bean" : {
+      "running" : [ "constructor", "send()" ],
+      "stopping" : [ "close()" ],
+      "config" : "@Configuration\npublic class DeclaredWithBean {\n\n    @Bean\n    MailClient mailClient(Calls calls) {\n        return new MailClient(calls);\n    }\n}"
+    },
+    "keptOpen" : {
+      "running" : [ "constructor", "send()" ],
+      "stopping" : [ ],
+      "config" : "@Configuration\npublic class KeptOpen {\n\n    @Bean(destroyMethod = \"\")\n    MailClient mailClient(Calls calls) {\n        return new MailClient(calls);\n    }\n}"
+    },
+    "imported" : {
+      "running" : [ "constructor", "send()" ],
+      "stopping" : [ ],
+      "config" : "@Configuration\n@Import(MailClient.class)\npublic class DeclaredWithImport {}"
+    }
+  },
+  "client" : "/** From a library: nothing of Spring in it. */\npublic class MailClient {\n\n    private final Calls calls;\n\n    public MailClient(Calls calls) {\n        this.calls = calls;\n        calls.add(\"constructor\");\n    }\n\n    public void send(String text) {\n        calls.add(\"send()\");\n    }\n\n    public void close() {\n        calls.add(\"close()\");\n    }\n\n    public void shutdown() {\n        calls.add(\"shutdown()\");\n    }\n\n    public void stop() {\n        calls.add(\"stop()\");\n    }\n}",
+  "callbacks" : {
+    "starting" : [ "constructor", "setBeanName()", "@PostConstruct", "afterPropertiesSet()", "initMethod" ],
+    "stopping" : [ "@PreDestroy", "destroy()", "destroyMethod" ],
+    "code" : "public class EveryCallback implements BeanNameAware, InitializingBean, DisposableBean {\n\n    private final Calls calls;\n\n    EveryCallback(Calls calls) {\n        this.calls = calls;\n        calls.add(\"constructor\");\n    }\n\n    @Override\n    public void setBeanName(String name) {\n        calls.add(\"setBeanName()\");\n    }\n\n    @PostConstruct\n    void postConstruct() {\n        calls.add(\"@PostConstruct\");\n    }\n\n    @Override\n    public void afterPropertiesSet() {\n        calls.add(\"afterPropertiesSet()\");\n    }\n\n    void initMethod() {\n        calls.add(\"initMethod\");\n    }\n\n    @PreDestroy\n    void preDestroy() {\n        calls.add(\"@PreDestroy\");\n    }\n\n    @Override\n    public void destroy() {\n        calls.add(\"destroy()\");\n    }\n\n    void destroyMethod() {\n        calls.add(\"destroyMethod\");\n    }\n}",
+    "config" : "@Configuration\npublic class EveryCallbackConfig {\n\n    @Bean(initMethod = \"initMethod\", destroyMethod = \"destroyMethod\")\n    EveryCallback everyCallback(Calls calls) {\n        return new EveryCallback(calls);\n    }\n}"
+  },
+  "reportFile" : "/** Stands for a file, a socket or a pool that somebody else still uses. */\npublic class ReportFile {\n\n    public void close() {\n        System.out.println(\"closed\");\n    }\n}",
+  "reportConfig" : "@Configuration\npublic class ReportConfig {\n\n    @Bean(destroyMethod = \"\")\n    ReportFile reportFile() {\n        return new ReportFile();\n    }\n}"
+}

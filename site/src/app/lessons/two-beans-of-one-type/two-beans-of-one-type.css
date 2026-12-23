@@ -1,0 +1,118 @@
+/* Two beans above, one constructor below, a wire from each bean down to it. */
+.beans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+.bean {
+  display: grid;
+  justify-items: center;
+}
+
+.bean p {
+  justify-self: stretch;
+  padding: 14px 10px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.bean b {
+  display: block;
+  font-size: 1.3rem;
+}
+
+.primary {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.wire {
+  display: grid;
+  justify-items: center;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.wire::before {
+  content: '';
+  height: 34px;
+  border-left: 3px dashed var(--line);
+}
+
+.chosen p {
+  border-color: var(--one);
+  color: var(--one);
+}
+
+.chosen .wire {
+  color: var(--one);
+  font-weight: 700;
+}
+
+.chosen .wire::before {
+  border-left: 4px solid var(--one);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.passed p {
+  color: var(--soft);
+}
+
+.checkout {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.checkout.failed {
+  border-color: var(--two);
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+output {
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.failed output,
+.failed b {
+  color: var(--two);
+}
+
+.failure {
+  font:
+    14px/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  text-align: left;
+}
+
+.flag {
+  white-space: nowrap;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

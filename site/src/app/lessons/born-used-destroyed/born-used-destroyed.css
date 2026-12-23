@@ -1,0 +1,96 @@
+/* The life of one object, from left to right. */
+.life {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.life > li + li::before {
+  content: '→';
+  position: absolute;
+  left: -23px;
+  top: 14px;
+  color: var(--soft);
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+.when {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+ul {
+  display: grid;
+  gap: 8px;
+}
+
+.call {
+  padding: 8px 10px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.call.done {
+  border: 2px solid var(--one);
+  color: var(--one);
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--turn) * 0.5s);
+}
+
+.destroyed .call.done {
+  border-color: var(--two);
+  color: var(--two);
+}
+
+.never {
+  margin-top: 18px;
+}
+
+.never ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.never .call {
+  flex: 1 1 6rem;
+  color: var(--soft);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 860px) {
+  .life {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .life > li + li::before {
+    content: '↓';
+    left: 14px;
+    top: -26px;
+  }
+}

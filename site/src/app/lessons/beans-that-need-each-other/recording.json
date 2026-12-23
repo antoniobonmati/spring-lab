@@ -1,0 +1,223 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "constructors-default" : {
+      "orderFirst" : {
+        "steps" : [ {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      },
+      "invoiceFirst" : {
+        "steps" : [ {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "OrderService",
+          "event" : "started"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'invoiceService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      }
+    },
+    "constructors-allowed" : {
+      "orderFirst" : {
+        "steps" : [ {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      },
+      "invoiceFirst" : {
+        "steps" : [ {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "OrderService",
+          "event" : "started"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'invoiceService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      }
+    },
+    "fields-default" : {
+      "orderFirst" : {
+        "steps" : [ {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "OrderService",
+          "event" : "exists"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      },
+      "invoiceFirst" : {
+        "steps" : [ {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        }, {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "OrderService",
+          "event" : "exists"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'invoiceService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      }
+    },
+    "fields-allowed" : {
+      "orderFirst" : {
+        "steps" : [ {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "OrderService",
+          "event" : "exists"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "ready"
+        }, {
+          "bean" : "OrderService",
+          "event" : "ready"
+        } ],
+        "started" : true,
+        "error" : null
+      },
+      "invoiceFirst" : {
+        "steps" : [ {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        }, {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "OrderService",
+          "event" : "exists"
+        }, {
+          "bean" : "OrderService",
+          "event" : "ready"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "ready"
+        } ],
+        "started" : true,
+        "error" : null
+      }
+    },
+    "mixed-default" : {
+      "orderFirst" : {
+        "steps" : [ {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      },
+      "invoiceFirst" : {
+        "steps" : [ {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        }, {
+          "bean" : "OrderService",
+          "event" : "started"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'invoiceService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      }
+    },
+    "mixed-allowed" : {
+      "orderFirst" : {
+        "steps" : [ {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        } ],
+        "started" : false,
+        "error" : "Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?"
+      },
+      "invoiceFirst" : {
+        "steps" : [ {
+          "bean" : "InvoiceService",
+          "event" : "started"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "exists"
+        }, {
+          "bean" : "OrderService",
+          "event" : "started"
+        }, {
+          "bean" : "OrderService",
+          "event" : "exists"
+        }, {
+          "bean" : "OrderService",
+          "event" : "ready"
+        }, {
+          "bean" : "InvoiceService",
+          "event" : "ready"
+        } ],
+        "started" : true,
+        "error" : null
+      }
+    }
+  },
+  "code" : {
+    "constructors" : {
+      "order" : "@Service\npublic class OrderService {\n\n    private final InvoiceService invoices;\n\n    OrderService(InvoiceService invoices) {\n        this.invoices = invoices;\n    }\n}",
+      "invoice" : "@Service\npublic class InvoiceService {\n\n    private final OrderService orders;\n\n    InvoiceService(OrderService orders) {\n        this.orders = orders;\n    }\n}"
+    },
+    "fields" : {
+      "order" : "@Service\npublic class OrderService {\n\n    @Autowired\n    private InvoiceService invoices;\n}",
+      "invoice" : "@Service\npublic class InvoiceService {\n\n    @Autowired\n    private OrderService orders;\n}"
+    },
+    "mixed" : {
+      "order" : "@Service\npublic class OrderService {\n\n    private final InvoiceService invoices;\n\n    OrderService(InvoiceService invoices) {\n        this.invoices = invoices;\n    }\n}",
+      "invoice" : "@Service\npublic class InvoiceService {\n\n    @Autowired\n    private OrderService orders;\n}"
+    }
+  },
+  "lazyOrder" : "@Service\npublic class OrderService {\n\n    private final InvoiceService invoices;\n\n    OrderService(@Lazy InvoiceService invoices) {\n        this.invoices = invoices;\n    }\n\n    String invoice(int order) {\n        return invoices.print(order);\n    }\n\n    String describe(int order) {\n        return \"order \" + order;\n    }\n}",
+  "lazyInvoice" : "@Service\npublic class InvoiceService {\n\n    private final OrderService orders;\n\n    InvoiceService(OrderService orders) {\n        this.orders = orders;\n    }\n\n    String print(int order) {\n        return \"Invoice for \" + orders.describe(order);\n    }\n}",
+  "orderController" : "@RestController\npublic class OrderController {\n\n    private final OrderService orders;\n\n    OrderController(OrderService orders) {\n        this.orders = orders;\n    }\n\n    @GetMapping(\"/orders/{order}/invoice\")\n    String invoice(@PathVariable int order) {\n        return orders.invoice(order);\n    }\n}"
+}

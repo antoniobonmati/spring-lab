@@ -1,0 +1,162 @@
+<app-experiment
+  question="Which bean does Checkout get?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Two beans are a <b>PaymentGateway</b>: one named <code>stripe</code>, one named
+      <code>paypal</code>. <b>Checkout</b> takes one in its constructor. Set up the two
+      declarations, then predict.
+    </p>
+    <app-setting
+      legend="@Primary on paypal"
+      name="primary"
+      [options]="primaryOptions"
+      [value]="primary()"
+      (valueChange)="choosePrimary($event)"
+    />
+    <app-setting
+      legend="The constructor asks for"
+      name="asks"
+      [options]="asksOptions"
+      [value]="asks()"
+      (valueChange)="chooseAsks($event)"
+    />
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <ul class="beans">
+        @for (bean of beans; track bean) {
+          <li
+            class="bean"
+            [class.chosen]="result()?.chosen === bean"
+            [class.passed]="result() && result()?.chosen !== bean"
+          >
+            <p>
+              bean <b>{{ bean }}</b>
+              @if (bean === 'paypal' && primary() === 'primary') {
+                <span class="primary">&#64;Primary</span>
+              }
+            </p>
+            <span class="wire">{{
+              result()?.chosen === bean ? 'injected' : result() ? 'not used' : '?'
+            }}</span>
+          </li>
+        }
+      </ul>
+      <div class="checkout" [class.failed]="result()?.error">
+        <h3>Checkout</h3>
+        <code>{{ signature() }}</code>
+        <p>
+          gets <output>{{ result() ? (result()?.chosen ?? 'nothing') : '?' }}</output>
+        </p>
+        @if (result()?.error; as error) {
+          <p><b>The application does not start.</b></p>
+          <p class="failure">{{ error }}</p>
+        }
+      </div>
+    </section>
+    <p class="note">Recorded from real application contexts in Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === (result.chosen ?? 'It does not start')) {
+          Right: {{ result.chosen ?? 'it does not start' }}.
+        } @else if (result.chosen) {
+          You said {{ result.guess }}. Checkout got {{ result.chosen }}.
+        } @else {
+          You said {{ result.guess }}. The application does not start.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change a declaration and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="gatewaysCode()" mark="@Primary" />
+  <app-code-sample [code]="checkoutCode()" [mark]="parameter()" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The order of the questions</h3>
+    <p>
+      First the type, then any <code>&#64;Qualifier</code>. If more than one bean is left, Spring
+      looks for <code>&#64;Primary</code>, then for a bean with the parameter’s name, then for the
+      highest <code>&#64;Priority</code>. With no winner it stops.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Fallback is the opposite of &#64;Primary</h3>
+    <p>
+      A fallback bean is used only when nothing else matches. It loses even to the name: with
+      <code>&#64;Fallback</code> on <code>paypal</code>, a parameter called <code>paypal</code> gets
+      <code>stripe</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>The name has to survive compilation</h3>
+    <p>
+      Spring can read a parameter name only if the class was compiled with
+      <code class="flag">javac -parameters</code>. The Spring Boot parent POM sets it. Compile a
+      constructor without it and the name match is gone. Field names are always there.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Qualifier says it in the code</h3>
+    <p>
+      A name match is silent: nothing tells the reader that renaming a parameter changes which
+      object arrives. A qualifier does. Without a <code>&#64;Qualifier</code> on the bean, its value
+      is matched against the bean name.
+    </p>
+  </section>
+
+  <section>
+    <h3>Ask for all of them</h3>
+    <p>
+      A <code>List&lt;PaymentGateway&gt;</code> gets both, and a
+      <code>Map&lt;String, PaymentGateway&gt;</code> gets both under their bean names.
+      <code>&#64;Primary</code> changes neither.
+    </p>
+  </section>
+
+  <section>
+    <h3>Two primaries are none</h3>
+    <p>
+      <code>&#64;Primary</code> on two beans of the same type also stops the application: Spring
+      finds more than one primary bean among the candidates.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot web project, write a <code>Greeter</code> interface and two
+      <code>&#64;Bean</code> methods, <code>english</code> that says <code>Hello</code> and
+      <code>spanish</code> that says <code>Hola</code>. A controller answers
+      <code>/greet</code> with the <code>Greeter spanish</code> from its constructor.
+    </p>
+    <p><b>Step 1:</b> open <code>/greet</code>.</p>
+    <p><b>Step 2:</b> add &#64;Primary to the English bean.</p>
+    <p><b>Step 3:</b> change only the controller so it greets in Spanish again.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>/greet</code> answers Hola, then Hello, then Hola again.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="greetersCode" mark="@Primary" />
+    <app-code-sample [code]="greetControllerCode" [mark]="'@Qualifier(&quot;spanish&quot;)'" />
+    <p>Step 1 is this code without the two marked annotations.</p>
+  </ng-container>
+</app-build-it>

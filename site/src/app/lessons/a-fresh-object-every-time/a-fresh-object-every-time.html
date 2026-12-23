@@ -1,0 +1,154 @@
+<app-experiment
+  question="write() adds two lines and returns size(). What does it return?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>Draft</b> is a prototype: every time the container is asked for one, it makes a new one. A
+      singleton <b>desk</b> wants a fresh draft for each <code>write()</code>. Choose how it gets
+      one, then predict.
+    </p>
+    <app-setting
+      legend="The desk gets its draft through"
+      name="way"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="stand-in">
+      What Spring puts in between
+      <code>{{ result() ? recorded().standIn : '?' }}</code>
+    </p>
+    <section aria-label="What happened" class="writes">
+      @for (write of writes(); track write.name) {
+        <div class="write">
+          <h3>{{ write.name }} write()</h3>
+          <ul class="drafts">
+            @for (draft of write.drafts; track draft.number) {
+              <li class="draft" [style.--turn]="draft.number">
+                <h4>Draft #{{ draft.number }}</h4>
+                <ul>
+                  @for (call of draft.calls; track $index) {
+                    <li>{{ call }}</li>
+                  }
+                </ul>
+                <p [class.empty]="!draft.lines">
+                  {{ draft.lines }} {{ draft.lines === 1 ? 'line' : 'lines' }}
+                </p>
+              </li>
+            }
+          </ul>
+          <p class="returns">
+            returns <output>{{ write.returned }}</output>
+          </p>
+        </div>
+      }
+    </section>
+    <p class="note">
+      Recorded from two real calls in Spring Boot {{ springBoot }}. Each draft is numbered when it
+      is made. Before the first call there is none.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.returned) {
+          Right: {{ result.returned }}.
+        } @else {
+          You said {{ result.guess }}. write() returned {{ result.returned }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now choose another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="recorded().declaration" [mark]="declarationMark()" />
+  <app-code-sample [code]="recorded().desk" [mark]="deskMark()" />
+  <app-code-sample [code]="draftCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What each way creates</h3>
+    <p>
+      <code>ObjectProvider</code>: one object for each <code>getObject()</code>.
+      <code>&#64;Lookup</code>: one for each call of the lookup method. A scoped proxy: one for each
+      method call that goes through it.
+    </p>
+  </section>
+
+  <section>
+    <h3>The proxy is made for longer scopes</h3>
+    <p>
+      The same proxy is right for request scope: there is an object to remember, so all the calls of
+      one request reach it. A prototype has nothing to remember it by.
+    </p>
+  </section>
+
+  <section>
+    <h3>Even toString() makes one</h3>
+    <p>
+      The proxy passes <code>toString()</code> on like any other method, so a log line that prints
+      the field creates a draft. <code>equals()</code> and <code>hashCode()</code> it answers
+      itself.
+    </p>
+  </section>
+
+  <section>
+    <h3>Inside the object, nothing changes</h3>
+    <p>
+      Only calls that come through the proxy ask again. When a method of the draft calls another
+      method of the same draft, both run on one object. So one call that does all the work is safe.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Lookup needs Spring to build the object</h3>
+    <p>
+      Spring overrides the method in a subclass that it instantiates itself. If your
+      <code>&#64;Bean</code> method calls <code>new</code>, there is no subclass and the method runs
+      as you wrote it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Arguments for the new object</h3>
+    <p>
+      <code>getObject("Ana")</code> and a lookup method with a parameter hand their arguments to the
+      prototype’s <code>&#64;Bean</code> method, so the new object can be built for one case.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot web project, write a <code>Note</code> bean with scope
+      <code>prototype</code>, with <code>add(line)</code> and <code>size()</code>. A controller
+      answers <code>/note</code> by adding two lines and returning the size.
+    </p>
+    <p>
+      <b>Step 1:</b> give <code>Note</code>&ngsp;
+      <code>proxyMode = ScopedProxyMode.TARGET_CLASS</code> and inject it in the constructor.
+    </p>
+    <p>
+      <b>Step 2:</b> remove proxyMode and change the controller so each request writes its own note.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>/note</code> answers 0 in step 1 and 2 in step 2, however often you reload.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="noteCode" />
+    <app-code-sample [code]="noteControllerCode" mark="notes.getObject()" />
+  </ng-container>
+</app-build-it>
