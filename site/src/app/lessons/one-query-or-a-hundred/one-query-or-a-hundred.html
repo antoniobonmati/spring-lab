@@ -1,0 +1,135 @@
+<app-experiment
+  question="How many queries does it take?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      <b>GET /orders</b> lists {{ recording.orders }} orders, each with the name of its customer.
+      Each order belongs to a different customer.
+    </p>
+    <p>On your machine, with two orders, everything was fast.</p>
+    <app-setting
+      legend="The orders are loaded with"
+      name="variant"
+      [options]="loadings"
+      [value]="loading()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <p class="total">{{ total() }}</p>
+      <p class="queries" aria-hidden="true">
+        @for (kind of squares(); track $index) {
+          <i [attr.data-kind]="kind" [style.animation-delay.ms]="$index * 8"></i>
+        }
+      </p>
+      <ul class="statements">
+        @for (statement of run()?.statements; track $index) {
+          <li [attr.data-kind]="$index">
+            <b>× {{ statement.times }}</b>
+            <code>{{ statement.sql }}</code>
+          </li>
+        }
+      </ul>
+      @if (!run()) {
+        <p class="empty">One square for each query sent to the database.</p>
+      }
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }} on PostgreSQL. The list
+      in the answer is the same all four ways.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now load the orders another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The order and its customer</figcaption>
+    <app-code-sample [code]="recording.lazyOrder" mark="@ManyToOne(fetch = FetchType.LAZY)" />
+  </figure>
+  <figure>
+    <figcaption>The list</figcaption>
+    <app-code-sample [code]="recording.findAll" mark="findAllByOrderById()" />
+  </figure>
+  <figure>
+    <figcaption>The same list, from a query that joins</figcaption>
+    <app-code-sample [code]="recording.joinFetch" mark="findAllWithCustomer()" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The count follows the data</h3>
+    <p>
+      Hibernate loads each customer once. With 100 orders from 3 customers, the lazy list takes 4
+      queries. With test data where every order is Ana's, it takes 2, and you see no problem.
+    </p>
+  </section>
+
+  <section>
+    <h3>EAGER is paid everywhere</h3>
+    <p>
+      An eager relation is loaded even when one order is fetched by its id and nobody reads the
+      customer. Keep relations lazy and say what a query needs, where you need it.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;EntityGraph says the same</h3>
+    <p>
+      Instead of writing the query, name the relation on a repository method. It also loads the
+      customers in one query.
+    </p>
+    <figure>
+      <app-code-sample
+        [code]="recording.repository"
+        mark='@EntityGraph(attributePaths = "customer")'
+      />
+    </figure>
+  </section>
+
+  <section>
+    <h3>Which should you use?</h3>
+    <p>
+      The batch size is a good safety net for the whole application. <code>join fetch</code> is for
+      a list you know well. With a handful of rows, even the extra queries are fine.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, list each book with the name of its author. Put in three books by three
+      authors, set <code>spring.jpa.show-sql=true</code> and count.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>GET /books</code> shows the three books with their authors, and the log shows one
+    <code>select</code> for it.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The tables, three authors and their books</figcaption>
+      <app-code-sample [code]="recording.migration" mark="author_id" />
+    </figure>
+    <app-code-sample [code]="recording.book" mark="@ManyToOne(fetch = FetchType.LAZY)" />
+    <app-code-sample [code]="recording.bookRepository" mark="join fetch b.author" />
+    <app-code-sample [code]="recording.bookController" mark="findAllWithAuthor()" />
+  </ng-container>
+</app-build-it>

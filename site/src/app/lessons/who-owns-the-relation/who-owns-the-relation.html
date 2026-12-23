@@ -1,0 +1,170 @@
+<app-experiment
+  question="Where does the new line end up?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      An order and its lines know each other: <b>Order</b> has a list of lines, and each
+      <b>OrderLine</b> has an order.
+    </p>
+    <p>
+      A customer adds a <b>{{ recording.product }}</b> to an order that has three lines. The column
+      <b>order_id</b> may be empty.
+    </p>
+    <app-setting
+      legend="Your code"
+      name="variant"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <h3>The <code>order_line</code> table</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">product</th>
+            <th scope="col">order_id</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.product) {
+            <tr [class.added]="row.product === recording.product">
+              <td>{{ row.product }}</td>
+              <td [class.null]="row.orderId === null">{{ row.orderId ?? 'null' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <h3>What Java sees in <code>order.getLines()</code></h3>
+      <dl class="counts">
+        @for (item of counts(); track item.when) {
+          <div>
+            <dt>{{ item.when }}</dt>
+            <dd>{{ item.count }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (run(); as run) {
+        <h3>The SQL</h3>
+        <ol class="statements">
+          @for (statement of run.statements; track $index) {
+            <li>
+              <code>{{ statement }}</code>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ recording.springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the code and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The order</figcaption>
+    <app-code-sample [code]="recording.order" mark='mappedBy = "order"' />
+  </figure>
+  <figure>
+    <figcaption>The line holds the foreign key</figcaption>
+    <app-code-sample [code]="recording.orderLine" mark='@JoinColumn(name = "order_id")' />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>One foreign key, one owner</h3>
+    <p>
+      The database stores the relation once, in <code>order_line.order_id</code>. Java has two
+      places that describe it, so one must win: the field with the column.
+      <code>mappedBy</code> marks the other side.
+    </p>
+  </section>
+
+  <section>
+    <h3>Make the mistake loud</h3>
+    <p>
+      A line without an order makes no sense, so say so in the database. With
+      <code>not null</code>, adding to the list alone fails and nothing is saved.
+    </p>
+    <figure>
+      <app-code-sample [code]="recording.notNull" mark="set not null" />
+    </figure>
+  </section>
+
+  <section>
+    <h3>Without a cascade, nothing is saved</h3>
+    <p>
+      The cascade is what saves a new line found in the list. Without it, adding to the list changes
+      the object and writes no row at all.
+    </p>
+  </section>
+
+  <section>
+    <h3>Removing is not deleting</h3>
+    <p>
+      Removing a line from the list leaves its row linked, even with <code>cascade = ALL</code>. To
+      delete it, delete the line, or add <code>orphanRemoval = true</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>A loaded list does not update itself</h3>
+    <p>
+      If the list was already loaded, setting the line's order leaves it at three lines until the
+      order is loaded again. That is why one method that sets both sides is worth writing.
+    </p>
+  </section>
+
+  <section>
+    <h3>Do you need the list at all?</h3>
+    <p>
+      If you never walk from an order to its lines, leave the list out. A
+      <code>&#64;ManyToOne</code> on the line is enough, and there is only one side to set.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, let a visitor review a book with
+      <code>POST /books/1/reviews?text=Sharp</code>. Make <code>review.book_id</code> required, and
+      give <code>Book</code> one method that adds a review.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The POST answers 201, <code>GET /books/1/reviews</code> answers <code>["Sharp"]</code>, and the
+    new row has <code>book_id</code> 1.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The tables and one book</figcaption>
+      <app-code-sample [code]="recording.migration" mark="book_id bigint not null" />
+    </figure>
+    <app-code-sample [code]="recording.book" mark="reviews.add(new Review(this, text));" />
+    <app-code-sample [code]="recording.review" mark="this.book = book;" />
+    <app-code-sample [code]="recording.reviewService" mark="addReview(text)" />
+    <app-code-sample [code]="recording.reviewController" />
+  </ng-container>
+</app-build-it>

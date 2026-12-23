@@ -1,0 +1,89 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "service" : {
+      "result" : "3",
+      "error" : null,
+      "status" : 200,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "OrderService.countLines"
+      }, {
+        "kind" : "sql",
+        "text" : "select o1_0.id,o1_0.customer from orders o1_0 where o1_0.id=?"
+      }, {
+        "kind" : "sql",
+        "text" : "select l1_0.order_id,l1_0.id,l1_0.product from order_line l1_0 where l1_0.order_id=?"
+      }, {
+        "kind" : "commit",
+        "text" : "OrderService.countLines"
+      } ]
+    },
+    "controller" : {
+      "result" : "3",
+      "error" : null,
+      "status" : 200,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "SimpleJpaRepository.findById"
+      }, {
+        "kind" : "sql",
+        "text" : "select o1_0.id,o1_0.customer from orders o1_0 where o1_0.id=?"
+      }, {
+        "kind" : "commit",
+        "text" : "SimpleJpaRepository.findById"
+      }, {
+        "kind" : "sql",
+        "text" : "select l1_0.order_id,l1_0.id,l1_0.product from order_line l1_0 where l1_0.order_id=?"
+      } ]
+    },
+    "noOpenInView" : {
+      "result" : "An exception",
+      "error" : "LazyInitializationException: Cannot lazily initialize collection of role 'springlab.onetomany.Order.lines' with key '1' (no session)",
+      "status" : 500,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "SimpleJpaRepository.findById"
+      }, {
+        "kind" : "sql",
+        "text" : "select o1_0.id,o1_0.customer from orders o1_0 where o1_0.id=?"
+      }, {
+        "kind" : "commit",
+        "text" : "SimpleJpaRepository.findById"
+      }, {
+        "kind" : "error",
+        "text" : "LazyInitializationException: Cannot lazily initialize collection of role 'springlab.onetomany.Order.lines' with key '1' (no session)"
+      } ]
+    },
+    "startup" : {
+      "result" : "An exception",
+      "error" : "LazyInitializationException: Cannot lazily initialize collection of role 'springlab.onetomany.Order.lines' with key '1' (no session)",
+      "status" : null,
+      "events" : [ {
+        "kind" : "begin",
+        "text" : "SimpleJpaRepository.findById"
+      }, {
+        "kind" : "sql",
+        "text" : "select o1_0.id,o1_0.customer from orders o1_0 where o1_0.id=?"
+      }, {
+        "kind" : "commit",
+        "text" : "SimpleJpaRepository.findById"
+      }, {
+        "kind" : "error",
+        "text" : "LazyInitializationException: Cannot lazily initialize collection of role 'springlab.onetomany.Order.lines' with key '1' (no session)"
+      } ]
+    }
+  },
+  "order" : "@Entity\n@Table(name = \"orders\")\npublic class Order {\n\n    @Id\n    private Long id;\n\n    private String customer;\n\n    @OneToMany(mappedBy = \"order\")\n    private List<OrderLine> lines = new ArrayList<>();\n\n    public List<OrderLine> getLines() {\n        return lines;\n    }\n}",
+  "orderLine" : "@Entity\n@Table(name = \"order_line\")\npublic class OrderLine {\n\n    @Id\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    @JoinColumn(name = \"order_id\")\n    private Order order;\n\n    private String product;\n}",
+  "service" : "@Service\npublic class OrderService {\n\n    private final OrderRepository orders;\n\n    OrderService(OrderRepository orders) {\n        this.orders = orders;\n    }\n\n    public Order find(long id) {\n        return orders.findById(id).orElseThrow();\n    }\n\n    @Transactional(readOnly = true)\n    public int countLines(long id) {\n        Order order = find(id);\n        return order.getLines().size();\n    }\n}",
+  "controller" : "@RestController\npublic class CountInController {\n\n    private final OrderService orders;\n\n    CountInController(OrderService orders) {\n        this.orders = orders;\n    }\n\n    @GetMapping(\"/orders/{id}/line-count\")\n    int lineCount(@PathVariable long id) {\n        Order order = orders.find(id);\n        return order.getLines().size();\n    }\n}",
+  "startup" : "@Component\npublic class CountAtStartup implements ApplicationRunner {\n\n    private final OrderService orders;\n\n    CountAtStartup(OrderService orders) {\n        this.orders = orders;\n    }\n\n    @Override\n    public void run(ApplicationArguments args) {\n        Order order = orders.find(1);\n        System.out.println(order.getLines().size());\n    }\n}",
+  "noOpenInView" : "spring.jpa.open-in-view=false",
+  "migration" : "create table book (\n    id    bigint primary key,\n    title text not null\n);\n\ncreate table review (\n    id      bigint primary key,\n    book_id bigint not null references book (id),\n    text    text not null\n);\n\ninsert into book values (1, 'Emma');\ninsert into review values\n    (1, 1, 'Sharp'),\n    (2, 1, 'Funny');",
+  "bookPage" : "public record BookPage(String title, List<String> reviews) {}",
+  "book" : "@Entity\npublic class Book {\n\n    @Id\n    private Long id;\n\n    private String title;\n\n    @OneToMany(mappedBy = \"book\")\n    private List<Review> reviews = new ArrayList<>();\n\n    String getTitle() {\n        return title;\n    }\n\n    List<Review> getReviews() {\n        return reviews;\n    }\n}",
+  "review" : "@Entity\npublic class Review {\n\n    @Id\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    private Book book;\n\n    private String text;\n\n    String getText() {\n        return text;\n    }\n}",
+  "bookService" : "@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    @Transactional(readOnly = true)\n    public BookPage page(long id) {\n        Book book = books.findById(id).orElseThrow();\n        List<String> reviews = book.getReviews()\n                .stream()\n                .map(Review::getText)\n                .sorted()\n                .toList();\n        return new BookPage(book.getTitle(), reviews);\n    }\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    private final BookService books;\n\n    BookController(BookService books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books/{id}\")\n    BookPage page(@PathVariable long id) {\n        return books.page(id);\n    }\n}"
+}

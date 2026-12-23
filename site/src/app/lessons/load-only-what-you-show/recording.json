@@ -1,0 +1,55 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "entities" : {
+      "titles" : [ "Coffee at home", "Grinding by hand", "Water matters" ],
+      "sql" : "select a1_0.id,a1_0.body,a1_0.title from article a1_0 order by a1_0.id",
+      "columns" : [ {
+        "name" : "id",
+        "characters" : 3
+      }, {
+        "name" : "body",
+        "characters" : 30000
+      }, {
+        "name" : "title",
+        "characters" : 43
+      } ]
+    },
+    "lazyBody" : {
+      "titles" : [ "Coffee at home", "Grinding by hand", "Water matters" ],
+      "sql" : "select a1_0.id,a1_0.body,a1_0.title from article a1_0 order by a1_0.id",
+      "columns" : [ {
+        "name" : "id",
+        "characters" : 3
+      }, {
+        "name" : "body",
+        "characters" : 30000
+      }, {
+        "name" : "title",
+        "characters" : 43
+      } ]
+    },
+    "records" : {
+      "titles" : [ "Coffee at home", "Grinding by hand", "Water matters" ],
+      "sql" : "select a1_0.id,a1_0.title from article a1_0 order by a1_0.id",
+      "columns" : [ {
+        "name" : "id",
+        "characters" : 3
+      }, {
+        "name" : "title",
+        "characters" : 43
+      } ]
+    }
+  },
+  "article" : "@Entity\npublic class Article {\n\n    @Id\n    private Long id;\n\n    private String title;\n\n    private String body;\n\n    String getTitle() {\n        return title;\n    }\n}",
+  "lazyArticle" : "@Entity\npublic class Article {\n\n    @Id\n    private Long id;\n\n    private String title;\n\n    @Basic(fetch = FetchType.LAZY)\n    private String body;\n\n    String getTitle() {\n        return title;\n    }\n}",
+  "articleTitle" : "public record ArticleTitle(Long id, String title) {}",
+  "repository" : "public interface ArticleRepository extends JpaRepository<Article, Long> {\n\n    List<Article> findByOrderById();\n\n    List<ArticleTitle> findAllByOrderById();\n}",
+  "fromEntities" : "@Service\npublic class FromEntities implements TitleList {\n\n    private final ArticleRepository articles;\n\n    FromEntities(ArticleRepository articles) {\n        this.articles = articles;\n    }\n\n    @Override\n    public List<String> titles() {\n        return articles.findByOrderById()\n                .stream()\n                .map(Article::getTitle)\n                .toList();\n    }\n}",
+  "fromRecords" : "@Service\npublic class FromRecords implements TitleList {\n\n    private final ArticleRepository articles;\n\n    FromRecords(ArticleRepository articles) {\n        this.articles = articles;\n    }\n\n    @Override\n    public List<String> titles() {\n        return articles.findAllByOrderById()\n                .stream()\n                .map(ArticleTitle::title)\n                .toList();\n    }\n}",
+  "migration" : "create table book (\n    id      bigint primary key,\n    title   text not null,\n    summary text not null\n);\n\ninsert into book values\n    (1, 'Emma', 'A long summary of Emma'),\n    (2, 'Ficciones', 'A long summary of Ficciones');",
+  "book" : "@Entity\npublic class Book {\n\n    @Id\n    private Long id;\n\n    private String title;\n\n    private String summary;\n}",
+  "bookTitle" : "public record BookTitle(Long id, String title) {}",
+  "bookRepository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    List<BookTitle> findAllByOrderByTitle();\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books\")\n    List<BookTitle> books() {\n        return books.findAllByOrderByTitle();\n    }\n}"
+}

@@ -1,0 +1,50 @@
+{
+  "springBoot" : "4.2.0",
+  "product" : "Mug",
+  "runs" : {
+    "unchecked" : {
+      "status" : 500,
+      "thrown" : [ "IllegalStateException", "RuntimeException", "Exception", "Throwable" ],
+      "transaction" : [ {
+        "kind" : "begin",
+        "text" : "ThrowsUnchecked.order"
+      }, {
+        "kind" : "rollback",
+        "text" : "ThrowsUnchecked.order"
+      } ],
+      "orders" : [ ]
+    },
+    "checked" : {
+      "status" : 500,
+      "thrown" : [ "OutOfStockException", "Exception", "Throwable" ],
+      "transaction" : [ {
+        "kind" : "begin",
+        "text" : "ThrowsChecked.order"
+      }, {
+        "kind" : "commit",
+        "text" : "ThrowsChecked.order"
+      } ],
+      "orders" : [ "Mug" ]
+    },
+    "rollbackFor" : {
+      "status" : 500,
+      "thrown" : [ "OutOfStockException", "Exception", "Throwable" ],
+      "transaction" : [ {
+        "kind" : "begin",
+        "text" : "RollsBackForChecked.order"
+      }, {
+        "kind" : "rollback",
+        "text" : "RollsBackForChecked.order"
+      } ],
+      "orders" : [ ]
+    }
+  },
+  "throwsUnchecked" : "@Service\npublic class ThrowsUnchecked implements Shop {\n\n    private final JdbcClient database;\n\n    ThrowsUnchecked(JdbcClient database) {\n        this.database = database;\n    }\n\n    @Override\n    @Transactional\n    public void order(String product) {\n        database.sql(\"insert into orders (product) values (?)\")\n                .param(product)\n                .update();\n        throw new IllegalStateException(\n                \"No \" + product + \" left\");\n    }\n}",
+  "throwsChecked" : "@Service\npublic class ThrowsChecked implements Shop {\n\n    private final JdbcClient database;\n\n    ThrowsChecked(JdbcClient database) {\n        this.database = database;\n    }\n\n    @Override\n    @Transactional\n    public void order(String product) throws OutOfStockException {\n        database.sql(\"insert into orders (product) values (?)\")\n                .param(product)\n                .update();\n        throw new OutOfStockException(product);\n    }\n}",
+  "rollsBackForChecked" : "@Service\npublic class RollsBackForChecked implements Shop {\n\n    private final JdbcClient database;\n\n    RollsBackForChecked(JdbcClient database) {\n        this.database = database;\n    }\n\n    @Override\n    @Transactional(rollbackFor = OutOfStockException.class)\n    public void order(String product) throws OutOfStockException {\n        database.sql(\"insert into orders (product) values (?)\")\n                .param(product)\n                .update();\n        throw new OutOfStockException(product);\n    }\n}",
+  "exception" : "/** A checked exception: it extends Exception, not RuntimeException. */\npublic class OutOfStockException extends Exception {\n\n    public OutOfStockException(String product) {\n        super(\"No \" + product + \" left\");\n    }\n}",
+  "migration" : "create table orders (\n    id      bigint primary key\n            generated always as identity,\n    product text not null\n);\n\ncreate table stock (\n    product text primary key,\n    units   int not null\n);\n\ninsert into stock values ('Mug', 0);",
+  "stockException" : "/** Unchecked, so it rolls back, and it says how to answer the client. */\n@ResponseStatus(HttpStatus.CONFLICT)\npublic class OutOfStockException extends RuntimeException {}",
+  "orderService" : "@Service\npublic class OrderService {\n\n    private final JdbcClient database;\n\n    OrderService(JdbcClient database) {\n        this.database = database;\n    }\n\n    @Transactional\n    public void order(String product) {\n        database.sql(\"insert into orders (product) values (?)\")\n                .param(product)\n                .update();\n        int taken = database\n                .sql(\"update stock set units = units - 1 \"\n                        + \"where product = ? and units > 0\")\n                .param(product)\n                .update();\n        if (taken == 0) {\n            throw new OutOfStockException();\n        }\n    }\n}",
+  "orderController" : "@RestController\npublic class OrderController {\n\n    private final OrderService orders;\n\n    OrderController(OrderService orders) {\n        this.orders = orders;\n    }\n\n    @PostMapping(\"/orders\")\n    @ResponseStatus(HttpStatus.CREATED)\n    void order(@RequestParam String product) {\n        orders.order(product);\n    }\n}"
+}

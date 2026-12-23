@@ -1,0 +1,165 @@
+<app-experiment
+  question="What does getLines().size() give?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      An <b>order</b> has three lines, kept in a second table. <b>&#64;OneToMany</b> shows them as a
+      list on the order.
+    </p>
+    <p>
+      Your code loads the order, then asks <b>order.getLines().size()</b>. The same two steps, in
+      four places.
+    </p>
+    <app-setting
+      legend="The code is in"
+      name="variant"
+      [options]="places"
+      [value]="place()"
+      (valueChange)="choose($event)"
+    />
+    @for (sample of code(); track $index) {
+      <figure>
+        <app-code-sample [code]="sample.code" [mark]="sample.mark" />
+      </figure>
+    }
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <p
+        class="status"
+        [attr.data-state]="run() ? (run()!.result === 'An exception' ? 'failed' : 'ok') : null"
+      >
+        @if (run(); as run) {
+          @if (run.error) {
+            <b>It threw an exception.</b>
+          } @else {
+            <b>It gave {{ run.result }}.</b>
+          }
+        } @else {
+          <b>Not run yet.</b>
+        }
+      </p>
+
+      <ol class="timeline">
+        @for (part of parts(); track $index) {
+          <li [class.transaction]="part.transaction">
+            @if (part.transaction) {
+              <p class="name">Transaction of {{ part.transaction }}</p>
+            }
+            @for (moment of part.moments; track $index) {
+              <p class="moment" [attr.data-kind]="moment.kind">
+                <code>{{ moment.text }}</code>
+              </p>
+            }
+          </li>
+        }
+      </ol>
+      @if (!run()) {
+        <p class="empty">The SQL appears here, in the order it ran.</p>
+      }
+    </section>
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ recording.springBoot }} on PostgreSQL. The SQL is
+      what Hibernate sent.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now move the code and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>One order, many lines</figcaption>
+    <app-code-sample [code]="recording.order" mark='@OneToMany(mappedBy = "order")' />
+  </figure>
+  <figure>
+    <figcaption>Each line points back at its order</figcaption>
+    <app-code-sample [code]="recording.orderLine" mark="@ManyToOne(fetch = FetchType.LAZY)" />
+  </figure>
+  <figure>
+    <figcaption>The service</figcaption>
+    <app-code-sample [code]="recording.service" mark="orders.findById(id)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The list is loaded when you first use it</h3>
+    <p>
+      A <code>&#64;OneToMany</code> is lazy unless you say otherwise. Loading an order reads one
+      table. The second query waits until somebody uses the list.
+    </p>
+  </section>
+
+  <section>
+    <h3>Say LAZY on the way back</h3>
+    <p>
+      A <code>&#64;ManyToOne</code> is the opposite: eager unless you say otherwise. Write
+      <code>fetch = FetchType.LAZY</code> on it, so loading a line does not bring its order along
+      every time.
+    </p>
+  </section>
+
+  <section>
+    <h3>What was read stays read</h3>
+    <p>
+      If the lines were used inside the transaction, you can read them after it, with no new query.
+      The exception only happens for something that was never loaded.
+    </p>
+  </section>
+
+  <section>
+    <h3>Boot warns you about open-in-view</h3>
+    <p>
+      The log says at startup that <code>spring.jpa.open-in-view</code> is enabled by default. Turn
+      it off and a forgotten relation fails at once, instead of running SQL that nobody sees.
+    </p>
+  </section>
+
+  <section>
+    <h3>When it does not matter</h3>
+    <p>
+      If your service reads everything the answer needs and returns a record, nothing is loaded
+      later and the setting changes nothing.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give a book some reviews in a second table. Turn open-in-view off and
+      make
+      <code>GET /books/1</code> answer the title with the texts of its reviews.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>GET /books/1</code> answers 200 with the title and both reviews, and
+    <code>application.properties</code> says <code>spring.jpa.open-in-view=false</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.noOpenInView" />
+    </figure>
+    <figure>
+      <figcaption>The tables and two reviews</figcaption>
+      <app-code-sample [code]="recording.migration" mark="references book (id)" />
+    </figure>
+    <app-code-sample [code]="recording.book" mark='@OneToMany(mappedBy = "book")' />
+    <app-code-sample [code]="recording.review" />
+    <app-code-sample [code]="recording.bookPage" />
+    <app-code-sample [code]="recording.bookService" mark="@Transactional(readOnly = true)" />
+    <app-code-sample [code]="recording.bookController" />
+  </ng-container>
+</app-build-it>

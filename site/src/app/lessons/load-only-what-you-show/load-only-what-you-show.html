@@ -1,0 +1,143 @@
+<app-experiment
+  question="What does the database send?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A screen lists the <b>titles</b> of three articles. Each article also has a <b>body</b> of
+      10,000 characters, which the list does not show.
+    </p>
+    <app-setting
+      legend="The list is read with"
+      name="variant"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <h3>The screen</h3>
+      <ul class="screen">
+        @for (title of recording.runs.entities.titles; track title) {
+          <li>{{ title }}</li>
+        }
+      </ul>
+
+      <h3>Sent by the database, by column</h3>
+      <dl class="columns">
+        @for (column of columns(); track column.name) {
+          <div>
+            <dt>{{ column.name }}</dt>
+            <dd>{{ column.text }}</dd>
+            <span class="sent" [class.unread]="!column.share" [style.width.%]="column.share"></span>
+          </div>
+        }
+      </dl>
+
+      @if (run(); as run) {
+        <p class="sql">
+          <code>{{ run.sql }}</code>
+        </p>
+      }
+    </section>
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ recording.springBoot }} on PostgreSQL. The screen is
+      the same all three ways.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now read the list another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The entity</figcaption>
+    <app-code-sample [code]="recording.article" mark="private String body;" />
+  </figure>
+  <figure>
+    <figcaption>What the screen needs</figcaption>
+    <app-code-sample [code]="recording.articleTitle" />
+  </figure>
+  <figure>
+    <figcaption>Two methods: the return type decides the columns</figcaption>
+    <app-code-sample
+      [code]="recording.repository"
+      mark="List<ArticleTitle> findAllByOrderById();"
+    />
+  </figure>
+  <figure>
+    <figcaption>The list, from records</figcaption>
+    <app-code-sample [code]="recording.fromRecords" mark="findAllByOrderById()" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The return type does it</h3>
+    <p>
+      No query is written here. <code>findByOrderById</code> and <code>findAllByOrderById</code> ask
+      for the same rows. One returns entities and the other records, and that decides the columns.
+    </p>
+  </section>
+
+  <section>
+    <h3>One article needs its body</h3>
+    <p>
+      The page that shows an article loads the entity with <code>findById</code>, body included.
+      That is what you want there.
+    </p>
+  </section>
+
+  <section>
+    <h3>A record is for reading</h3>
+    <p>
+      To change an article, load the entity. A record only carries values out: Hibernate does not
+      watch it, and it cannot be saved.
+    </p>
+  </section>
+
+  <section>
+    <h3>When entities are fine</h3>
+    <p>
+      With small rows and a few of them, the difference is nothing you would notice. A record pays
+      off with large columns, long lists or a screen that is opened all the time.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give each book a long <code>summary</code>. Make
+      <code>GET /books</code> answer only ids and titles, set <code>spring.jpa.show-sql=true</code>
+      and read the query.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>GET /books</code> lists ids and titles, and the <code>select</code> in the log does not
+    name <code>summary</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The table and two books</figcaption>
+      <app-code-sample [code]="recording.migration" mark="summary text not null" />
+    </figure>
+    <app-code-sample [code]="recording.book" />
+    <app-code-sample [code]="recording.bookTitle" />
+    <app-code-sample [code]="recording.bookRepository" mark="List<BookTitle>" />
+    <app-code-sample [code]="recording.bookController" />
+  </ng-container>
+</app-build-it>

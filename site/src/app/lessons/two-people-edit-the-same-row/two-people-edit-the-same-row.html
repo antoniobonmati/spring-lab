@@ -1,0 +1,157 @@
+<app-experiment
+  question="What is the price at the end?"
+  [choices]="prices"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>Ana and Ben open the same product to edit it: a <b>Mug</b> that costs <b>10</b>.</p>
+    <p>
+      Ana raises the price to 12 and saves. A minute later Ben, whose page still says 10, changes
+      the name to <b>Big mug</b> and saves.
+    </p>
+    <app-setting
+      legend="The application"
+      name="variant"
+      [options]="applications"
+      [value]="application()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="code().code" [mark]="code().mark" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section class="replay" aria-label="What happened">
+      <div class="people">
+        @for (person of people(); track person.name) {
+          <div class="person">
+            <h3>{{ person.name }}</h3>
+            <p>Opens: {{ person.opened }}</p>
+            <p>{{ person.saves }}: {{ person.sent }}</p>
+            <p class="answered" [attr.data-status]="person.status">Gets: {{ person.status }}</p>
+          </div>
+        }
+      </div>
+
+      <h3>The row in <code>product</code></h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">name</th>
+            <th scope="col">price</th>
+            <th scope="col">version</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ row().name }}</td>
+            <td>{{ row().price }}</td>
+            <td>{{ row().version }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      @if (updates().length) {
+        <h3>The updates sent</h3>
+        <ol class="updates">
+          @for (update of updates(); track $index) {
+            <li>
+              <code>{{ update }}</code>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now choose another application and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The entity with a version</figcaption>
+    <app-code-sample [code]="recording.entity" mark="@Version" />
+  </figure>
+  <figure>
+    <figcaption>The controller</figcaption>
+    <app-code-sample [code]="recording.controller" mark="products.save(id, form);" />
+  </figure>
+  <figure>
+    <figcaption>The refusal, turned into an answer</figcaption>
+    <app-code-sample [code]="recording.handler" mark="HttpStatus.CONFLICT" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Why @Transactional cannot help</h3>
+    <p>
+      Ben read the price in one request and saved it in another, a minute later. No transaction
+      spans the two. The version is how the second request knows what the first one saw.
+    </p>
+  </section>
+
+  <section>
+    <h3>Saves at the same moment</h3>
+    <p>
+      Every update says <code>where id=? and version=?</code>. If somebody else saves while your
+      transaction is running, your update finds no row and fails in the same way.
+    </p>
+  </section>
+
+  <section>
+    <h3>Refuse a form without a version</h3>
+    <p>
+      With a <code>null</code> version, <code>save</code> takes the product for a new one and tries
+      to insert it. Require the version in the request, so it is refused before that.
+    </p>
+  </section>
+
+  <section>
+    <h3>Why not lock the row?</h3>
+    <p>
+      A row lock ends with its transaction, so it cannot protect a form that stays open between two
+      requests. A version costs nothing while somebody is typing.
+    </p>
+  </section>
+
+  <section>
+    <h3>When the last save may win</h3>
+    <p>
+      If only one person ever edits a row, such as their own preferences, and a lost change does no
+      harm, you can do without.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give a book a version. Let <code>PUT /books/1</code> take a title and the
+      version the client read, and refuse an old one.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Send the same <code>"version": 0</code> twice: the first PUT answers 200, the second 409, and
+    the book keeps the first title.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The table, with its version column</figcaption>
+      <app-code-sample [code]="recording.migration" mark="version bigint not null default 0" />
+    </figure>
+    <app-code-sample [code]="recording.book" mark="@Version" />
+    <app-code-sample [code]="recording.bookController" mark="long version" />
+  </ng-container>
+</app-build-it>

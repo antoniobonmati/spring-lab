@@ -47,18 +47,31 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'one-to-many',
               title: 'One to many',
+              load: () => import('../lessons/one-to-many/one-to-many').then((m) => m.OneToMany),
             },
             {
               slug: 'one-query-or-a-hundred',
               title: 'One query, or a hundred?',
+              load: () =>
+                import('../lessons/one-query-or-a-hundred/one-query-or-a-hundred').then(
+                  (m) => m.OneQueryOrAHundred,
+                ),
             },
             {
               slug: 'who-owns-the-relation',
               title: 'Who owns the relation?',
+              load: () =>
+                import('../lessons/who-owns-the-relation/who-owns-the-relation').then(
+                  (m) => m.WhoOwnsTheRelation,
+                ),
             },
             {
               slug: 'load-only-what-you-show',
               title: 'Load only what you show',
+              load: () =>
+                import('../lessons/load-only-what-you-show/load-only-what-you-show').then(
+                  (m) => m.LoadOnlyWhatYouShow,
+                ),
             },
           ],
         },
@@ -70,18 +83,32 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'all-of-it-or-none-of-it',
               title: 'All of it, or none of it',
+              load: () =>
+                import('../lessons/all-of-it-or-none-of-it/all-of-it-or-none-of-it').then(
+                  (m) => m.AllOfItOrNoneOfIt,
+                ),
             },
             {
               slug: 'what-rolls-back',
               title: 'What rolls back?',
+              load: () =>
+                import('../lessons/what-rolls-back/what-rolls-back').then((m) => m.WhatRollsBack),
             },
             {
               slug: 'where-does-it-begin',
               title: 'Where does it begin?',
+              load: () =>
+                import('../lessons/where-does-it-begin/where-does-it-begin').then(
+                  (m) => m.WhereDoesItBegin,
+                ),
             },
             {
               slug: 'two-people-edit-the-same-row',
               title: 'Two people edit the same row',
+              load: () =>
+                import('../lessons/two-people-edit-the-same-row/two-people-edit-the-same-row').then(
+                  (m) => m.TwoPeopleEditTheSameRow,
+                ),
             },
           ],
         },

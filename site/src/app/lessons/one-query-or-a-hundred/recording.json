@@ -1,0 +1,53 @@
+{
+  "springBoot" : "4.2.0",
+  "orders" : 100,
+  "runs" : {
+    "lazy" : {
+      "queries" : 101,
+      "statements" : [ {
+        "sql" : "select o1_0.id,o1_0.customer_id from orders o1_0 order by o1_0.id",
+        "times" : 1
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "times" : 100
+      } ]
+    },
+    "eager" : {
+      "queries" : 101,
+      "statements" : [ {
+        "sql" : "select o1_0.id,o1_0.customer_id from orders o1_0 order by o1_0.id",
+        "times" : 1
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id=?",
+        "times" : 100
+      } ]
+    },
+    "batch" : {
+      "queries" : 2,
+      "statements" : [ {
+        "sql" : "select o1_0.id,o1_0.customer_id from orders o1_0 order by o1_0.id",
+        "times" : 1
+      }, {
+        "sql" : "select c1_0.id,c1_0.name from customer c1_0 where c1_0.id = any (?)",
+        "times" : 1
+      } ]
+    },
+    "join" : {
+      "queries" : 1,
+      "statements" : [ {
+        "sql" : "select o1_0.id,c1_0.id,c1_0.name from orders o1_0 join customer c1_0 on c1_0.id=o1_0.customer_id order by o1_0.id",
+        "times" : 1
+      } ]
+    }
+  },
+  "lazyOrder" : "@Entity\n@Table(name = \"orders\")\npublic class Order {\n\n    @Id\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    @JoinColumn(name = \"customer_id\")\n    private Customer customer;\n\n    Long getId() {\n        return id;\n    }\n\n    Customer getCustomer() {\n        return customer;\n    }\n}",
+  "eagerOrder" : "@Entity\n@Table(name = \"orders\")\npublic class Order {\n\n    @Id\n    private Long id;\n\n    @ManyToOne\n    @JoinColumn(name = \"customer_id\")\n    private Customer customer;\n\n    Long getId() {\n        return id;\n    }\n\n    Customer getCustomer() {\n        return customer;\n    }\n}",
+  "findAll" : "@Service\npublic class FindAll implements OrderList {\n\n    private final OrderRepository orders;\n\n    FindAll(OrderRepository orders) {\n        this.orders = orders;\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public List<OrderRow> rows() {\n        return orders.findAllByOrderById()\n                .stream()\n                .map(order -> new OrderRow(\n                        order.getId(),\n                        order.getCustomer().getName()))\n                .toList();\n    }\n}",
+  "joinFetch" : "@Service\npublic class JoinFetch implements OrderList {\n\n    private final OrderRepository orders;\n\n    JoinFetch(OrderRepository orders) {\n        this.orders = orders;\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public List<OrderRow> rows() {\n        return orders.findAllWithCustomer()\n                .stream()\n                .map(order -> new OrderRow(\n                        order.getId(),\n                        order.getCustomer().getName()))\n                .toList();\n    }\n}",
+  "repository" : "public interface OrderRepository extends JpaRepository<Order, Long> {\n\n    List<Order> findAllByOrderById();\n\n    @Query(\"select o from Order o join fetch o.customer order by o.id\")\n    List<Order> findAllWithCustomer();\n\n    @EntityGraph(attributePaths = \"customer\")\n    List<Order> findByOrderById();\n}",
+  "batch" : "spring.jpa.properties.hibernate.default_batch_fetch_size=100",
+  "migration" : "create table author (\n    id   bigint primary key,\n    name text not null\n);\n\ncreate table book (\n    id        bigint primary key,\n    title     text not null,\n    author_id bigint not null references author (id)\n);\n\ninsert into author values (1, 'Austen'), (2, 'Borges'), (3, 'Calvino');\ninsert into book values (1, 'Emma', 1), (2, 'Ficciones', 2), (3, 'Marcovaldo', 3);",
+  "book" : "@Entity\npublic class Book {\n\n    @Id\n    private Long id;\n\n    private String title;\n\n    @ManyToOne(fetch = FetchType.LAZY)\n    private Author author;\n\n    String getTitle() {\n        return title;\n    }\n\n    Author getAuthor() {\n        return author;\n    }\n}",
+  "bookRepository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    @Query(\"select b from Book b join fetch b.author order by b.title\")\n    List<Book> findAllWithAuthor();\n}",
+  "bookController" : "@RestController\npublic class BookController {\n\n    record BookRow(String title, String author) {}\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books\")\n    List<BookRow> books() {\n        return books.findAllWithAuthor()\n                .stream()\n                .map(book -> new BookRow(book.getTitle(), book.getAuthor().getName()))\n                .toList();\n    }\n}"
+}

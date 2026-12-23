@@ -1,0 +1,72 @@
+/* Ana's screen and Ben's, and under them the one row they share. */
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.replay h3 {
+  font-size: 1rem;
+}
+
+.answered {
+  font-weight: 700;
+}
+
+.answered[data-status='200 OK'] {
+  color: var(--three);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.answered[data-status='409 Conflict'] {
+  color: var(--two);
+  animation: rise 0.45s var(--ease) both;
+}
+
+table {
+  width: 100%;
+  margin: 8px 0 20px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.updates {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.updates code {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--code);
+  color: var(--code-ink);
+  font-size: 0.85rem;
+}
