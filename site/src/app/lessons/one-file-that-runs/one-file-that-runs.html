@@ -1,0 +1,145 @@
+<app-experiment
+  question="GET /terms reads terms.txt from src/main/resources. It works from your editor. You pack the application into one jar and run java -jar shop.jar. What does GET /terms answer now?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      To run your application on another machine you give it <b>one file</b>.
+      <code>./mvnw package</code> builds a jar with your classes, your resources and every library,
+      the web server among them. That machine needs only Java.
+    </p>
+  </div>
+
+  <div stage>
+    @if (from() === 'folders') {
+      <section class="place" aria-label="Where the application runs from">
+        <h3>From its folders</h3>
+        <ul>
+          <li><code>target/classes/</code> <span>your classes</span></li>
+          <li data-terms><code>target/classes/terms.txt</code> <span>a file on disk</span></li>
+          <li><code>~/.m2/repository/</code> <span>the libraries</span></li>
+        </ul>
+      </section>
+    } @else {
+      <section class="place jar" aria-label="Where the application runs from">
+        <h3>One file: shop.jar</h3>
+        <ul>
+          <li>
+            <code>META-INF/MANIFEST.MF</code>
+            <span>Start-Class: {{ recording.startClass }}</span>
+          </li>
+          <li>
+            <code>org/springframework/boot/loader/</code> <span>reads jars inside a jar</span>
+          </li>
+          <li data-terms>
+            <code>BOOT-INF/classes/terms.txt</code> <span>a piece inside the jar</span>
+          </li>
+          <li><code>BOOT-INF/lib/</code> <span>the libraries, Tomcat among them</span></li>
+        </ul>
+      </section>
+    }
+
+    <div class="reply" [attr.data-status]="reply()?.status">
+      <p>
+        <code>GET /terms</code>&ngsp;<b>{{ reply()?.status ?? '?' }}</b>
+      </p>
+      @if (reply(); as reply) {
+        {{ ' ' }}
+        <p class="body">{{ reply.status === 200 ? reply.body : reply.error }}</p>
+      }
+    </div>
+
+    @if (answered()) {
+      <app-setting
+        legend="The controller reads it with"
+        name="reading"
+        [options]="readings"
+        [(value)]="reading"
+      />
+      <app-setting
+        legend="The application runs from"
+        name="from"
+        [options]="froms"
+        [(value)]="from"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}, run both ways, with a
+      jar built by its Maven plugin. For a 500, the line under it is from the log.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Change how the file is read, and where the application runs from.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>TermsController.java</figcaption>
+    <app-code-sample
+      [code]="reading() === 'file' ? recording.file : recording.content"
+      [mark]="
+        reading() === 'file'
+          ? 'terms.getFile()'
+          : 'terms.getContentAsString(StandardCharsets.UTF_8)'
+      "
+    />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The step that makes it run</h3>
+    <p>
+      The Spring Boot Maven plugin adds the libraries and a small program,
+      <code>JarLauncher</code>, that starts your class. A plain jar of your classes alone answers
+      <code>java -jar</code> with “no main manifest attribute”.
+    </p>
+  </section>
+
+  <section>
+    <h3>Settings can stay outside</h3>
+    <p>
+      An <code>application.properties</code> in the folder you run the jar from is read too. The
+      same jar can then run in several places, with settings of their own.
+    </p>
+  </section>
+
+  <section>
+    <h3>Run the jar before you ship it</h3>
+    <p>
+      A test run from folders cannot catch this. Start the built jar once, and ask it what only a
+      file inside it can answer.
+    </p>
+  </section>
+
+  <section>
+    <h3>When you never need this</h3>
+    <p>
+      While you develop, run from your editor. Build the jar for the machines that are not yours.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, serve a text file from <code>src/main/resources</code> at
+      <code>GET /terms</code>, so that it also works from the jar.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After <code>./mvnw package</code>, run the jar in <code>target/</code> with
+    <code>java -jar</code>: <code>curl localhost:8080/terms</code> answers with your text.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solution" mark="getContentAsString" />
+  </ng-container>
+</app-build-it>

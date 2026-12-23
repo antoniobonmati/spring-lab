@@ -68,8 +68,8 @@ The visitor finished First steps, or can already build an API with a database an
 - [x] C5 Security (5): filters, passwords, sessions, ownership, CORS.
 - [x] C6 Other services (3): call, time out, retry.
 - [x] C7 Best practices (4): packages, names, who may call what, logs.
-- [ ] C8 Tests you trust (4): slices, a real database, who may enter, clean data.
-- [ ] C9 Ready to run (4): one file, a container, health, a clean stop.
+- [x] C8 Tests you trust (4): slices, a real database, who may enter, clean data.
+- [x] C9 Ready to run (4): one file, a container, health, a clean stop.
 - [ ] C10 Final project: a team task board API that needs all nine topics. Propose its scope to the owner first.
 
 ## Log
@@ -82,3 +82,20 @@ The visitor finished First steps, or can already build an API with a database an
 - C5: five lessons in `runs/consolidation/security/`. Every account and password is made up by the test, and only the shape of a hash or session id is recorded.
 - C6: three lessons in `runs/consolidation/other-services/`; the other side is a JDK `HttpServer` the test starts, held when it must be slow. Recordings keep status, order and counts, never times. Retries use Spring Framework's `@Retryable`.
 - C7: four lessons in `runs/consolidation/best-practices/`; they run the Java compiler, real requests, ArchUnit 1.4.1 (preferred over Spring Modulith, being smaller) and captured log lines.
+- C8: four lessons in `runs/consolidation/tests-you-trust/`; "Test who may enter" is in `tests-you-trust-security/`, because Spring Security would lock the other lessons' endpoints. The visitor's tests run through JUnit's launcher with `VisitorTests`, now in `testing/`.
+- C9: four lessons in `runs/consolidation/ready-to-run/`; `./mvnw test` builds jars with the Spring Boot plugin, starts them in processes of their own and builds images on `eclipse-temurin:25.0.1_8-jre-alpine` with the `docker` command, removing them afterwards. That module takes about a minute.
+
+## Final project proposal
+
+A team task board API: sign in, see your boards, add, move and finish tasks. Built in steps, one per topic.
+1. Schema (Flyway, constraints): done when a second migration keeps existing tasks and a duplicate name is refused.
+2. Related data: a board with its tasks; done when the SQL log shows the same query count for 1 and 20 tasks.
+3. Transactions: moving a task also writes its history; done when a failure leaves neither, and a stale edit gets 409.
+4. API design: resource names, pages, OpenAPI; done when the generated document lists every address and a page holds 20.
+5. Security: sessions, hashed passwords, board owners; done when nobody gets 401, a stranger 403, a member 200.
+6. Other services: tell a fake notifier with a time limit and one retry; done when a silent notifier delays nobody.
+7. Best practices: a package per feature; done when an ArchUnit test fails if a controller uses a repository.
+8. Tests you trust: web slices and PostgreSQL in a container; done when `./mvnw test` passes twice, in any order.
+9. Ready to run: jar, image, readiness with the database, graceful stop; done when `docker stop` loses no notification.
+The visitor knows each step works from one test or command with an expected answer, as in "Now build it".
+Left out: a front end, tokens and external sign in, email, file uploads, live updates, caching, message brokers, deployment.

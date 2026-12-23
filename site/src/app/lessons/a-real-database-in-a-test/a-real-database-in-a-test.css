@@ -1,0 +1,66 @@
+/* The four inserts of the import, in the order they are sent, and what each one got back. */
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.inserts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: insert;
+}
+
+.inserts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 7px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+
+.inserts li::before {
+  content: counter(insert) '.';
+  counter-increment: insert;
+  color: var(--soft);
+}
+
+.inserts code {
+  margin-right: auto;
+}
+
+/* The word says it; the border only draws the eye. */
+.inserts li[data-answer] {
+  animation: rise 0.45s var(--ease) both;
+}
+
+.inserts li[data-answer='added'] {
+  border-color: var(--three);
+}
+
+.inserts li[data-answer='duplicate'],
+.inserts li[data-answer='skipped'] {
+  border-style: dashed;
+  border-color: var(--control);
+}
+
+.inserts li[data-answer='refused'],
+.inserts li[data-answer='unreadable'] {
+  border-color: var(--two);
+}
+
+.inserts li[data-answer='refused'] b,
+.inserts li[data-answer='unreadable'] b {
+  color: var(--two);
+}
+
+.after {
+  margin: 10px 0 14px;
+  text-align: center;
+}

@@ -1,0 +1,118 @@
+<app-experiment
+  question="Your shop answers an order at once and writes the receipt in the background, with CompletableFuture.runAsync. While it is still writing, the application is told to stop. Is the receipt written?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Every new version you ship stops the old one, usually while somebody is using it. The platform
+      sends a signal, <b>SIGTERM</b>, and Java gets a chance to finish before it ends.
+    </p>
+    <p>
+      To write a receipt the shop asks a printer, and waits. Spring Boot’s shutdown is
+      <b>graceful</b>: it lets requests that have started finish.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">What happened, in order</p>
+    <ol class="events">
+      @for (event of events(); track event.text) {
+        <li [attr.data-kind]="event.kind">{{ event.text }}</li>
+      }
+    </ol>
+
+    @if (answered()) {
+      <app-setting legend="The receipt is written" name="work" [options]="works" [(value)]="work" />
+    }
+    <p class="note">
+      Recorded from Spring Boot {{ recording.springBoot }} in a process of its own, stopped with a
+      real SIGTERM while the test’s printer had not answered yet.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Change where the receipt is written, and follow the order of events.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>
+      {{ work() === 'async' ? 'BackgroundReceipts.java' : 'OrderController.java' }}
+    </figcaption>
+    <app-code-sample [code]="controller()" [mark]="mark()" />
+  </figure>
+  <figure>
+    <figcaption>Receipts.java, the same for all</figcaption>
+    <app-code-sample [code]="recording.receipts" mark="Files.writeString" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>No new requests meanwhile</h3>
+    <p>
+      While a graceful shutdown waits, a new request is turned away without an answer. Your platform
+      should already be sending customers to another copy.
+    </p>
+  </section>
+
+  <section>
+    <h3>The wait has a limit</h3>
+    <p>
+      <code>spring.lifecycle.timeout-per-shutdown-phase</code> is 30 seconds. Work that takes longer
+      is cut off. Your platform has a limit of its own, so give it more than your application needs.
+    </p>
+  </section>
+
+  <section>
+    <h3>Virtual threads change the rule</h3>
+    <p>
+      With <code>spring.threads.virtual.enabled=true</code>, <code>&#64;Async</code> work is no
+      longer waited for. Set <code>spring.task.execution.shutdown.await-termination=true</code> and
+      an <code>await-termination-period</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>No signal, no grace</h3>
+    <p>
+      <code>kill -9</code>, a crash or a power cut give Java no chance. What must never be lost is
+      written to the database before you answer, and done from there.
+    </p>
+  </section>
+
+  <section>
+    <h3>When the simple way is enough</h3>
+    <p>
+      If the work takes a moment and the customer can wait, do it in the request: there is nothing
+      more to set up.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, answer <code>POST /orders</code> with 202 at once, and do something slow
+      afterwards with <code>&#64;Async</code>: ask a page of yours that takes five seconds, such as
+      the <code>/slow-price</code> of <i>Set a limit on waiting</i>, and end with a log line. Its
+      address is <code>slow.url</code> in <code>application.properties</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Send an order and stop the application at once with <code>kill</code> or Ctrl+C: the log still
+    shows your line before the application ends.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionApp" mark="@EnableAsync" />
+    <app-code-sample [code]="recording.solutionController" mark="ACCEPTED" />
+    <app-code-sample [code]="recording.solution" mark="@Async" />
+  </ng-container>
+</app-build-it>

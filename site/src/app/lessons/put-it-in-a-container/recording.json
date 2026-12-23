@@ -1,0 +1,23 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "plain" : [ {
+      "memoryMb" : 512,
+      "heapLimitMb" : 128
+    }, {
+      "memoryMb" : 2048,
+      "heapLimitMb" : 512
+    } ],
+    "percentage" : [ {
+      "memoryMb" : 512,
+      "heapLimitMb" : 384
+    }, {
+      "memoryMb" : 2048,
+      "heapLimitMb" : 1536
+    } ]
+  },
+  "plain" : "FROM eclipse-temurin:25.0.1_8-jre-alpine\nCOPY shop.jar shop.jar\nENTRYPOINT [\"java\", \"-jar\", \"shop.jar\"]",
+  "percentage" : "FROM eclipse-temurin:25.0.1_8-jre-alpine\nCOPY shop.jar shop.jar\nENTRYPOINT [\"java\", \"-XX:MaxRAMPercentage=75\", \"-jar\", \"shop.jar\"]",
+  "controller" : "@RestController\npublic class MemoryController {\n\n    record Memory(long heapLimitMb) {}\n\n    /** The largest the heap of this Java may grow: its MaxHeapSize. */\n    @GetMapping(\"/memory\")\n    Memory memory() {\n        var java = ManagementFactory\n                .getPlatformMXBean(HotSpotDiagnosticMXBean.class);\n        long bytes = Long.parseLong(\n                java.getVMOption(\"MaxHeapSize\").getValue());\n        return new Memory(bytes / (1024 * 1024));\n    }\n}",
+  "solution" : "# Takes the jar apart, so each part gets a layer of its own.\nFROM eclipse-temurin:25.0.1_8-jre-alpine AS parts\nWORKDIR /parts\nCOPY target/*.jar shop.jar\nRUN java -Djarmode=tools -jar shop.jar extract --layers --destination out\n\nFROM eclipse-temurin:25.0.1_8-jre-alpine\nWORKDIR /app\nCOPY --from=parts /parts/out/dependencies/ ./\nCOPY --from=parts /parts/out/spring-boot-loader/ ./\nCOPY --from=parts /parts/out/snapshot-dependencies/ ./\nCOPY --from=parts /parts/out/application/ ./\nUSER 1000\nENTRYPOINT [\"java\", \"-jar\", \"shop.jar\"]"
+}

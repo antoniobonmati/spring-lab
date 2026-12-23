@@ -1,0 +1,129 @@
+<app-experiment
+  question="Your test class is @Transactional, so Spring rolls back after each test. The first test adds a book by sending a real request. The second expects no books. What happens to the second?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Tests of one class share the application, and so its database. A test that leaves rows behind
+      can break the next one, although each passes when you run it <b>alone</b>.
+    </p>
+    <p>
+      <code>&#64;Transactional</code> on a test class is the usual cure: each test runs in a
+      transaction that Spring <b>rolls back</b> at the end.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">The table after each test</p>
+    <div class="after">
+      @for (table of tables(); track table.test) {
+        <figure>
+          <figcaption>
+            after <code>{{ table.test }}</code>
+          </figcaption>
+          <app-db-table name="book" [columns]="['title']" [rows]="table.rows" />
+        </figure>
+      }
+    </div>
+
+    <app-test-run [results]="results()" [ran]="answered() !== null" />
+
+    @if (answered()) {
+      <app-setting
+        legend="To keep the data apart, the class"
+        name="way"
+        [options]="ways"
+        [(value)]="way"
+      />
+      <app-setting legend="JUnit runs first" name="order" [options]="orders" [(value)]="order" />
+    }
+    <p class="note">
+      Recorded from real runs of JUnit and Spring Boot {{ recording.springBoot }}, one test after
+      the other on the same H2 database.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Change how the data is kept apart, and which test runs first.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>src/test/java, LibraryTest.java</figcaption>
+    <app-code-sample
+      [code]="testClass()"
+      [mark]="
+        way() === 'deleted' ? 'books.deleteAll();' : way() === 'nothing' ? '' : '@Transactional'
+      "
+    />
+  </figure>
+  <figure>
+    <figcaption>src/main/java, BookController.java</figcaption>
+    <app-code-sample [code]="recording.controller" mark="books.save(new Book(title));" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>MockMvc is different</h3>
+    <p>
+      <code>MockMvcTester</code> calls your controller on the test’s own thread, inside the test’s
+      transaction. There the rollback does undo what the request saved.
+    </p>
+  </section>
+
+  <section>
+    <h3>Some tests roll back already</h3>
+    <p>
+      <code>&#64;DataJpaTest</code> is transactional on its own: each test is rolled back without
+      you writing it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Numbers are not given back</h3>
+    <p>
+      A rollback removes the row, not the use of its id: the next book gets a higher one. Do not
+      expect id 1 in a test.
+    </p>
+  </section>
+
+  <section>
+    <h3>No order to rely on</h3>
+    <p>
+      JUnit picks an order that is on purpose not obvious. A suite that passes in one order only
+      breaks on the day somebody adds a test.
+    </p>
+  </section>
+
+  <section>
+    <h3>Which one to use</h3>
+    <p>
+      Rolling back is the least to write, and enough while the test calls your code itself. Once a
+      real server takes part, empty the tables.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write two tests that use the real server: one adds a book, one expects none.
+      Empty the table before each with <code>&#64;Sql</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Both pass with <code>&#64;TestMethodOrder(MethodOrderer.MethodName.class)</code>, and still pass
+    after you rename the counting test so that it runs first.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionTest" mark='@Sql(statements = "delete from book")' />
+  </ng-container>
+</app-build-it>

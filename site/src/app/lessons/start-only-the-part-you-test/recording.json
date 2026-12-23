@@ -1,0 +1,94 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "whole" : {
+      "result" : {
+        "test" : "anUnknownBookIs404",
+        "failure" : ""
+      },
+      "parts" : [ {
+        "name" : "BookController",
+        "role" : "@RestController",
+        "state" : "started"
+      }, {
+        "name" : "Errors",
+        "role" : "@RestControllerAdvice",
+        "state" : "started"
+      }, {
+        "name" : "BookService",
+        "role" : "@Service",
+        "state" : "started"
+      }, {
+        "name" : "BookRepository",
+        "role" : "repository",
+        "state" : "started"
+      }, {
+        "name" : "DataSource",
+        "role" : "database",
+        "state" : "started"
+      } ]
+    },
+    "slice" : {
+      "result" : {
+        "test" : "anUnknownBookIs404",
+        "failure" : "No qualifying bean of type 'springlab.startonlythepartyoutest.library.BookService' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}"
+      },
+      "parts" : [ {
+        "name" : "BookController",
+        "role" : "@RestController",
+        "state" : "started"
+      }, {
+        "name" : "Errors",
+        "role" : "@RestControllerAdvice",
+        "state" : "started"
+      }, {
+        "name" : "BookService",
+        "role" : "@Service",
+        "state" : "missing"
+      }, {
+        "name" : "BookRepository",
+        "role" : "repository",
+        "state" : "not started"
+      }, {
+        "name" : "DataSource",
+        "role" : "database",
+        "state" : "not started"
+      } ]
+    },
+    "standIn" : {
+      "result" : {
+        "test" : "anUnknownBookIs404",
+        "failure" : ""
+      },
+      "parts" : [ {
+        "name" : "BookController",
+        "role" : "@RestController",
+        "state" : "started"
+      }, {
+        "name" : "Errors",
+        "role" : "@RestControllerAdvice",
+        "state" : "started"
+      }, {
+        "name" : "BookService",
+        "role" : "@Service",
+        "state" : "stand-in"
+      }, {
+        "name" : "BookRepository",
+        "role" : "repository",
+        "state" : "not started"
+      }, {
+        "name" : "DataSource",
+        "role" : "database",
+        "state" : "not started"
+      } ]
+    }
+  },
+  "wholeTest" : "@SpringBootTest\n@AutoConfigureMockMvc\nclass BookControllerTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @Test\n    void anUnknownBookIs404() {\n        assertThat(mvc.get().uri(\"/books/99\")).hasStatus(404);\n    }\n}",
+  "sliceTest" : "@WebMvcTest(BookController.class)\nclass BookControllerTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @Test\n    void anUnknownBookIs404() {\n        assertThat(mvc.get().uri(\"/books/99\")).hasStatus(404);\n    }\n}",
+  "standInTest" : "@WebMvcTest(BookController.class)\nclass BookControllerTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @MockitoBean\n    BookService books;\n\n    @Test\n    void anUnknownBookIs404() {\n        when(books.find(99)).thenThrow(new NoSuchBook());\n\n        assertThat(mvc.get().uri(\"/books/99\")).hasStatus(404);\n    }\n}",
+  "controller" : "@RestController\npublic class BookController {\n\n    private final BookService books;\n\n    BookController(BookService books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books/{id}\")\n    Book one(@PathVariable long id) {\n        return books.find(id);\n    }\n}",
+  "service" : "@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    public Book find(long id) {\n        return books.findById(id).orElseThrow(NoSuchBook::new);\n    }\n}",
+  "errors" : "@RestControllerAdvice\npublic class Errors {\n\n    @ExceptionHandler(NoSuchBook.class)\n    @ResponseStatus(HttpStatus.NOT_FOUND)\n    void unknownBook() {}\n}",
+  "solutionController" : "@RestController\npublic class BookController {\n\n    private final BookService books;\n\n    BookController(BookService books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books/{id}\")\n    ResponseEntity<Book> one(@PathVariable long id) {\n        return ResponseEntity.of(books.find(id));\n    }\n}",
+  "solutionTest" : "@WebMvcTest(BookController.class)\nclass BookControllerTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @MockitoBean\n    BookService books;\n\n    @Test\n    void aBookComesWithItsTitle() {\n        when(books.find(1)).thenReturn(Optional.of(new Book(1, \"Emma\")));\n\n        assertThat(mvc.get().uri(\"/books/1\")).hasStatusOk()\n                .bodyText().contains(\"Emma\");\n    }\n\n    @Test\n    void anUnknownBookIs404() {\n        when(books.find(99)).thenReturn(Optional.empty());\n\n        assertThat(mvc.get().uri(\"/books/99\")).hasStatus(404);\n    }\n}"
+}

@@ -1,0 +1,148 @@
+<app-experiment
+  question="A list to import has Dune twice. Your code catches the duplicate and carries on, and its test passes on H2. You run the same test on PostgreSQL. What happens?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Tests often use <b>H2</b>, a small database that lives in the memory of the test. It is quick
+      and needs nothing installed. Your application, though, runs on <b>PostgreSQL</b>.
+    </p>
+    <p>
+      The import inserts one title at a time, all in one transaction. A title that is there already
+      must be skipped, so the test expects <b>3</b> books from the four.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">What the database answered to each insert</p>
+    <ol class="inserts">
+      @for (insert of inserts(); track $index) {
+        <li [attr.data-answer]="insert.answer">
+          <code>{{ insert.title }}</code>
+          {{ ' ' }}
+          <b>{{ insert.word }}</b>
+        </li>
+      }
+    </ol>
+    <p class="after">
+      In the table afterwards: <b>{{ after() }}</b>
+    </p>
+
+    <app-test-run [results]="results()" [ran]="answered() !== null" />
+
+    @if (answered()) {
+      <app-setting
+        legend="The database of the test"
+        name="database"
+        [options]="databases"
+        [(value)]="database"
+      />
+      <app-setting legend="The import" name="writing" [options]="writings" [(value)]="writing" />
+    }
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ recording.springBoot }} on H2 and on PostgreSQL 17
+      in a container.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Change the database and the import, and watch the four inserts.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>src/main/java, BookImport.java</figcaption>
+    <app-code-sample
+      [code]="importClass()"
+      [mark]="
+        writing() === 'catching' ? 'DuplicateKeyException listedTwice' : 'on conflict do nothing'
+      "
+    />
+  </figure>
+  <figure>
+    <figcaption>src/test/java, BookImportTest.java</figcaption>
+    <app-code-sample
+      [code]="testClass()"
+      [mark]="database() === 'postgres' ? '@ServiceConnection' : '@SpringBootTest'"
+    />
+  </figure>
+  <figure>
+    <figcaption>books.sql, which <code>&#64;Sql</code> runs before each test</figcaption>
+    <app-code-sample [code]="recording.table" mark="primary key" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A real server for the test</h3>
+    <p>
+      <b>Testcontainers</b> starts PostgreSQL in a container and throws it away afterwards. It needs
+      Docker. Name the same version you run in production.
+    </p>
+  </section>
+
+  <section>
+    <h3>No address to write</h3>
+    <p>
+      <code>&#64;ServiceConnection</code> tells Spring Boot to take the address, the user and the
+      password from the container. A <code>static</code> container starts once for the whole test
+      class.
+    </p>
+  </section>
+
+  <section>
+    <h3>H2 can imitate, partly</h3>
+    <p>
+      With <code>MODE=PostgreSQL</code> H2 does read <code>ON CONFLICT DO NOTHING</code>. It still
+      carries on after an error, so the first import passes there too. Imitation is not the same
+      database.
+    </p>
+  </section>
+
+  <section>
+    <h3>Asking first is not enough</h3>
+    <p>
+      You could look for the title before inserting it. That works here, but two imports at once can
+      both find nothing. Let the database decide, as in <i>Let the database say no</i>.
+    </p>
+  </section>
+
+  <section>
+    <h3>When you need no real database</h3>
+    <p>
+      A test of a controller, or of a rule written in Java, needs no database at all: use a
+      stand-in. Start the real one where your SQL, your constraints or your transactions are what
+      you test.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give a <code>Member</code> a unique email, and test your repository on
+      PostgreSQL: the same email a second time is refused.
+    </p>
+    <p>
+      You need <code>spring-boot-starter-data-jpa-test</code>,
+      <code>spring-boot-testcontainers</code>, <code>testcontainers-junit-jupiter</code> and
+      <code>testcontainers-postgresql</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With Docker running, <code>./mvnw test</code> passes and its log names
+    <code>postgres:17.12-alpine</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionEntity" mark="unique = true" />
+    <app-code-sample [code]="recording.solutionRepository" />
+    <app-code-sample [code]="recording.solutionTest" mark="@ServiceConnection" />
+  </ng-container>
+</app-build-it>

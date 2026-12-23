@@ -22,6 +22,12 @@
 			<groupId>org.testcontainers</groupId>
 			<artifactId>testcontainers-postgresql</artifactId>
 		</dependency>
+		<!-- For VisitorTests. Optional, for the topics whose lessons run the visitor's tests. -->
+		<dependency>
+			<groupId>org.junit.platform</groupId>
+			<artifactId>junit-platform-launcher</artifactId>
+			<optional>true</optional>
+		</dependency>
 		<!-- For SqlLog. Optional, so a topic without JPA gets neither. -->
 		<dependency>
 			<groupId>org.springframework</groupId>

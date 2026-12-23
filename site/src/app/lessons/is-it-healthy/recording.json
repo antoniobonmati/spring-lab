@@ -1,0 +1,64 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "usual" : {
+      "running" : [ {
+        "path" : "/actuator/health",
+        "status" : 200,
+        "health" : "UP"
+      }, {
+        "path" : "/actuator/health/readiness",
+        "status" : 200,
+        "health" : "UP"
+      }, {
+        "path" : "/actuator/health/liveness",
+        "status" : 200,
+        "health" : "UP"
+      } ],
+      "stopped" : [ {
+        "path" : "/actuator/health",
+        "status" : 503,
+        "health" : "DOWN"
+      }, {
+        "path" : "/actuator/health/readiness",
+        "status" : 200,
+        "health" : "UP"
+      }, {
+        "path" : "/actuator/health/liveness",
+        "status" : 200,
+        "health" : "UP"
+      } ]
+    },
+    "withDatabase" : {
+      "running" : [ {
+        "path" : "/actuator/health",
+        "status" : 200,
+        "health" : "UP"
+      }, {
+        "path" : "/actuator/health/readiness",
+        "status" : 200,
+        "health" : "UP"
+      }, {
+        "path" : "/actuator/health/liveness",
+        "status" : 200,
+        "health" : "UP"
+      } ],
+      "stopped" : [ {
+        "path" : "/actuator/health",
+        "status" : 503,
+        "health" : "DOWN"
+      }, {
+        "path" : "/actuator/health/readiness",
+        "status" : 503,
+        "health" : "DOWN"
+      }, {
+        "path" : "/actuator/health/liveness",
+        "status" : 200,
+        "health" : "UP"
+      } ]
+    }
+  },
+  "properties" : "management.endpoint.health.group.readiness.include=\\\n  readinessState,db",
+  "solution" : "/** Its name in health checks is \"uploads\": the class name without \"HealthIndicator\". */\n@Component\npublic class UploadsHealthIndicator implements HealthIndicator {\n\n    private final Path folder;\n\n    UploadsHealthIndicator(@Value(\"${uploads.folder}\") Path folder) {\n        this.folder = folder;\n    }\n\n    @Override\n    public Health health() {\n        return Files.isWritable(folder)\n                ? Health.up().build()\n                : Health.down().build();\n    }\n}",
+  "solutionProperties" : "management.endpoint.health.group.readiness.include=\\\n  readinessState,uploads\nuploads.folder=uploads"
+}

@@ -1,0 +1,41 @@
+/* What happened, from the order to the end of the application, one line under the other. */
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.events {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 3px solid var(--line);
+  list-style: none;
+}
+
+.events li {
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  animation: rise 0.45s var(--ease) both;
+}
+
+/* The words say it; the border only draws the eye. */
+.events li[data-kind='stop'] {
+  border-color: var(--control);
+  border-style: dashed;
+  font-weight: 700;
+}
+
+.events li[data-kind='kept'] {
+  border-color: var(--three);
+  font-weight: 700;
+}
+
+.events li[data-kind='lost'] {
+  border-color: var(--two);
+  color: var(--two);
+  font-weight: 700;
+}

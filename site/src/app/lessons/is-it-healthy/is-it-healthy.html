@@ -1,0 +1,140 @@
+<app-experiment
+  question="Your database has stopped. Your platform asks GET /actuator/health/readiness whether to send requests to your application. What does it answer?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Once your application runs on a server, a machine watches it, not you. With
+      <code>spring-boot-starter-actuator</code> it has addresses to ask.
+    </p>
+    <p>
+      <b>Liveness</b> asks: is this application broken, so that I should restart it?
+      <b>Readiness</b> asks: can it take requests now? <code>/actuator/health</code> checks
+      everything Spring Boot knows of, the database among them.
+    </p>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <p class="database" [attr.data-state]="database()">
+        PostgreSQL: <b>{{ database() }}</b>
+      </p>
+      <ul class="probes">
+        @for (probe of probes(); track probe.path) {
+          <li [attr.data-status]="probe.status">
+            <code>GET {{ probe.path }}</code>
+            {{ ' ' }}
+            <b>{{ probe.status === null ? '?' : probe.status + ' ' + probe.health }}</b>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="Readiness checks"
+        name="checks"
+        [options]="checkOptions"
+        [(value)]="checks"
+      />
+      <app-setting
+        legend="The database is"
+        name="database"
+        [options]="databases"
+        [(value)]="database"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}, before and after its
+      PostgreSQL container was stopped.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Change what readiness checks, and stop or start the database.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  @if (checks() === 'usual') {
+    <p intro>
+      No code and no settings: the addresses come with the starter. Change what readiness checks to
+      see the one line that does it.
+    </p>
+  } @else {
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.properties" mark="readinessState,db" />
+    </figure>
+  }
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What anybody may see</h3>
+    <p>
+      By default only health is served over HTTP, and it says little more than UP or DOWN. Addresses
+      such as <code>/actuator/env</code>, <code>/actuator/beans</code> and
+      <code>/actuator/loggers</code> answer 404.
+    </p>
+  </section>
+
+  <section>
+    <h3>Never open everything</h3>
+    <p>
+      With <code>management.endpoints.web.exposure.include=*</code> and no security, anybody can
+      read your beans and the names of your settings, and switch your logs off. Values are hidden;
+      the rest is not.
+    </p>
+  </section>
+
+  <section>
+    <h3>Which part is down?</h3>
+    <p>
+      <code>management.endpoint.health.show-details=always</code> names every part and its state,
+      the kind of database too. Show it to yourself, not to the internet.
+    </p>
+  </section>
+
+  <section>
+    <h3>A port of their own</h3>
+    <p>
+      <code>management.server.port</code> moves these addresses to another port, which your platform
+      can reach and your customers cannot.
+    </p>
+  </section>
+
+  <section>
+    <h3>Think before you add to readiness</h3>
+    <p>
+      If every copy of your application shares one database, they all stop being ready together. Add
+      what this application cannot work without, and nothing it can do without.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, add the actuator starter, and a check of your own for a folder your
+      application writes to. Make readiness include it.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Without the folder, <code>curl -i localhost:8080/actuator/health/readiness</code> answers 503
+    while <code>/liveness</code> answers 200. Create the folder, and readiness answers 200.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solution" mark="implements HealthIndicator" />
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.solutionProperties" mark="readinessState,uploads" />
+    </figure>
+  </ng-container>
+</app-build-it>

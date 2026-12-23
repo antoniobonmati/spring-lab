@@ -1,0 +1,40 @@
+/* What each test's request found on its way to the method. */
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.gates {
+  width: 100%;
+  margin-bottom: 14px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.gates th,
+.gates td {
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gates th {
+  font-size: 0.85rem;
+}
+
+.gates tbody th {
+  text-align: left;
+}
+
+/* The words say it; the border only draws the eye. */
+.gates td[data-stop] {
+  border: 3px solid var(--two);
+  font-weight: 700;
+}
+
+.gates td {
+  animation: rise 0.45s var(--ease) both;
+}
