@@ -1,0 +1,87 @@
+/* Two lanes, one for each thread; the steps go down in the order they happened. */
+.threads,
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.threads {
+  margin-bottom: 8px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  grid-column: 1;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  animation: rise 0.4s var(--ease);
+}
+
+.steps li[data-who='Ben'] {
+  grid-column: 2;
+}
+
+.steps li.locked {
+  border-color: var(--one);
+  border-left-width: 8px;
+}
+
+.steps li.waits {
+  border-color: var(--two);
+  border-style: dashed;
+}
+
+.steps li.unknown {
+  grid-column: 1 / -1;
+  border-style: dashed;
+  text-align: center;
+}
+
+/* The lane says who; the name is for those who cannot see the lanes. */
+.who {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.held {
+  display: block;
+  color: var(--one);
+  font-weight: 700;
+}
+
+.outcome {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.told {
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--fog);
+}
+
+.told:last-child {
+  grid-column: 1 / -1;
+}
+
+.steps li,
+.threads span {
+  position: relative;
+}

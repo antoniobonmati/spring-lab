@@ -1,0 +1,75 @@
+h3 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+/* The requests, shared out between the places where they wait. */
+.share {
+  display: flex;
+  gap: 3px;
+  height: 46px;
+  overflow: hidden;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+}
+
+.share:not(:empty) {
+  border-style: solid;
+}
+
+.share span {
+  flex-basis: 0;
+  animation: rise 0.45s var(--ease);
+}
+
+.places {
+  margin-top: 12px;
+}
+
+.places li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The legend: the colour of its part of the strip. */
+.places li::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.places span {
+  flex: 1;
+  min-width: 0;
+}
+
+.places b {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.share .work,
+.places .work::before {
+  background: var(--three);
+}
+
+.share .connection,
+.places .connection::before {
+  background: var(--two);
+}
+
+.share .thread,
+.places .thread::before {
+  background: var(--control);
+}
+
+.thread-name {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  text-align: center;
+}

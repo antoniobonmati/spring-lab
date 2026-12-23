@@ -1,0 +1,65 @@
+h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+/* The token as a card: its claims, and under them what protects them. */
+.token {
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.token li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.token li:last-child {
+  border-bottom: 0;
+}
+
+.token code {
+  min-width: 3.5rem;
+  font-weight: 700;
+}
+
+.token span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.token .seal {
+  background: var(--fog);
+  font-weight: 600;
+}
+
+.stamp {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 3px dashed var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.stamp b {
+  font-size: 1.5rem;
+}
+
+.stamp[data-status] {
+  border-style: solid;
+  animation: rise 0.45s var(--ease);
+}
+
+.stamp[data-status='200'] {
+  border-color: var(--three);
+}
+
+.stamp[data-status='401'] {
+  border-color: var(--two);
+}

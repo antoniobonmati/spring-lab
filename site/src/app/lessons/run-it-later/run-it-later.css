@@ -1,0 +1,82 @@
+h3 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+/* Ten to a row, so a call's number can be found. */
+.calls {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calls li {
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 2;
+  text-align: center;
+}
+
+.calls li[data-state='unknown'] {
+  border-style: dashed;
+}
+
+/* Running is filled, waiting is dashed, refused is struck out: not by colour alone. */
+.calls li[data-state='running'],
+.totals li[data-state='running']::before {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.calls li[data-state='waiting'],
+.totals li[data-state='waiting']::before {
+  border-style: dashed;
+  border-color: var(--one);
+}
+
+.calls li[data-state='refused'],
+.totals li[data-state='refused']::before {
+  border-color: var(--two);
+  color: var(--two);
+  text-decoration: line-through;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  margin-top: 14px;
+}
+
+.totals li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.totals li::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+
+.totals b {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.thread-names {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}

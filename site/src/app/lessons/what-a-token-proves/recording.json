@@ -1,0 +1,129 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "asIssued" : {
+      "claims" : {
+        "sub" : "ana",
+        "iss" : "https://sign-in.example",
+        "aud" : "shop-api",
+        "scope" : "orders.read"
+      },
+      "expires" : "in 5 minutes",
+      "keysOnly" : {
+        "status" : 200,
+        "reason" : ""
+      },
+      "checked" : {
+        "status" : 200,
+        "reason" : ""
+      }
+    },
+    "changed" : {
+      "claims" : {
+        "sub" : "ben",
+        "iss" : "https://sign-in.example",
+        "aud" : "shop-api",
+        "scope" : "orders.read"
+      },
+      "expires" : "in 5 minutes",
+      "keysOnly" : {
+        "status" : 401,
+        "reason" : "Signed JWT rejected: Invalid signature"
+      },
+      "checked" : {
+        "status" : 401,
+        "reason" : "Signed JWT rejected: Invalid signature"
+      }
+    },
+    "otherKey" : {
+      "claims" : {
+        "sub" : "ana",
+        "iss" : "https://sign-in.example",
+        "aud" : "shop-api",
+        "scope" : "orders.read"
+      },
+      "expires" : "in 5 minutes",
+      "keysOnly" : {
+        "status" : 401,
+        "reason" : "Signed JWT rejected: Invalid signature"
+      },
+      "checked" : {
+        "status" : 401,
+        "reason" : "Signed JWT rejected: Invalid signature"
+      }
+    },
+    "expiredJustNow" : {
+      "claims" : {
+        "sub" : "ana",
+        "iss" : "https://sign-in.example",
+        "aud" : "shop-api",
+        "scope" : "orders.read"
+      },
+      "expires" : "30 seconds ago",
+      "keysOnly" : {
+        "status" : 200,
+        "reason" : ""
+      },
+      "checked" : {
+        "status" : 200,
+        "reason" : ""
+      }
+    },
+    "expired" : {
+      "claims" : {
+        "sub" : "ana",
+        "iss" : "https://sign-in.example",
+        "aud" : "shop-api",
+        "scope" : "orders.read"
+      },
+      "expires" : "5 minutes ago",
+      "keysOnly" : {
+        "status" : 401,
+        "reason" : "Jwt expired at ‹time›"
+      },
+      "checked" : {
+        "status" : 401,
+        "reason" : "Jwt expired at ‹time›"
+      }
+    },
+    "noExpiry" : {
+      "claims" : {
+        "sub" : "ana",
+        "iss" : "https://sign-in.example",
+        "aud" : "shop-api",
+        "scope" : "orders.read"
+      },
+      "expires" : "never: there is no exp claim",
+      "keysOnly" : {
+        "status" : 200,
+        "reason" : ""
+      },
+      "checked" : {
+        "status" : 200,
+        "reason" : ""
+      }
+    },
+    "otherAudience" : {
+      "claims" : {
+        "sub" : "ana",
+        "iss" : "https://sign-in.example",
+        "aud" : "payroll-api",
+        "scope" : "orders.read"
+      },
+      "expires" : "in 5 minutes",
+      "keysOnly" : {
+        "status" : 200,
+        "reason" : ""
+      },
+      "checked" : {
+        "status" : 401,
+        "reason" : "The aud claim is not valid"
+      }
+    }
+  },
+  "keysOnly" : "spring.security.oauth2.resourceserver.jwt:\n  jwk-set-uri: https://sign-in.example/keys",
+  "checked" : "spring.security.oauth2.resourceserver.jwt:\n  jwk-set-uri: https://sign-in.example/keys\n  issuer-uri: https://sign-in.example\n  audiences: shop-api",
+  "controller" : "@RestController\npublic class OrdersController {\n\n    @GetMapping(\"/orders\")\n    String orders(@AuthenticationPrincipal Jwt token) {\n        return \"orders of \" + token.getSubject(); // read from the token, not from a database\n    }\n}",
+  "dependency" : "<dependency>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>\n</dependency>",
+  "tokens" : "@Configuration\npublic class Tokens {\n\n    /** A key pair made at startup and kept in memory, to try things out. */\n    private final RSAKey key;\n\n    Tokens() throws JOSEException {\n        key = new RSAKeyGenerator(2048).keyID(\"try-out\").generate();\n    }\n\n    @Bean\n    JwtDecoder decoder() throws JOSEException {\n        var decoder = NimbusJwtDecoder.withPublicKey(key.toRSAPublicKey()).build();\n        var expires = new JwtTimestampValidator();\n        expires.setAllowEmptyExpiryClaim(false); // a token must say when it ends\n        decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(\n                expires, new JwtAudienceValidator(\"books-api\"))); // and that it is for us\n        return decoder;\n    }\n\n    @Bean\n    CommandLineRunner tryThreeTokens(JwtDecoder decoder) {\n        var encoder = new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(key)));\n        return args -> {\n            for (String kind : List.of(\"books-api\", \"payroll-api\", \"no expiry\")) {\n                var claims = JwtClaimsSet.builder()\n                        .subject(\"ana\")\n                        .audience(List.of(kind.equals(\"payroll-api\") ? kind : \"books-api\"));\n                if (!kind.equals(\"no expiry\")) {\n                    claims.expiresAt(Instant.now().plusSeconds(60));\n                }\n                var header = JwsHeader.with(SignatureAlgorithm.RS256).build();\n                String token = encoder.encode(JwtEncoderParameters.from(header, claims.build()))\n                        .getTokenValue();\n                String outcome;\n                try {\n                    decoder.decode(token);\n                    outcome = \"accepted\";\n                } catch (JwtException refused) {\n                    outcome = \"refused\";\n                }\n                LoggerFactory.getLogger(Tokens.class).info(\"{}: {}\", kind, outcome);\n            }\n        };\n    }\n}"
+}

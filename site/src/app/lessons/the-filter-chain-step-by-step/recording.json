@@ -1,0 +1,30 @@
+{
+  "springBoot" : "4.2.0",
+  "filters" : [ "DisableEncodeUrlFilter", "WebAsyncManagerIntegrationFilter", "SecurityContextHolderFilter", "HeaderWriterFilter", "CsrfFilter", "LogoutFilter", "BasicAuthenticationFilter", "RequestCacheAwareFilter", "SecurityContextHolderAwareRequestFilter", "AnonymousAuthenticationFilter", "ExceptionTranslationFilter", "AuthorizationFilter" ],
+  "runs" : {
+    "noPassword" : {
+      "status" : 200,
+      "reached" : 12,
+      "controller" : true
+    },
+    "wrongPassword" : {
+      "status" : 401,
+      "reached" : 7,
+      "controller" : false
+    },
+    "rightPassword" : {
+      "status" : 200,
+      "reached" : 12,
+      "controller" : true
+    },
+    "closed" : {
+      "status" : 401,
+      "reached" : 12,
+      "controller" : false
+    }
+  },
+  "rules" : "@Configuration\npublic class SecurityRules {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        http.authorizeHttpRequests(requests -> requests\n                .requestMatchers(\"/products\").permitAll() // open to everybody\n                .anyRequest().authenticated());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n\n    @Bean\n    UserDetailsService users(@Value(\"${app.password}\") String password) {\n        var encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();\n        return new InMemoryUserDetailsManager(\n                User.withUsername(\"ana\").password(encoder.encode(password)).build());\n    }\n}",
+  "controller" : "@RestController\npublic class ShopController {\n\n    @GetMapping(\"/products\")\n    String products() {\n        return \"tea\";\n    }\n\n    @GetMapping(\"/orders\")\n    String orders() {\n        return \"order 7\";\n    }\n}",
+  "twoChains" : "@Configuration\npublic class TwoChains {\n\n    @Bean\n    @Order(1) // asked first\n    SecurityFilterChain api(HttpSecurity http) {\n        http.securityMatcher(\"/api/**\"); // its requests only\n        http.authorizeHttpRequests(requests -> requests\n                .anyRequest().authenticated());\n        http.httpBasic(Customizer.withDefaults());\n        return http.build();\n    }\n\n    @Bean\n    @Order(2) // no securityMatcher: all the rest\n    SecurityFilterChain pages(HttpSecurity http) {\n        http.authorizeHttpRequests(requests -> requests\n                // the second pass, to write an error\n                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()\n                .anyRequest().authenticated());\n        http.formLogin(Customizer.withDefaults());\n        return http.build();\n    }\n}",
+  "account" : "@RestController\npublic class AccountController {\n\n    @GetMapping(\"/account\")\n    String account(Principal user) {\n        return \"account of \" + user.getName();\n    }\n\n    @GetMapping(\"/api/orders\")\n    String orders(Principal user) {\n        return \"orders of \" + user.getName();\n    }\n}"
+}

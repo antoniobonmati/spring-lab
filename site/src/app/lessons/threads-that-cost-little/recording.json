@@ -1,0 +1,46 @@
+{
+  "springBoot" : "4.2.0",
+  "requests" : 300,
+  "runs" : {
+    "database" : {
+      "virtual" : {
+        "atWork" : 10,
+        "forConnection" : 290,
+        "forThread" : 0,
+        "virtual" : true,
+        "thread" : "tomcat-handler-N",
+        "answered" : 300
+      },
+      "platform" : {
+        "atWork" : 10,
+        "forConnection" : 190,
+        "forThread" : 100,
+        "virtual" : false,
+        "thread" : "http-nio-…-exec-N",
+        "answered" : 300
+      }
+    },
+    "service" : {
+      "virtual" : {
+        "atWork" : 300,
+        "forConnection" : 0,
+        "forThread" : 0,
+        "virtual" : true,
+        "thread" : "tomcat-handler-N",
+        "answered" : 300
+      },
+      "platform" : {
+        "atWork" : 200,
+        "forConnection" : 0,
+        "forThread" : 100,
+        "virtual" : false,
+        "thread" : "http-nio-…-exec-N",
+        "answered" : 300
+      }
+    }
+  },
+  "virtualThreads" : "spring.threads.virtual.enabled=true",
+  "shop" : "@RestController\npublic class Shop {\n\n    private final JdbcClient jdbc;\n    private final RestClient prices;\n\n    Shop(JdbcClient jdbc, @Value(\"${prices.url}\") String pricesUrl) {\n        this.jdbc = jdbc;\n        this.prices = RestClient.create(pricesUrl);\n    }\n\n    @GetMapping(\"/orders\")\n    int orders() {\n        return jdbc.sql(\"select count(*) from orders\").query(Integer.class).single();\n    }\n\n    @GetMapping(\"/price\")\n    String price() {\n        return prices.get().uri(\"/price\").retrieve().body(String.class);\n    }\n}",
+  "schema" : "create table orders (id int primary key);\ninsert into orders (id) values (1), (2), (3);",
+  "whoAmI" : "@RestController\npublic class WhoAmI {\n\n    @GetMapping(\"/thread\")\n    String thread() {\n        return Thread.currentThread().toString();\n    }\n}"
+}

@@ -1,0 +1,58 @@
+{
+  "springBoot" : "4.2.0",
+  "forged" : {
+    "request" : "POST /transfer",
+    "origin" : "http://evil.example",
+    "body" : "amount=50&to=mallory"
+  },
+  "runs" : {
+    "cookie" : {
+      "off" : {
+        "added" : "Cookie",
+        "status" : 200,
+        "before" : 100,
+        "balance" : 50
+      },
+      "on" : {
+        "added" : "Cookie",
+        "status" : 403,
+        "before" : 100,
+        "balance" : 100
+      }
+    },
+    "basic" : {
+      "off" : {
+        "added" : "Authorization: Basic",
+        "status" : 200,
+        "before" : 100,
+        "balance" : 50
+      },
+      "on" : {
+        "added" : "Authorization: Basic",
+        "status" : 403,
+        "before" : 100,
+        "balance" : 100
+      }
+    },
+    "token" : {
+      "off" : {
+        "added" : "",
+        "status" : 401,
+        "before" : 100,
+        "balance" : 100
+      },
+      "on" : {
+        "added" : "",
+        "status" : 403,
+        "before" : 100,
+        "balance" : 100
+      }
+    }
+  },
+  "account" : "@RestController\npublic class Account {\n\n    private final AtomicInteger euros = new AtomicInteger(100); // Ana's\n\n    @GetMapping(\"/balance\")\n    int balance() {\n        return euros.get();\n    }\n\n    @PostMapping(path = \"/transfer\", produces = MediaType.TEXT_PLAIN_VALUE) // never HTML from input\n    String transfer(@RequestParam int amount, @RequestParam String to) {\n        euros.addAndGet(-amount);\n        return \"sent \" + amount + \" to \" + to;\n    }\n}",
+  "cookie" : "@Configuration\n@Import(Users.class)\npublic class CookieBank {\n\n    @Bean\n    SecurityFilterChain bank(HttpSecurity http, @Value(\"${bank.csrf:true}\") boolean csrf) {\n        http.authorizeHttpRequests(requests -> requests\n                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()\n                .anyRequest().authenticated());\n        http.formLogin(Customizer.withDefaults()); // signed in, then a session cookie\n        if (!csrf) {\n            http.csrf(AbstractHttpConfigurer::disable); // only for this lesson\n        }\n        return http.build();\n    }\n}",
+  "basic" : "@Configuration\n@Import(Users.class)\npublic class BasicBank {\n\n    @Bean\n    SecurityFilterChain bank(HttpSecurity http, @Value(\"${bank.csrf:true}\") boolean csrf) {\n        http.authorizeHttpRequests(requests -> requests\n                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()\n                .anyRequest().authenticated());\n        http.httpBasic(Customizer.withDefaults()); // name and password on every request\n        if (!csrf) {\n            http.csrf(AbstractHttpConfigurer::disable); // only for this lesson\n        }\n        return http.build();\n    }\n}",
+  "token" : "@Configuration\npublic class TokenBank {\n\n    @Bean\n    SecurityFilterChain bank(HttpSecurity http, @Value(\"${bank.csrf:true}\") boolean csrf) {\n        http.authorizeHttpRequests(requests -> requests\n                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()\n                .anyRequest().authenticated());\n        http.oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults())); // a token\n        if (!csrf) {\n            http.csrf(AbstractHttpConfigurer::disable); // only for this lesson\n        }\n        return http.build();\n    }\n}",
+  "transferPage" : "@RestController\npublic class TransferPage {\n\n    @GetMapping(path = \"/transfer\", produces = MediaType.TEXT_HTML_VALUE)\n    String form(CsrfToken token) {\n        return \"\"\"\n                <form method=\"post\" action=\"/transfer\">\n                  <input type=\"hidden\" name=\"%s\" value=\"%s\">\n                  <input name=\"amount\" value=\"5\">\n                  <input name=\"to\" value=\"ben\">\n                  <button>Send</button>\n                </form>\n                \"\"\".formatted(token.getParameterName(), token.getToken());\n    }\n\n    // Plain text: what somebody typed is never answered as part of a page.\n    @PostMapping(path = \"/transfer\", produces = MediaType.TEXT_PLAIN_VALUE)\n    String send(@RequestParam int amount, @RequestParam String to) {\n        return \"sent \" + amount + \" to \" + to;\n    }\n}",
+  "evil" : "<!-- A page from somewhere else. One click sends the form to your application. -->\n<form method=\"post\" action=\"http://localhost:8080/transfer\">\n  <input type=\"hidden\" name=\"amount\" value=\"50\">\n  <input type=\"hidden\" name=\"to\" value=\"mallory\">\n  <button>Claim your prize</button>\n</form>"
+}

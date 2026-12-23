@@ -1,0 +1,76 @@
+.phase + .phase {
+  margin-top: 16px;
+}
+
+h3 {
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A request to the shop sits left, one to the sign-in server is set in and marked. */
+.phase li {
+  margin: 4px 24px 0 0;
+  padding: 4px 10px;
+  border-left: 5px solid var(--one);
+  border-radius: 8px;
+  background: var(--fog);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  animation: rise 0.4s var(--ease);
+}
+
+.phase li[data-to='sign-in server'] {
+  margin: 4px 0 0 24px;
+  border-left: 0;
+  border-right: 5px solid var(--two);
+}
+
+.who {
+  display: block;
+  color: var(--soft);
+}
+
+.phase code {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.phase li.password b {
+  display: block;
+  color: var(--two);
+}
+
+.unknown {
+  border: 2px dashed var(--line);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.remembers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 8px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.remembers li {
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.remembers li[data-knows='still knows her'] {
+  border-color: var(--two);
+}
+
+.remembers li[data-knows='forgot her'] {
+  border-color: var(--three);
+}

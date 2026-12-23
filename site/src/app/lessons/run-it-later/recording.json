@@ -1,0 +1,35 @@
+{
+  "springBoot" : "4.2.0",
+  "calls" : 100,
+  "runs" : {
+    "nothing" : {
+      "properties" : "",
+      "running" : [ 1, 2, 3, 4, 5, 6, 7, 8 ],
+      "waiting" : [ 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100 ],
+      "refused" : [ ],
+      "threads" : [ "task-1", "task-2", "task-3", "task-4", "task-5", "task-6", "task-7", "task-8" ],
+      "caller" : "main"
+    },
+    "maxSize" : {
+      "properties" : "spring.task.execution.pool.max-size=50",
+      "running" : [ 1, 2, 3, 4, 5, 6, 7, 8 ],
+      "waiting" : [ 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100 ],
+      "refused" : [ ],
+      "threads" : [ "task-1", "task-2", "task-3", "task-4", "task-5", "task-6", "task-7", "task-8" ],
+      "caller" : "main"
+    },
+    "maxSizeAndQueue" : {
+      "properties" : "spring.task.execution.pool.max-size=50\nspring.task.execution.pool.queue-capacity=10",
+      "running" : [ 1, 2, 3, 4, 5, 6, 7, 8, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60 ],
+      "waiting" : [ 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 ],
+      "refused" : [ 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100 ],
+      "threads" : [ "task-1", "task-2", "task-3", "task-4", "task-5", "task-6", "task-7", "task-8", "task-9", "task-10", "task-11", "task-12", "task-13", "task-14", "task-15", "task-16", "task-17", "task-18", "task-19", "task-20", "task-21", "task-22", "task-23", "task-24", "task-25", "task-26", "task-27", "task-28", "task-29", "task-30", "task-31", "task-32", "task-33", "task-34", "task-35", "task-36", "task-37", "task-38", "task-39", "task-40", "task-41", "task-42", "task-43", "task-44", "task-45", "task-46", "task-47", "task-48", "task-49", "task-50" ],
+      "caller" : "main"
+    }
+  },
+  "smallPool" : "spring.task.execution.pool.core-size=2\nspring.task.execution.pool.max-size=2\nspring.task.execution.pool.queue-capacity=2",
+  "mailer" : "@Service\npublic class Mailer {\n\n    private final MailServer server;\n\n    Mailer(MailServer server) {\n        this.server = server;\n    }\n\n    @Async // the caller goes on; a thread of the pool does this later\n    public void confirm(int order) {\n        server.deliver(order);\n    }\n}",
+  "app" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@EnableAsync // without it, @Async does nothing\npublic class App {}",
+  "welcome" : "@Service\npublic class Welcome {\n\n    @Async\n    public void mail(int number, CountDownLatch everybodyAsked) throws InterruptedException {\n        everybodyAsked.await(); // a slow mail server\n        LoggerFactory.getLogger(Welcome.class).info(\"mail {} sent\", number);\n    }\n}",
+  "signUps" : "@Component\npublic class SignUps implements CommandLineRunner {\n\n    private final Welcome welcome;\n\n    SignUps(Welcome welcome) {\n        this.welcome = welcome;\n    }\n\n    @Override\n    public void run(String... args) throws InterruptedException {\n        var everybodyAsked = new CountDownLatch(1);\n        for (int number = 1; number <= 5; number++) {\n            try {\n                welcome.mail(number, everybodyAsked);\n            } catch (TaskRejectedException full) {\n                LoggerFactory.getLogger(SignUps.class).warn(\"mail {} refused\", number);\n            }\n        }\n        everybodyAsked.countDown();\n    }\n}"
+}

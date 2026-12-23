@@ -1,0 +1,167 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "synchronizedMethod" : {
+      "steps" : [ {
+        "who" : "Ana",
+        "does" : "begins",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "reads",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "writes",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "sells",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ben",
+        "does" : "begins",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ben",
+        "does" : "reads",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ben",
+        "does" : "waits for the row",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "commits",
+        "locked" : false,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "writes",
+        "locked" : true,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "sells",
+        "locked" : true,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "commits",
+        "locked" : false,
+        "free" : 0
+      } ],
+      "told" : [ true, true ],
+      "tickets" : 2
+    },
+    "lockAround" : {
+      "steps" : [ {
+        "who" : "Ana",
+        "does" : "begins",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "reads",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "writes",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "sells",
+        "locked" : true,
+        "free" : 1
+      }, {
+        "who" : "Ben",
+        "does" : "waits for the lock",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "commits",
+        "locked" : true,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "begins",
+        "locked" : true,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "reads",
+        "locked" : true,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "commits",
+        "locked" : true,
+        "free" : 0
+      } ],
+      "told" : [ true, false ],
+      "tickets" : 1
+    },
+    "database" : {
+      "steps" : [ {
+        "who" : "Ana",
+        "does" : "begins",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "writes",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "sells",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ben",
+        "does" : "begins",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ben",
+        "does" : "waits for the row",
+        "locked" : false,
+        "free" : 1
+      }, {
+        "who" : "Ana",
+        "does" : "commits",
+        "locked" : false,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "writes",
+        "locked" : false,
+        "free" : 0
+      }, {
+        "who" : "Ben",
+        "does" : "commits",
+        "locked" : false,
+        "free" : 0
+      } ],
+      "told" : [ true, false ],
+      "tickets" : 1
+    }
+  },
+  "synchronizedMethod" : "@Service\npublic class SynchronizedSeats implements Seats {\n\n    private final JdbcClient jdbc;\n\n    SynchronizedSeats(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional\n    public synchronized boolean book(String who) { // one thread at a time, in this object\n        int free = jdbc.sql(\"select free from concert where id = 1\").query(Integer.class).single();\n        if (free == 0) {\n            return false;\n        }\n        jdbc.sql(\"update concert set free = ? where id = 1\").param(free - 1).update();\n        jdbc.sql(\"insert into ticket (owner) values (?)\").param(who).update();\n        return true;\n    } // the lock is released here; the commit comes after\n}",
+  "lockAround" : "@Service\npublic class LockAroundSeats implements Seats {\n\n    private final JdbcClient jdbc;\n    private final TransactionTemplate transaction;\n\n    LockAroundSeats(JdbcClient jdbc, TransactionTemplate transaction) {\n        this.jdbc = jdbc;\n        this.transaction = transaction;\n    }\n\n    @Override\n    public synchronized boolean book(String who) {\n        // Begins and commits inside the lock.\n        return transaction.execute(status -> {\n            int free = jdbc.sql(\"select free from concert where id = 1\").query(Integer.class).single();\n            if (free == 0) {\n                return false;\n            }\n            jdbc.sql(\"update concert set free = ? where id = 1\").param(free - 1).update();\n            jdbc.sql(\"insert into ticket (owner) values (?)\").param(who).update();\n            return true;\n        });\n    }\n}",
+  "database" : "@Service\npublic class GuardedSeats implements Seats {\n\n    private final JdbcClient jdbc;\n\n    GuardedSeats(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional\n    public boolean book(String who) {\n        // Takes a seat only if one is free: checking and taking are one statement.\n        int taken = jdbc.sql(\"update concert set free = free - 1 \"\n                        + \"where id = 1 and free > 0\")\n                .update();\n        if (taken == 0) {\n            return false;\n        }\n        jdbc.sql(\"insert into ticket (owner) values (?)\").param(who).update();\n        return true;\n    }\n}",
+  "schema" : "create table concert (id int primary key, free int not null);\ncreate table ticket (owner text not null);\ninsert into concert (id, free) values (1, 1);",
+  "couponSchema" : "drop table if exists coupon; -- each start tries an unused coupon again\ncreate table coupon (code text primary key, redeemed_by text);\ninsert into coupon (code) values ('WELCOME');",
+  "coupons" : "@Service\npublic class Coupons {\n\n    private final JdbcClient jdbc;\n\n    Coupons(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Transactional\n    public boolean redeem(String code, String who) {\n        // No lock in Java: only the thread whose update finds the coupon unused gets it.\n        return jdbc.sql(\"update coupon set redeemed_by = ? \"\n                                + \"where code = ? and redeemed_by is null\")\n                        .params(who, code)\n                        .update()\n                == 1;\n    }\n}",
+  "runner" : "@Component\npublic class CouponRunner implements CommandLineRunner {\n\n    private final Coupons coupons;\n\n    CouponRunner(Coupons coupons) {\n        this.coupons = coupons;\n    }\n\n    @Override\n    public void run(String... args) throws InterruptedException, ExecutionException {\n        List<Callable<Boolean>> two =\n                List.of(() -> coupons.redeem(\"WELCOME\", \"Ana\"), () -> coupons.redeem(\"WELCOME\", \"Ben\"));\n        try (var threads = Executors.newFixedThreadPool(2)) {\n            int redeemed = 0;\n            for (var result : threads.invokeAll(two)) {\n                if (result.get()) redeemed++;\n            }\n            LoggerFactory.getLogger(CouponRunner.class).info(\"redeemed by {} of 2 threads\", redeemed);\n        }\n    }\n}"
+}
