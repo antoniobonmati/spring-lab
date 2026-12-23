@@ -1,0 +1,14 @@
+{
+  "springBoot" : "4.2.0",
+  "newProject" : {
+    "status" : 404,
+    "lines" : [ "Whitelabel Error Page", "This application has no explicit mapping for /error, so you are seeing this as a fallback.", "There was an unexpected error (type=Not Found, status=404)." ]
+  },
+  "withController" : {
+    "status" : 200,
+    "lines" : [ "Hello!" ]
+  },
+  "application" : "@SpringBootApplication\npublic class HelloApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(HelloApplication.class, args);\n    }\n}",
+  "controller" : "@RestController\npublic class HelloController {\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return \"Hello!\";\n    }\n}",
+  "solution" : "@RestController\npublic class HelloController {\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return \"Hello!\";\n    }\n\n    @GetMapping(\"/bye\")\n    String bye() {\n        return \"Bye!\";\n    }\n}"
+}

@@ -1,0 +1,129 @@
+/* No box of its own: the parts are placed by the grid of the lesson page. */
+:host {
+  display: contents;
+}
+
+.terminals {
+  display: grid;
+  gap: 14px;
+}
+
+.terminal {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--code);
+  color: var(--code-ink);
+  font:
+    0.8rem/1.5 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.terminal h3 {
+  padding: 0 6px 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* Sixty characters wide: small enough to fit a phone. */
+.banner {
+  margin: 0 0 8px;
+  overflow-x: auto;
+  font:
+    clamp(0.45rem, 2vw, 0.75rem) / 1.25 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.terminal ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terminal button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 6px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.terminal button:hover,
+.terminal button[aria-expanded='true'] {
+  background: rgb(255 255 255 / 8%);
+}
+
+.terminal button:focus-visible {
+  outline-color: var(--mark);
+  outline-offset: -3px;
+}
+
+li[data-level='WARN'] button {
+  border-left-color: var(--mark);
+}
+
+li[data-level='ERROR'] button {
+  border-left-color: #ff9d85;
+}
+
+.who {
+  display: block;
+  opacity: 0.75;
+}
+
+li[data-level='WARN'] .who {
+  color: var(--mark);
+  opacity: 1;
+}
+
+li[data-level='ERROR'] .who {
+  color: #ff9d85;
+  opacity: 1;
+}
+
+/* The report of a failure keeps its lines. */
+.message {
+  display: block;
+  white-space: pre-wrap;
+}
+
+.meaning {
+  margin: 4px 0 8px 9px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    0.95rem/1.5 'Avenir Next',
+    Avenir,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+/* The second log arrives line by line. */
+.terminal + .terminal li {
+  animation: rise 0.3s var(--ease) both;
+  animation-delay: calc(var(--turn) * 0.08s);
+}
+
+/* The command in the solution is wider than a phone. */
+.where {
+  overflow-wrap: anywhere;
+}

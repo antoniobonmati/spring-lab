@@ -1,0 +1,137 @@
+<app-experiment
+  question="How many libraries does your program run with?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A <b>library</b> is code that somebody else wrote, packed in a <code>.jar</code> file. In
+      <code>pom.xml</code> you name the libraries your project needs. Each name is a
+      <b>dependency</b>.
+    </p>
+    <p>
+      For the program itself, a new web project names exactly one:
+      <b>spring-boot-starter-webmvc</b>. A <b>starter</b> is a dependency with a purpose, here
+      “build a web application”. Then you build the project.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="parcel" aria-label="In your program">
+      <p class="label">pom.xml asks for</p>
+      <app-code-sample [code]="dependencyCode" />
+      <p class="count">
+        <output>{{ answered() ? total : '?' }}</output> jar files in your program
+      </p>
+      @if (answered()) {
+        <div class="shelves">
+          @for (shelf of shelves; track shelf.id) {
+            <section class="shelf" [style.--turn]="$index">
+              <h3>
+                {{ shelf.title }} <small>{{ shelf.libraries.length }}</small>
+              </h3>
+              <p>{{ shelf.why }}</p>
+              <ul>
+                @for (library of shelf.libraries; track library) {
+                  <li>{{ library }}</li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    </section>
+    <p class="note">
+      Listed by Maven for a project with Spring Boot {{ springBoot }} and this one starter.
+      Libraries used only by tests are not counted.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: more than 30. It is {{ total }}.
+        } @else {
+          You said “{{ answered }}”. It is {{ total }}.
+        }
+      </h2>
+      <p>
+        A starter is a shopping list, not code. The one you named holds no code at all. It names
+        {{ asks.length }} other libraries, they name more, and so on until {{ total }} jar files are
+        in your program. {{ starters }} of those files are starters, lists like this one, which is
+        among them.
+      </p>
+      <p>That is why a new project can answer a browser before you write any code.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="block" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Your dependency has no version. The version of Spring Boot is written once, in the
+    <code>parent</code> block at the top of <code>pom.xml</code>. From it come the versions of all
+    these libraries, chosen to work together.
+  </p>
+  <div class="samples">
+    <app-code-sample [code]="parentCode" [mark]="versionLine" />
+    <app-code-sample [code]="dependencyCode" />
+  </div>
+</section>
+
+<section class="block" aria-labelledby="depth-title">
+  <h2 id="depth-title">In depth</h2>
+  <div class="depth">
+    <section>
+      <h3>One list names other lists</h3>
+      <p>The starter you named asks for these, and nothing else:</p>
+      <ul class="asks">
+        @for (library of asks; track library) {
+          <li>
+            <code>{{ library }}</code>
+          </li>
+        }
+      </ul>
+    </section>
+    <section>
+      <h3>See it in your own project</h3>
+      <p>
+        Run <code>./mvnw dependency:tree</code>. It draws who brought what, so you can follow
+        <code>tomcat-embed-core</code> back to the one line you wrote.
+      </p>
+    </section>
+    <section>
+      <h3>Upgrading is one number</h3>
+      <p>
+        To move to a newer Spring Boot, change the version in <code>parent</code>. The libraries
+        move with it, so you do not have to find versions that agree with each other.
+      </p>
+    </section>
+    <section>
+      <h3>Add only what you use</h3>
+      <p>
+        Every library becomes part of your program: it is more to download, to keep up to date and
+        to trust. A starter for something you do not use costs that for nothing.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Use a library you never named. In your project, write a record <code>Book</code> with a title
+      and a number of pages, and a class that answers <code>/book</code> by returning one.
+    </p>
+    <p>Return the record itself, not a text you put together.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>localhost:8080/book</code> shows <code>{{ book }}</code> with your own title and pages.
+    Jackson, the JSON library, wrote it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="Book book()" />
+  </ng-container>
+</app-build-it>

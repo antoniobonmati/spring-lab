@@ -1,0 +1,144 @@
+<app-experiment
+  question="What happens to the second copy?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      While a program runs, it writes lines about what it is doing. That is its <b>log</b>. A new
+      project on your computer is running, and here is the log it wrote while starting.
+      <b>Press a line</b> to read what it means.
+    </p>
+    <p>
+      You forget that it is running and press run again. A second copy of the same program starts,
+      with the same settings.
+    </p>
+  </div>
+
+  <div stage>
+    <div class="terminals">
+      @for (copy of copies(); track copy.title; let number = $index) {
+        <section class="terminal" [attr.aria-label]="copy.title">
+          <h3>{{ copy.title }}</h3>
+          @if (number === 0) {
+            <pre class="banner" tabindex="0" aria-label="The banner">{{ banner }}</pre>
+          }
+          <ol>
+            @for (line of copy.lines; track $index) {
+              <li [attr.data-level]="line.level" [style.--turn]="$index">
+                <button
+                  type="button"
+                  [attr.aria-expanded]="open() === number + '-' + $index"
+                  (click)="toggle(number + '-' + $index)"
+                >
+                  <span class="who"
+                    ><b>{{ line.level }}</b> {{ line.from }}</span
+                  >
+                  <span class="message">{{ line.message }}</span>
+                </button>
+                @if (open() === number + '-' + $index) {
+                  <p class="meaning">{{ line.meaning }}</p>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+    <p class="note">
+      Recorded from two real runs with Spring Boot {{ springBoot }}. Each line also begins with the
+      time and more. That part, the durations and the folders are left out, and the test’s port is
+      written as 8080.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: it stops with an error.
+        } @else {
+          Not quite: it stops with an error.
+        }
+      </h2>
+      <p>
+        Only one program at a time can wait at a port. The first copy holds 8080, so the second
+        cannot have it. Spring does not choose another one for you.
+      </p>
+      <p>
+        The log says all of this. Go to the end of it and read <b>Description</b>, what happened,
+        and <b>Action</b>, what to try.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="block" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    The same project as in the first lesson. That one call starts everything the log tells you
+    about. With <code>./mvnw spring-boot:run</code>, Maven first writes its own lines, which begin
+    with <code>[INFO]</code>. The log of your program starts at the banner, the large word Spring.
+  </p>
+  <div class="samples">
+    <app-code-sample [code]="applicationCode" mark="SpringApplication.run" />
+  </div>
+</section>
+
+<section class="block" aria-labelledby="depth-title">
+  <h2 id="depth-title">In depth</h2>
+  <div class="depth">
+    <section>
+      <h3>One whole line</h3>
+      <p>This is how a line really looks. Scroll it sideways.</p>
+      <app-code-sample [code]="wholeLine" />
+      <p>
+        The time; the level; the number your computer gave the process, which is the running
+        program;
+        <code>[hello]</code>, the name in <code>application.properties</code>; <code>[main]</code>,
+        the thread, or line of work, that wrote it; the class that wrote it; and the message.
+      </p>
+    </section>
+    <section>
+      <h3>INFO, WARN, ERROR</h3>
+      <p>
+        That is the level: how serious a line is. <code>INFO</code> is news. <code>WARN</code> says
+        something looks wrong. <code>ERROR</code> says something failed.
+      </p>
+    </section>
+    <section>
+      <h3>“Initialized” is not “started”</h3>
+      <p>
+        The second copy also wrote “Tomcat initialized with port 8080”, and still failed. Only
+        “Tomcat started” tells you that the port is yours.
+      </p>
+    </section>
+    <section>
+      <h3>One failure does not spread</h3>
+      <p>The second copy ended. The first one did not notice: it still answers requests.</p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Run two copies at once. Keep the first one running. Add one line to
+      <code>application.properties</code> that moves the server to port 8081, and start the second
+      copy from another terminal.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The second log says “Tomcat started on port 8081”, and both <code>localhost:8080</code> and
+    <code>localhost:8081</code> answer.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" />
+    <p class="where">
+      This line goes in <code>src/main/resources/application.properties</code>. To leave the file
+      alone, give the port when you run it:
+      <code>./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081</code>
+    </p>
+  </ng-container>
+</app-build-it>

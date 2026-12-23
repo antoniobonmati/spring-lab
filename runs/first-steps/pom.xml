@@ -9,6 +9,9 @@
 	</parent>
 	<artifactId>first-steps</artifactId>
 	<packaging>pom</packaging>
+	<modules>
+		<module>first-application</module>
+	</modules>
 	<dependencies>
 		<dependency>
 			<groupId>springlab</groupId>

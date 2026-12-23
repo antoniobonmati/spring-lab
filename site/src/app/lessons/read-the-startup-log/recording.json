@@ -1,0 +1,77 @@
+{
+  "springBoot" : "4.2.0",
+  "banner" : [ "  .   ____          _            __ _ _", " /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\", "( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\", " \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )", "  '  |____| .__|_| |_|_| |_\\__, | / / / /", " =========|_|==============|___/=/_/_/_/", " :: Spring Boot ::                (v4.2.0)" ],
+  "first" : [ {
+    "level" : "INFO",
+    "from" : "HelloApplication",
+    "message" : "Starting HelloApplication using Java … with PID … (…)"
+  }, {
+    "level" : "INFO",
+    "from" : "HelloApplication",
+    "message" : "No active profile set, falling back to 1 default profile: \"default\""
+  }, {
+    "level" : "INFO",
+    "from" : "TomcatWebServer",
+    "message" : "Tomcat initialized with port 8080 (http)"
+  }, {
+    "level" : "INFO",
+    "from" : "StandardService",
+    "message" : "Starting service [Tomcat]"
+  }, {
+    "level" : "INFO",
+    "from" : "StandardEngine",
+    "message" : "Starting Servlet engine: [Apache Tomcat/11.0.27]"
+  }, {
+    "level" : "INFO",
+    "from" : "WebApplicationContextInitializer",
+    "message" : "Root WebApplicationContext: initialization completed in … ms"
+  }, {
+    "level" : "INFO",
+    "from" : "TomcatWebServer",
+    "message" : "Tomcat started on port 8080 (http) with context path '/'"
+  }, {
+    "level" : "INFO",
+    "from" : "HelloApplication",
+    "message" : "Started HelloApplication in … seconds (process running for …)"
+  } ],
+  "second" : [ {
+    "level" : "INFO",
+    "from" : "HelloApplication",
+    "message" : "Starting HelloApplication using Java … with PID … (…)"
+  }, {
+    "level" : "INFO",
+    "from" : "HelloApplication",
+    "message" : "No active profile set, falling back to 1 default profile: \"default\""
+  }, {
+    "level" : "INFO",
+    "from" : "TomcatWebServer",
+    "message" : "Tomcat initialized with port 8080 (http)"
+  }, {
+    "level" : "INFO",
+    "from" : "StandardService",
+    "message" : "Starting service [Tomcat]"
+  }, {
+    "level" : "INFO",
+    "from" : "StandardEngine",
+    "message" : "Starting Servlet engine: [Apache Tomcat/11.0.27]"
+  }, {
+    "level" : "INFO",
+    "from" : "WebApplicationContextInitializer",
+    "message" : "Root WebApplicationContext: initialization completed in … ms"
+  }, {
+    "level" : "WARN",
+    "from" : "ConfigServletWebServerApplicationContext",
+    "message" : "Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'"
+  }, {
+    "level" : "INFO",
+    "from" : "ConditionEvaluationReportLogger",
+    "message" : "Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled."
+  }, {
+    "level" : "ERROR",
+    "from" : "LoggingFailureAnalysisReporter",
+    "message" : "***************************\nAPPLICATION FAILED TO START\n***************************\n\nDescription:\n\nWeb server failed to start. Port 8080 was already in use.\n\nAction:\n\nIdentify and stop the process that's listening on port 8080 or configure this application to listen on another port."
+  } ],
+  "wholeLine" : "‹time›  INFO ‹process› --- [hello] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'",
+  "application" : "@SpringBootApplication\npublic class HelloApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(HelloApplication.class, args);\n    }\n}",
+  "solution" : "server.port=8081"
+}

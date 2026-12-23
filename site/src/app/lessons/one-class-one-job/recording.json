@@ -1,0 +1,14 @@
+{
+  "springBoot" : "4.2.0",
+  "together" : {
+    "controller" : "@RestController\npublic class HelloController {\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        var guests = List.of(\"Ada\", \"Grace\");\n        return \"Hello, \" + String.join(\" and \", guests) + \"!\";\n    }\n}",
+    "answer" : "Hello, Ada and Grace!"
+  },
+  "split" : {
+    "controller" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter = new Greeter();\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet(List.of(\"Ada\", \"Grace\"));\n    }\n}",
+    "answer" : "Hello, Ada and Grace!"
+  },
+  "greeter" : "public class Greeter {\n\n    String greet(List<String> guests) {\n        return \"Hello, \" + String.join(\" and \", guests) + \"!\";\n    }\n}",
+  "guestList" : "public class GuestList {\n\n    List<String> names() {\n        return List.of(\"Ada\", \"Grace\");\n    }\n}",
+  "solution" : "@RestController\npublic class HelloController {\n\n    private final GuestList guestList = new GuestList();\n    private final Greeter greeter = new Greeter();\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet(guestList.names());\n    }\n}"
+}

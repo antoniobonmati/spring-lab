@@ -16,18 +16,34 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'create-and-run-your-first-application',
               title: 'Create and run your first application',
+              load: () =>
+                import('../lessons/create-and-run-your-first-application/create-and-run-your-first-application').then(
+                  (m) => m.CreateAndRunYourFirstApplication,
+                ),
             },
             {
               slug: 'what-did-the-starter-bring',
               title: 'What did the starter bring?',
+              load: () =>
+                import('../lessons/what-did-the-starter-bring/what-did-the-starter-bring').then(
+                  (m) => m.WhatDidTheStarterBring,
+                ),
             },
             {
               slug: 'read-the-startup-log',
               title: 'Read the startup log',
+              load: () =>
+                import('../lessons/read-the-startup-log/read-the-startup-log').then(
+                  (m) => m.ReadTheStartupLog,
+                ),
             },
             {
               slug: 'one-class-one-job',
               title: 'One class, one job',
+              load: () =>
+                import('../lessons/one-class-one-job/one-class-one-job').then(
+                  (m) => m.OneClassOneJob,
+                ),
             },
           ],
         },

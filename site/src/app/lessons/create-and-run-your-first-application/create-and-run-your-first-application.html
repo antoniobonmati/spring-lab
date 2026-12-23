@@ -1,0 +1,182 @@
+<app-experiment
+  question="What do you see in the browser?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      You make a new web project and change nothing. Your only Java code is one class with a
+      <code>main</code> method. You run it, and you open <b>http://localhost:8080</b> in your
+      browser.
+    </p>
+    <p>
+      <b>localhost</b> means your own computer. <b>8080</b> is a <b>port</b>: a numbered door where
+      a program waits for visitors.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="project" aria-label="Your project">
+      <ul>
+        <li>pom.xml</li>
+        <li>application.properties</li>
+        <li>HelloApplication.java</li>
+        @if (place()) {
+          <li class="new">HelloController.java <small>new</small></li>
+        }
+      </ul>
+    </section>
+
+    <section class="browser" aria-label="Your browser">
+      <p class="address">{{ place() ? 'localhost:8080/hello' : 'localhost:8080' }}</p>
+      <div class="page">
+        @if (page(); as page) {
+          @for (line of page.lines; track line) {
+            <p>{{ line }}</p>
+          }
+        } @else {
+          <p>?</p>
+        }
+      </div>
+      <p class="status">
+        Status <output [attr.data-status]="page()?.status">{{ page()?.status ?? '?' }}</output>
+      </p>
+    </section>
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ springBoot }}. The test used a free port; your
+      project uses 8080. The error page also shows the time, left out here.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === 'An error page') {
+          Right: an error page.
+        } @else {
+          Not quite: you see an error page.
+        }
+      </h2>
+      <p>
+        The program did not end. It started a <b>web server</b>, the part that waits for a browser
+        to ask for something. What the browser asks is a <b>request</b>. What comes back is the
+        <b>response</b>.
+      </p>
+      <p>
+        None of your code says what to answer. So the server answers <b>404</b>: “I have nothing at
+        that address”.
+      </p>
+
+      <div class="where" role="group" aria-labelledby="where-title">
+        <h3 id="where-title">
+          Now you want <code>/hello</code> to answer “Hello!”. Where do you write that?
+        </h3>
+        @for (option of places; track option) {
+          <button
+            type="button"
+            [attr.aria-pressed]="place() === option"
+            (click)="place.set(option)"
+          >
+            {{ option }}
+          </button>
+        }
+      </div>
+      @if (explanation(); as explanation) {
+        <p>{{ explanation }} The browser now shows it.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="block" aria-labelledby="do-title">
+  <h2 id="do-title">Do it on your computer</h2>
+  <p>You need a JDK, the Java kit, version 25 or newer.</p>
+  <ol class="steps">
+    <li>
+      Open <a href="https://start.spring.io">start.spring.io</a>. It builds an empty project for
+      you. Choose <b>Maven</b>, <b>Java</b> and Java <b>25</b>.
+    </li>
+    <li>
+      Under <b>Dependencies</b>, add <b>Spring Web</b>. Type <code>hello</code> as the
+      <b>Artifact</b>.
+    </li>
+    <li>Press <b>Generate</b> and unzip the file you get.</li>
+    <li>
+      In a terminal, in that folder, run <code>./mvnw spring-boot:run</code>. On Windows:
+      <code>mvnw.cmd spring-boot:run</code>. The first time, it downloads for a while.
+    </li>
+    <li>Open <code>http://localhost:8080</code>. To stop the program, press Ctrl and C.</li>
+  </ol>
+</section>
+
+<section class="block" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    The words that start with <code>&#64;</code> are <b>annotations</b>: labels that Spring reads.
+    The first file came with the project. <code>&#64;SpringBootApplication</code> marks the class
+    that starts it.
+  </p>
+  <p>
+    The second file is the new one. Put it in the same folder, then stop the program and run it
+    again. <code>&#64;RestController</code> says that this class answers requests, and that what a
+    method returns is the response. Such a class is called a <b>controller</b>.
+    <code>&#64;GetMapping("/hello")</code> says which address. Your editor adds the
+    <code>import</code> lines, which are not shown here.
+  </p>
+  <div class="samples">
+    <app-code-sample [code]="applicationCode" [mark]="'@SpringBootApplication'" />
+    <app-code-sample [code]="controllerCode" [mark]="'@GetMapping(&quot;/hello&quot;)'" />
+  </div>
+</section>
+
+<section class="block" aria-labelledby="depth-title">
+  <h2 id="depth-title">In depth</h2>
+  <div class="depth">
+    <section>
+      <h3><code>main</code> ends, the program does not</h3>
+      <p>
+        <code>SpringApplication.run</code> starts the server and returns. The server keeps running
+        on its own, so the program stays alive until you stop it.
+      </p>
+    </section>
+    <section>
+      <h3>You installed no web server</h3>
+      <p>
+        It is inside your project. It is called Tomcat, and it came as a library. Running your class
+        runs the server too.
+      </p>
+    </section>
+    <section>
+      <h3>8080 is only the usual port</h3>
+      <p>
+        A new project listens on 8080 because nothing says otherwise. A setting can move it, and
+        only one program can use a port at a time.
+      </p>
+    </section>
+    <section>
+      <h3>The error page is for browsers</h3>
+      <p>
+        “Whitelabel Error Page” is Spring Boot’s plain page for errors. A program that does not ask
+        for a page gets the same 404 as data, written as JSON: a text format that programs read
+        easily.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make <code>/bye</code> answer “Bye!”. <code>/hello</code> must still work.
+    </p>
+    <p>One class can have more than one method with <code>&#64;GetMapping</code>.</p>
+  </ng-container>
+  <ng-container done-when>
+    After a restart, <code>localhost:8080/bye</code> shows Bye! and
+    <code>localhost:8080/hello</code> still shows Hello!
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" [mark]="'@GetMapping(&quot;/bye&quot;)'" />
+  </ng-container>
+</app-build-it>
