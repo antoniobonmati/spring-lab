@@ -1,0 +1,148 @@
+<app-experiment
+  question="What does GET /hello answer?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A starter of yours offers a <b>Greeter</b> that says Hello,
+      <code>&#64;ConditionalOnMissingBean</code>: only if the application has none. Choose how its
+      class gets into the application and what the application declares, then predict.
+    </p>
+    <app-setting
+      legend="The starter’s class arrives through"
+      name="arrives"
+      [options]="arrivals"
+      [value]="arrives()"
+      (valueChange)="arriveThrough($event)"
+    />
+    <app-setting
+      legend="Your application declares"
+      name="yours"
+      [options]="yourGreeters"
+      [value]="yours()"
+      (valueChange)="declare($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="heading">What Spring does, in order</p>
+    <ol class="steps">
+      @for (step of steps(); track step.text) {
+        <li class="step" [attr.data-by]="step.by" [style.--turn]="$index">{{ step.text }}</li>
+      } @empty {
+        <li class="step">?</li>
+      }
+    </ol>
+    @if (seen(); as seen) {
+      <p class="status" [attr.data-state]="seen.error ? 'failed' : 'ok'">
+        @if (seen.error) {
+          <b>Does not start</b>
+          <code>{{ seen.error }}</code>
+        } @else {
+          <b>Starts, and /hello answers {{ seen.answer }}</b>
+        }
+      </p>
+    }
+    <p class="note">Recorded from a real start of Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.answer) {
+          Right: {{ result.answer }}.
+        } @else {
+          You said {{ result.guess }}. In fact, {{ result.answer }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the setup and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The starter is a jar of its own: a class with defaults, and a one-line file that lists it.
+  </p>
+  <figure>
+    <figcaption>In the starter</figcaption>
+    <app-code-sample [code]="starterCode" mark="@ConditionalOnMissingBean" />
+  </figure>
+  <figure>
+    <figcaption>
+      META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+    </figcaption>
+    <app-code-sample [code]="imports" />
+  </figure>
+  <figure>
+    <figcaption>Your application</figcaption>
+    <app-code-sample [code]="appCode()" [mark]="mark()" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Only trust the condition there</h3>
+    <p>
+      <code>&#64;ConditionalOnMissingBean</code> sees what is registered at the moment it is
+      checked. Only listed auto-configurations are sure to be checked after your own classes. Put it
+      anywhere else and the order of your classes decides.
+    </p>
+  </section>
+
+  <section>
+    <h3>Order between starters</h3>
+    <p>
+      If your condition looks for a bean that another auto-configuration makes, say so:
+      <code>&#64;AutoConfiguration(after = …)</code>. Without it, the order can have you look too
+      early.
+    </p>
+  </section>
+
+  <section>
+    <h3>An off switch</h3>
+    <p>
+      <code>&#64;ConditionalOnProperty</code> with <code>matchIfMissing = true</code> keeps your
+      starter on by default and lets an application turn it off with a setting.
+    </p>
+  </section>
+
+  <section>
+    <h3>Test it without an application</h3>
+    <p>
+      <code>ApplicationContextRunner</code> starts a context from your auto-configuration and
+      whatever user beans you give it, in that order, so each condition is a few lines to test.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Make a second Maven module, or project, with a <code>Greeter</code> interface, an
+      auto-configuration that offers one unless the application has its own, and the imports file
+      that lists it. Depend on it from a web application with a <code>/hello</code> endpoint.
+    </p>
+    <p><b>Step 1:</b> run the application as it is.</p>
+    <p><b>Step 2:</b> declare a <code>Greeter</code> of your own in the application class.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>/hello</code> answers <code>Hello</code> after step 1 and <code>Bonjour</code> after step
+    2, and you have changed nothing in the starter.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="greeterCode" />
+    <app-code-sample [code]="starterCode" />
+    <figure>
+      <figcaption>
+        src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+      </figcaption>
+      <app-code-sample [code]="imports" />
+    </figure>
+    <app-code-sample [code]="controllerCode" />
+    <app-code-sample [code]="ownCode" mark="Greeter frenchGreeter()" />
+  </ng-container>
+</app-build-it>

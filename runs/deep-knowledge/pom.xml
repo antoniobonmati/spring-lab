@@ -11,6 +11,10 @@
 	<packaging>pom</packaging>
 	<modules>
 		<module>beans</module>
+		<!-- The starter that "Write your own starter" builds: a jar of its own, as a real one is. -->
+		<module>greeting-starter</module>
+		<module>auto-configuration</module>
+		<module>proxies</module>
 	</modules>
 	<dependencies>
 		<dependency>

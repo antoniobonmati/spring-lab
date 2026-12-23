@@ -1,0 +1,147 @@
+<app-experiment
+  question="price() is called twice with the same item. How many transactions begin?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>price()</b> is <code>&#64;Cacheable</code> and <code>&#64;Transactional</code>, and your
+      aspect, ordered 1, logs around it. The second call is answered from the cache. Choose the
+      order of the cache and the transaction, a lower number being further out, then predict.
+    </p>
+    <app-setting
+      legend="Their order"
+      name="outside"
+      [options]="orders"
+      [value]="outside()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="bean">
+      The bean you are given is a
+      <code>{{ seen()?.beanClass ?? '?' }}</code>
+    </p>
+    <div class="calls">
+      @for (call of calls(); track call.name) {
+        <section class="call">
+          <h3>{{ call.name }}</h3>
+          <ol>
+            @for (layer of call.layers; track layer.kind) {
+              <li
+                class="layer"
+                [attr.data-kind]="layer.kind"
+                [class.idle]="!layer.did"
+                [style.--depth]="layer.depth"
+              >
+                <b>{{ layer.title }}</b>
+                <span>{{ layer.did || 'not reached' }}</span>
+              </li>
+            }
+          </ol>
+        </section>
+      } @empty {
+        <p class="unknown">?</p>
+      }
+    </div>
+    <p class="note">
+      Recorded from two real calls in Spring Boot {{ springBoot }}. Outermost layer first.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.begun) {
+          Right: {{ result.begun }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.begun }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the order and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="serviceCode" />
+  <app-code-sample [code]="orderCode()" mark="order = 10" />
+  <app-code-sample [code]="aspectCode" mark="@Order(1)" />
+  @if (log(); as log) {
+    <figure>
+      <figcaption>What was logged</figcaption>
+      <app-code-sample [code]="log" />
+    </figure>
+  }
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>One proxy, a list of advisors</h3>
+    <p>
+      Spring does not wrap a proxy in a proxy. It makes one, and gives it every advisor that matches
+      the bean. Cast the bean to <code>Advised</code> and <code>getAdvisors()</code> shows the list
+      in the order it runs.
+    </p>
+  </section>
+
+  <section>
+    <h3>No number, no promise</h3>
+    <p>
+      By default the cache and the transaction both have the lowest precedence. Which one ends up
+      outside then depends on how they were registered. If it matters to you, set
+      <code>order</code> on both.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Async joins the same proxy</h3>
+    <p>
+      It is added by another post-processor, to the proxy that is already there, and it goes first:
+      the call moves to another thread before the rest of the list runs.
+    </p>
+  </section>
+
+  <section>
+    <h3>A subclass, by default</h3>
+    <p>
+      Spring Boot proxies classes: the bean is a generated subclass of yours. With
+      <code>spring.aop.proxy-target-class=false</code> a class with an interface gets a JDK proxy
+      instead, and can no longer be injected by its class.
+    </p>
+  </section>
+
+  <section>
+    <h3>No match, no proxy</h3>
+    <p>
+      A bean that no advisor matches is your object itself. Nothing is added for beans that do not
+      need it.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-jdbc</code> and H2, give a method
+      <code>&#64;Cacheable</code> and <code>&#64;Transactional</code>. Write a runner that prints
+      the bean’s class and advisors and calls the method twice. Set
+      <code>logging.level.org.springframework.jdbc.support.JdbcTransactionManager=debug</code>.
+    </p>
+    <p><b>Step 1:</b> run it and count the lines that create a transaction.</p>
+    <p><b>Step 2:</b> make the cache hit cost no transaction.</p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows one bean class ending in <code>$$SpringCGLIB</code> and a number, the cache
+    interceptor listed before the transaction interceptor, and one line creating a new transaction.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="appCode" />
+    <app-code-sample [code]="cacheCode" mark="order = 10" />
+    <app-code-sample [code]="serviceCode" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

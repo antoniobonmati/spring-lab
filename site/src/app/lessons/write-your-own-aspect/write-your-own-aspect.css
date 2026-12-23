@@ -1,0 +1,78 @@
+/* The two calls of one run, and the table that every run fills. */
+.bean {
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.bean b {
+  display: block;
+}
+
+.calls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.call {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.call[data-state='logged'] {
+  border: 2px solid var(--three);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.call span {
+  color: var(--soft);
+  font-weight: 700;
+}
+
+.call[data-state='logged'] span {
+  color: var(--three);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+caption {
+  margin-bottom: 4px;
+  font-weight: 700;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+th {
+  text-align: left;
+}
+
+td {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+td.current {
+  background: var(--fog);
+  outline: 3px solid var(--one);
+  outline-offset: -3px;
+}

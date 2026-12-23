@@ -1,0 +1,19 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "direct" : {
+      "log" : [ "Creating new transaction with name [OrderService.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "Executing prepared SQL statement [insert into orders (item) values (?)]", "Executing prepared SQL statement [insert into audit (line) values (?)]", "Initiating transaction rollback" ],
+      "orders" : 0,
+      "audit" : 0
+    },
+    "self" : {
+      "log" : [ "Creating new transaction with name [OrderService.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "Executing prepared SQL statement [insert into orders (item) values (?)]", "Suspending current transaction, creating new transaction with name [OrderService.audit]", "Executing prepared SQL statement [insert into audit (line) values (?)]", "Initiating transaction commit", "Resuming suspended transaction after completion of inner transaction", "Initiating transaction rollback" ],
+      "orders" : 0,
+      "audit" : 1
+    }
+  },
+  "direct" : "@Service\npublic class OrderService {\n\n    private final JdbcClient jdbc;\n\n    OrderService(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Transactional\n    public void place(String item) {\n        jdbc.sql(\"insert into orders (item) values (?)\").param(item).update();\n        audit(item);\n        throw new IllegalStateException(\"payment refused\");\n    }\n\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void audit(String item) {\n        jdbc.sql(\"insert into audit (line) values (?)\").param(\"tried \" + item).update();\n    }\n}",
+  "self" : "@Service\npublic class OrderService {\n\n    private final JdbcClient jdbc;\n    private final OrderService self;\n\n    OrderService(JdbcClient jdbc, @Lazy OrderService self) {\n        this.jdbc = jdbc;\n        this.self = self;\n    }\n\n    @Transactional\n    public void place(String item) {\n        jdbc.sql(\"insert into orders (item) values (?)\").param(item).update();\n        self.audit(item);\n        throw new IllegalStateException(\"payment refused\");\n    }\n\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void audit(String item) {\n        jdbc.sql(\"insert into audit (line) values (?)\").param(\"tried \" + item).update();\n    }\n}",
+  "runner" : "@Component\npublic class OrderRunner implements CommandLineRunner {\n\n    private final OrderService orders;\n    private final JdbcClient jdbc;\n\n    OrderRunner(OrderService orders, JdbcClient jdbc) {\n        this.orders = orders;\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    public void run(String... args) {\n        try {\n            orders.place(\"coffee\");\n        } catch (IllegalStateException refused) {\n            System.out.println(\"order failed: \" + refused.getMessage());\n        }\n        System.out.println(\"audit lines: \"\n                + jdbc.sql(\"select count(*) from audit\").query(Integer.class).single());\n    }\n}",
+  "schema" : "create table orders (item varchar(40));\ncreate table audit (line varchar(40));"
+}

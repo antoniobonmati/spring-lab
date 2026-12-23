@@ -1,0 +1,144 @@
+<app-experiment
+  question="What does GET /me answer?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <code>/me</code> returns a person with a <b>firstName</b> and no <b>nickName</b>. The
+      application sets the naming to snake case. You also want nulls left out. Choose how you say
+      so, then predict.
+    </p>
+    <app-setting
+      legend="You leave nulls out with"
+      name="way"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="check" [attr.data-state]="seen() ? (seen()!.bootMade ? 'ok' : 'failed') : 'unknown'">
+      <b>Does Spring Boot make its mapper?</b>
+      @if (seen(); as seen) {
+        <span class="verdict">{{ seen.bootMade ? 'Yes' : 'No' }}</span>
+        <span class="said">{{ seen.report }}</span>
+      } @else {
+        <span class="verdict">?</span>
+      }
+    </p>
+
+    <h3>Mapper beans</h3>
+    <ul class="mappers">
+      @for (mapper of seen()?.mappers; track mapper.name) {
+        <li class="mapper" [class.boots]="mapper.boots" [class.used]="mapper.used">
+          <b>{{ mapper.name }}</b>
+          <span>{{ mapper.boots ? "Spring Boot's" : 'yours' }}</span>
+          @if (mapper.primary) {
+            <span>@Primary</span>
+          }
+          <span class="writes">{{ mapper.used ? 'writes /me' : 'ignored by the web layer' }}</span>
+        </li>
+      } @empty {
+        <li class="mapper">?</li>
+      }
+    </ul>
+
+    <p class="response">
+      <code>GET /me</code>
+      <output>{{ seen()?.body ?? '?' }}</output>
+    </p>
+    <p class="note">Recorded from a real request to Spring Boot {{ springBoot }}.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.answer) {
+          Right: {{ result.answer }}.
+        } @else {
+          You said {{ result.guess }}. It answered in {{ result.answer }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now choose another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The application sets</figcaption>
+    <app-code-sample [code]="setting" />
+  </figure>
+  <app-code-sample [code]="code()" [mark]="mark()" />
+  <app-code-sample [code]="controllerCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>It steps back by type</h3>
+    <p>
+      <code>&#64;ConditionalOnMissingBean</code> on a <code>&#64;Bean</code> method looks for the
+      type that method returns. The name of your bean does not matter, and neither does what you
+      meant it for.
+    </p>
+  </section>
+
+  <section>
+    <h3>Return the most specific type</h3>
+    <p>
+      The condition is checked before your method runs, so it can only go by the declared return
+      type. Declare <code>JsonMapper</code>, not <code>ObjectMapper</code>, and the same object is
+      seen.
+    </p>
+  </section>
+
+  <section>
+    <h3>Your classes come first</h3>
+    <p>
+      Spring Boot reads auto-configuration after your own configuration, so its conditions can see
+      your beans. That is what makes stepping back work.
+    </p>
+  </section>
+
+  <section>
+    <h3>Change the builder, not the bean</h3>
+    <p>
+      Try a property first, then a customizer, and replace the bean last. Boot applies its settings
+      in a customizer that runs first, so yours also wins when both set the same thing.
+    </p>
+  </section>
+
+  <section>
+    <h3>The same trap: Executor</h3>
+    <p>
+      Declare any <code>Executor</code> bean, say a small one for mail, and Spring Boot no longer
+      makes <code>applicationTaskExecutor</code>. That is the default; setting
+      <code>spring.task.execution.mode</code> to <code>force</code> keeps it.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot web project, set
+      <code>spring.jackson.property-naming-strategy=SNAKE_CASE</code> and answer
+      <code>/me</code> with a record that has a <code>firstName</code> and a null
+      <code>nickName</code>.
+    </p>
+    <p><b>Step 1:</b> leave nulls out with your own <code>JsonMapper</code> bean.</p>
+    <p><b>Step 2:</b> replace that bean with a customizer.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>/me</code> answers <code>&#123;"firstName":"Ana"&#125;</code> after step 1 and
+    <code>&#123;"first_name":"Ana"&#125;</code> after step 2.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="jsonMapperCode" mark="JsonMapper mapper()" />
+    <app-code-sample [code]="customizerCode" mark="JsonMapperBuilderCustomizer" />
+  </ng-container>
+</app-build-it>

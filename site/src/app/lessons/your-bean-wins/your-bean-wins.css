@@ -1,0 +1,97 @@
+/* What Spring Boot decides, the mappers there are, and the response one of them writes. */
+.check {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.check[data-state='ok'] {
+  --c: var(--three);
+}
+
+.check[data-state='failed'] {
+  --c: var(--two);
+}
+
+.check:not([data-state='unknown']) {
+  border-color: var(--c);
+}
+
+.verdict {
+  color: var(--c);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.said {
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+[stage] h3 {
+  margin-top: 18px;
+  font-size: 1.05rem;
+}
+
+.mappers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 18px;
+}
+
+.mapper {
+  --c: var(--one);
+  display: grid;
+  flex: 1 1 11rem;
+  justify-items: center;
+  padding: 12px 10px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.mapper.boots {
+  --c: var(--three);
+}
+
+.mapper.used {
+  border: 2px solid var(--c);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.mapper span {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.mapper .writes {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.response {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--fog);
+  text-align: center;
+}
+
+output {
+  font:
+    700 1.05rem/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,78 @@
+/* Two objects that pass for one: which of them ran the method, and what each holds. */
+.objects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+}
+
+.object {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+}
+
+.object.ran {
+  border: 3px solid var(--one);
+  animation: rise 0.45s var(--ease) both;
+}
+
+[stage] h3 {
+  font-size: 1.05rem;
+}
+
+.type {
+  font-size: 0.85rem;
+}
+
+dl {
+  margin: 0;
+}
+
+.object dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.here {
+  color: var(--one);
+  font-weight: 700;
+}
+
+.outcome {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.outcome div {
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.outcome dt {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.outcome dd {
+  font-size: 1.25rem;
+}
+
+.failure {
+  margin-top: 12px;
+  color: var(--two);
+  font-size: 0.85rem;
+}

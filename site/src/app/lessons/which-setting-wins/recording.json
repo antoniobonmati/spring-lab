@@ -1,0 +1,78 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "files" : {
+      "variables" : { },
+      "arguments" : [ "--spring.profiles.active=prod" ],
+      "logged" : "Hello from the file outside",
+      "sources" : [ {
+        "name" : "Config resource 'file [application.properties]' via location 'optional:file:./'",
+        "value" : "Hello from the file outside"
+      }, {
+        "name" : "Config resource 'class path resource [application-prod.properties]' via location 'optional:classpath:/'",
+        "value" : "Hello from the jar's prod file"
+      }, {
+        "name" : "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+        "value" : "Hello from the jar"
+      } ]
+    },
+    "variable" : {
+      "variables" : {
+        "GREETING" : "Hello from the environment"
+      },
+      "arguments" : [ "--spring.profiles.active=prod" ],
+      "logged" : "Hello from the environment",
+      "sources" : [ {
+        "name" : "systemEnvironment",
+        "value" : "Hello from the environment"
+      }, {
+        "name" : "Config resource 'file [application.properties]' via location 'optional:file:./'",
+        "value" : "Hello from the file outside"
+      }, {
+        "name" : "Config resource 'class path resource [application-prod.properties]' via location 'optional:classpath:/'",
+        "value" : "Hello from the jar's prod file"
+      }, {
+        "name" : "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+        "value" : "Hello from the jar"
+      } ]
+    },
+    "argument" : {
+      "variables" : {
+        "GREETING" : "Hello from the environment"
+      },
+      "arguments" : [ "--spring.profiles.active=prod", "--greeting=Hello from the command line" ],
+      "logged" : "Hello from the command line",
+      "sources" : [ {
+        "name" : "commandLineArgs",
+        "value" : "Hello from the command line"
+      }, {
+        "name" : "systemEnvironment",
+        "value" : "Hello from the environment"
+      }, {
+        "name" : "Config resource 'file [application.properties]' via location 'optional:file:./'",
+        "value" : "Hello from the file outside"
+      }, {
+        "name" : "Config resource 'class path resource [application-prod.properties]' via location 'optional:classpath:/'",
+        "value" : "Hello from the jar's prod file"
+      }, {
+        "name" : "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+        "value" : "Hello from the jar"
+      } ]
+    }
+  },
+  "values" : {
+    "jar" : "Hello from the jar",
+    "jarProd" : "Hello from the jar's prod file",
+    "outside" : "Hello from the file outside",
+    "variable" : "Hello from the environment",
+    "argument" : "Hello from the command line"
+  },
+  "jarFiles" : {
+    "application.properties" : "greeting=Hello from the jar\n",
+    "application-prod.properties" : "greeting=Hello from the jar's prod file\n"
+  },
+  "outsideFiles" : {
+    "application.properties" : "greeting=Hello from the file outside\n"
+  },
+  "greetingLog" : "@Component\npublic class GreetingLog implements CommandLineRunner {\n\n    private final String greeting;\n\n    GreetingLog(@Value(\"${greeting}\") String greeting) {\n        this.greeting = greeting;\n    }\n\n    @Override\n    public void run(String... args) {\n        System.out.println(\"greeting = \" + greeting);\n    }\n}"
+}

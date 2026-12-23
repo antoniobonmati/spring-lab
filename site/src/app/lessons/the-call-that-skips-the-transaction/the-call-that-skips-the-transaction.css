@@ -1,0 +1,82 @@
+/* Each transaction is a box around the statements it holds; an inner one is a box inside. */
+.heading {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.tx {
+  --c: var(--line);
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 3px solid var(--c);
+  border-radius: 14px;
+  animation: rise 0.45s var(--ease) both;
+}
+
+p.tx {
+  border-style: dashed;
+  text-align: center;
+}
+
+.tx[data-outcome='commit'] {
+  --c: var(--three);
+}
+
+.tx[data-outcome='rollback'] {
+  --c: var(--two);
+}
+
+.tx .tx {
+  animation-delay: 0.3s;
+}
+
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sql {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--fog);
+  font:
+    13px/1.5 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.end {
+  color: var(--c);
+  font-weight: 700;
+  text-align: right;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+.rows div {
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.rows dt {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.rows dd {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,80 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "none" : {
+      "dataSources" : [ {
+        "name" : "dataSource",
+        "boots" : true,
+        "primary" : false
+      } ],
+      "checks" : [ {
+        "condition" : "@ConditionalOnClass",
+        "matched" : true,
+        "message" : "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate'"
+      }, {
+        "condition" : "@ConditionalOnSingleCandidate(DataSource)",
+        "matched" : true,
+        "message" : "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource'"
+      }, {
+        "condition" : "@ConditionalOnMissingBean(JdbcOperations)",
+        "matched" : true,
+        "message" : "@ConditionalOnMissingBean (types: org.springframework.jdbc.core.JdbcOperations; SearchStrategy: all) did not find any beans"
+      } ],
+      "jdbcTemplates" : 1,
+      "transactionManagers" : 1
+    },
+    "two" : {
+      "dataSources" : [ {
+        "name" : "orders",
+        "boots" : false,
+        "primary" : false
+      }, {
+        "name" : "reports",
+        "boots" : false,
+        "primary" : false
+      } ],
+      "checks" : [ {
+        "condition" : "@ConditionalOnClass",
+        "matched" : true,
+        "message" : "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate'"
+      }, {
+        "condition" : "@ConditionalOnSingleCandidate(DataSource)",
+        "matched" : false,
+        "message" : "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found multiple beans 'reports', 'orders'"
+      } ],
+      "jdbcTemplates" : 0,
+      "transactionManagers" : 0
+    },
+    "primary" : {
+      "dataSources" : [ {
+        "name" : "orders",
+        "boots" : false,
+        "primary" : true
+      }, {
+        "name" : "reports",
+        "boots" : false,
+        "primary" : false
+      } ],
+      "checks" : [ {
+        "condition" : "@ConditionalOnClass",
+        "matched" : true,
+        "message" : "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate'"
+      }, {
+        "condition" : "@ConditionalOnSingleCandidate(DataSource)",
+        "matched" : true,
+        "message" : "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single primary bean 'orders' from beans 'reports', 'orders'"
+      }, {
+        "condition" : "@ConditionalOnMissingBean(JdbcOperations)",
+        "matched" : true,
+        "message" : "@ConditionalOnMissingBean (types: org.springframework.jdbc.core.JdbcOperations; SearchStrategy: all) did not find any beans"
+      } ],
+      "jdbcTemplates" : 1,
+      "transactionManagers" : 1
+    }
+  },
+  "imports" : [ "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.DataSourceInitializationAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.JndiDataSourceAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.XADataSourceAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.health.DataSourceHealthContributorAutoConfiguration", "org.springframework.boot.jdbc.autoconfigure.metrics.DataSourcePoolMetricsAutoConfiguration" ],
+  "two" : "@Configuration\npublic class TwoDataSources {\n\n    @Bean\n    DataSource orders() {\n        return DataSourceBuilder.create().url(\"jdbc:h2:mem:orders\").build();\n    }\n\n    @Bean\n    DataSource reports() {\n        return DataSourceBuilder.create().url(\"jdbc:h2:mem:reports\").build();\n    }\n}",
+  "primary" : "@Configuration\npublic class OnePrimary {\n\n    @Bean\n    @Primary\n    DataSource orders() {\n        return DataSourceBuilder.create().url(\"jdbc:h2:mem:orders\").build();\n    }\n\n    @Bean\n    DataSource reports() {\n        return DataSourceBuilder.create().url(\"jdbc:h2:mem:reports\").build();\n    }\n}",
+  "app" : "@SpringBootConfiguration\n@EnableAutoConfiguration\npublic class App {}",
+  "controller" : "@RestController\npublic class DatabaseController {\n\n    private final JdbcTemplate jdbc;\n\n    DatabaseController(JdbcTemplate jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @GetMapping(\"/database\")\n    String database() {\n        return jdbc.queryForObject(\"select database()\", String.class);\n    }\n}"
+}

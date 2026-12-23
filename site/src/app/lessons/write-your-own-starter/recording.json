@@ -1,0 +1,43 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "listed-none" : {
+      "greeters" : [ "starterGreeter" ],
+      "starterMatched" : true,
+      "report" : "@ConditionalOnMissingBean (types: springlab.greeting.Greeter; SearchStrategy: all) did not find any beans",
+      "answer" : "Hello",
+      "error" : null
+    },
+    "listed-own" : {
+      "greeters" : [ "frenchGreeter" ],
+      "starterMatched" : false,
+      "report" : "@ConditionalOnMissingBean (types: springlab.greeting.Greeter; SearchStrategy: all) found beans of type 'springlab.greeting.Greeter' frenchGreeter",
+      "answer" : "Bonjour",
+      "error" : null
+    },
+    "imported-none" : {
+      "greeters" : [ "starterGreeter" ],
+      "starterMatched" : true,
+      "report" : "@ConditionalOnMissingBean (types: springlab.greeting.Greeter; SearchStrategy: all) did not find any beans",
+      "answer" : "Hello",
+      "error" : null
+    },
+    "imported-own" : {
+      "greeters" : [ "starterGreeter", "frenchGreeter" ],
+      "starterMatched" : true,
+      "report" : "@ConditionalOnMissingBean (types: springlab.greeting.Greeter; SearchStrategy: all) did not find any beans",
+      "answer" : null,
+      "error" : "No qualifying bean of type 'springlab.greeting.Greeter' available: expected single matching bean but found 2: starterGreeter,frenchGreeter"
+    }
+  },
+  "greeter" : "public interface Greeter {\n\n    String greet();\n}",
+  "autoConfiguration" : "@AutoConfiguration\npublic class GreetingAutoConfiguration {\n\n    @Bean\n    @ConditionalOnMissingBean\n    Greeter starterGreeter() {\n        return () -> \"Hello\";\n    }\n}",
+  "imports" : "springlab.greeting.GreetingAutoConfiguration",
+  "apps" : {
+    "listed-none" : "@SpringBootConfiguration\n@EnableAutoConfiguration\npublic class App {}",
+    "listed-own" : "@SpringBootConfiguration\n@EnableAutoConfiguration\npublic class AppWithGreeter {\n\n    @Bean\n    Greeter frenchGreeter() {\n        return () -> \"Bonjour\";\n    }\n}",
+    "imported-none" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@Import(GreetingAutoConfiguration.class)\npublic class ImportingApp {}",
+    "imported-own" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@Import(GreetingAutoConfiguration.class)\npublic class ImportingAppWithGreeter {\n\n    @Bean\n    Greeter frenchGreeter() {\n        return () -> \"Bonjour\";\n    }\n}"
+  },
+  "controller" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter;\n\n    HelloController(Greeter greeter) {\n        this.greeter = greeter;\n    }\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet();\n    }\n}"
+}

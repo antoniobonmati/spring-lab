@@ -1,0 +1,36 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "annotation-method" : {
+      "proxied" : true,
+      "logged" : [ "logged place()" ]
+    },
+    "annotation-class" : {
+      "proxied" : false,
+      "logged" : [ ]
+    },
+    "annotation-interface" : {
+      "proxied" : false,
+      "logged" : [ ]
+    },
+    "within-method" : {
+      "proxied" : false,
+      "logged" : [ ]
+    },
+    "within-class" : {
+      "proxied" : true,
+      "logged" : [ "logged place()", "logged cancel()" ]
+    },
+    "within-interface" : {
+      "proxied" : false,
+      "logged" : [ ]
+    }
+  },
+  "annotation" : "@Aspect\n@Component\npublic class AnnotationAspect {\n\n    private static final Logger log = LoggerFactory.getLogger(\"aspect\");\n\n    @Around(\"@annotation(springlab.writeyourownaspect.Logged)\")\n    Object around(ProceedingJoinPoint call) throws Throwable {\n        log.info(\"logged {}()\", call.getSignature().getName());\n        return call.proceed();\n    }\n}",
+  "within" : "@Aspect\n@Component\npublic class WithinAspect {\n\n    private static final Logger log = LoggerFactory.getLogger(\"aspect\");\n\n    @Around(\"@within(springlab.writeyourownaspect.Logged)\")\n    Object around(ProceedingJoinPoint call) throws Throwable {\n        log.info(\"logged {}()\", call.getSignature().getName());\n        return call.proceed();\n    }\n}",
+  "method" : "@Service\npublic class OrderService {\n\n    @Logged\n    public void place() {}\n\n    public void cancel() {}\n}",
+  "class" : "@Service\n@Logged\npublic class OrderService {\n\n    public void place() {}\n\n    public void cancel() {}\n}",
+  "interface" : "public interface Orders {\n\n    @Logged\n    void place();\n\n    void cancel();\n}\n\n@Service\npublic class OrderService implements Orders {\n\n    @Override\n    public void place() {}\n\n    @Override\n    public void cancel() {}\n}",
+  "logged" : "@Target({ElementType.TYPE, ElementType.METHOD})\n@Retention(RetentionPolicy.RUNTIME)\npublic @interface Logged {}",
+  "both" : "@Aspect\n@Component\npublic class LoggedAspect {\n\n    private static final Logger log = LoggerFactory.getLogger(\"aspect\");\n\n    @Around(\"@annotation(springlab.writeyourownaspect.Logged) || @within(springlab.writeyourownaspect.Logged)\")\n    Object around(ProceedingJoinPoint call) throws Throwable {\n        log.info(\"logged {}()\", call.getSignature().getName());\n        return call.proceed();\n    }\n}"
+}

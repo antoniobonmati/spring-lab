@@ -1,0 +1,154 @@
+<app-experiment
+  question="You call place() and cancel(). How many calls does your aspect log?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      You wrote a <b>&#64;Logged</b> annotation and an <b>&#64;Around</b> aspect that logs what its
+      pointcut matches. A service has <code>place()</code> and <code>cancel()</code>. Choose the
+      pointcut and where the annotation goes, then predict.
+    </p>
+    <app-setting
+      legend="Your pointcut"
+      name="pointcut"
+      [options]="pointcuts"
+      [value]="pointcut()"
+      (valueChange)="choosePointcut($event)"
+    />
+    <app-setting
+      legend="@Logged is written on"
+      name="place"
+      [options]="places"
+      [value]="place()"
+      (valueChange)="choosePlace($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="bean">
+      The service you are given is
+      <b>{{ proxy() }}</b>
+    </p>
+    <ul class="calls">
+      @for (call of calls(); track call.name) {
+        <li class="call" [attr.data-state]="call.state">
+          <code>{{ call.name }}</code>
+          <span>{{
+            call.state === 'unknown' ? '?' : call.state === 'logged' ? 'logged' : 'not logged'
+          }}</span>
+        </li>
+      }
+    </ul>
+    <table>
+      <caption>
+        Calls logged, of two
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">&#64;Logged on</th>
+          @for (pointcut of pointcuts; track pointcut.value) {
+            <th scope="col">{{ pointcut.value === 'within' ? '@within' : '@annotation' }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table(); track row.place) {
+          <tr>
+            <th scope="row">{{ row.place }}</th>
+            @for (cell of row.cells; track $index) {
+              <td [class.current]="cell.current">{{ cell.count }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="note">
+      Recorded from real calls in Spring Boot {{ springBoot }}. The table fills as you run.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.logged) {
+          Right: {{ result.logged }}.
+        } @else {
+          You said {{ result.guess }}. It logged {{ result.logged }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now fill another cell: change the setup and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="aspectCode()" [mark]="'@' + pointcut()" />
+  <app-code-sample [code]="serviceCode()" mark="@Logged" />
+  <app-code-sample [code]="loggedCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A pointcut picks the methods</h3>
+    <p>
+      Spring checks every bean against every pointcut when the bean is made. A bean with a match
+      gets a proxy; the others stay as they are. A pointcut that matches nothing raises no error.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Transactional on an interface works</h3>
+    <p>
+      That does not carry over to your aspect. Spring’s transaction support searches the interfaces
+      for its annotation; an <code>&#64;annotation</code> pointcut does not.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;within and inheritance</h3>
+    <p>
+      <code>&#64;within</code> follows the class that declares the method. A method added by a
+      subclass of a marked class is not matched.
+    </p>
+  </section>
+
+  <section>
+    <h3>Return what proceed() returns</h3>
+    <p>
+      An <code>&#64;Around</code> method declared <code>void</code> swallows the result: the caller
+      gets <code>null</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>An aspect has to be a bean</h3>
+    <p>
+      <code>&#64;Aspect</code> alone does nothing. Add <code>&#64;Component</code>, or declare it
+      with <code>&#64;Bean</code>.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-aspectj</code>, write
+      <code>&#64;Logged</code> and one aspect that logs calls to anything marked with it, on a
+      method or on a class. Mark <code>place()</code> in one service and the whole of another, and
+      call <code>place()</code> and <code>cancel()</code> on both.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Three lines are logged: <code>place()</code> of the first service, then <code>place()</code> and
+    <code>cancel()</code> of the second.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="loggedCode" />
+    <app-code-sample [code]="bothCode" mark="||" />
+    <app-code-sample [code]="methodCode" />
+    <app-code-sample [code]="classCode" />
+  </ng-container>
+</app-build-it>
