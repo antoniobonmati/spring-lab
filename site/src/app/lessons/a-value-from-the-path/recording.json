@@ -1,0 +1,26 @@
+{
+  "springBoot" : "4.2.0",
+  "exchanges" : [ {
+    "path" : "/books/two",
+    "status" : 400,
+    "body" : null
+  }, {
+    "path" : "/books/2",
+    "status" : 200,
+    "body" : "Book number 2"
+  }, {
+    "path" : "/books/42",
+    "status" : 200,
+    "body" : "Book number 42"
+  }, {
+    "path" : "/books",
+    "status" : 404,
+    "body" : null
+  }, {
+    "path" : "/books/2/3",
+    "status" : 404,
+    "body" : null
+  } ],
+  "controller" : "@RestController\npublic class BookController {\n\n    @GetMapping(\"/books/{id}\")\n    String book(@PathVariable int id) {\n        return \"Book number \" + id;\n    }\n}",
+  "solution" : "@RestController\npublic class PageController {\n\n    @GetMapping(\"/books/{id}/pages/{page}\")\n    String page(@PathVariable int id, @PathVariable int page) {\n        return \"Book \" + id + \", page \" + page;\n    }\n}"
+}

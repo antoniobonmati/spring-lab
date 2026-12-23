@@ -1,0 +1,36 @@
+{
+  "springBoot" : "4.2.0",
+  "exchanges" : [ {
+    "method" : "GET",
+    "path" : "/hello",
+    "status" : 200,
+    "allow" : null,
+    "body" : "Hello!"
+  }, {
+    "method" : "POST",
+    "path" : "/hello",
+    "status" : 405,
+    "allow" : "GET",
+    "body" : null
+  }, {
+    "method" : "DELETE",
+    "path" : "/hello",
+    "status" : 405,
+    "allow" : "GET",
+    "body" : null
+  }, {
+    "method" : "GET",
+    "path" : "/hello/",
+    "status" : 404,
+    "allow" : null,
+    "body" : null
+  }, {
+    "method" : "GET",
+    "path" : "/Hello",
+    "status" : 404,
+    "allow" : null,
+    "body" : null
+  } ],
+  "controller" : "@RestController\npublic class HelloController {\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return \"Hello!\";\n    }\n}",
+  "solution" : "@RestController\npublic class MenuController {\n\n    @GetMapping(\"/menu\")\n    String menu() {\n        return \"Soup and bread\";\n    }\n}"
+}

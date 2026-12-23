@@ -1,0 +1,148 @@
+<app-experiment
+  question="Of the two controllers that ask for a Greeter, how many do you edit?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Two controllers use Greeter: one answers <code>/hello</code>, the other <code>/bye</code>.
+      Today Greeter needs nothing. Tomorrow it needs a <b>GuestList</b>, a parameter of its
+      constructor.
+    </p>
+    <p>
+      In your program the controllers <b>ask</b> for the Greeter. A friend wrote the same program
+      with <code>new Greeter()</code> in each controller.
+    </p>
+  </div>
+
+  <div stage>
+    <div class="programs">
+      @for (program of programs; track program.title) {
+        <section class="program" [attr.aria-label]="program.title">
+          <h3>{{ program.title }}</h3>
+          <ul>
+            @for (file of program.files; track file.name) {
+              <li [attr.data-edited]="answered() || !file.controller ? file.edited : null">
+                <code>{{ file.name }}</code>
+                <output>
+                  @if (answered() || !file.controller) {
+                    {{ file.edited ? 'edited' : 'untouched' }}
+                  } @else {
+                    ?
+                  }
+                </output>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+    @if (answered()) {
+      <p class="reply">
+        All four runs, both programs before and after, answered
+        @for (answer of answers; track answer) {
+          <b>{{ answer }}</b>
+          {{ ' ' }}
+        }
+      </p>
+    }
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ springBoot }}. “Edited” compares each file that ran
+      before the change with the one that ran after it.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: none.
+        } @else {
+          Not quite: none of them.
+        }
+      </h2>
+      <p>
+        A controller that asks only names what it wants: a Greeter. <b>Building</b> the Greeter is
+        Spring’s job, so when it needs something new, Spring passes it in.
+      </p>
+      <p>
+        A class that writes <code>new</code> must also know how to build. So both of your friend’s
+        controllers change, although their own work did not.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    First the controller that asks: one file, which ran both before and after. Then your friend’s,
+    before and after. ByeController is the same story.
+  </p>
+  <figure>
+    <figcaption>Asking: the same before and after</figcaption>
+    <app-code-sample [code]="asked.after.helloController" mark="Greeter greeter)" />
+  </figure>
+  <figure>
+    <figcaption>Greeter, after the change</figcaption>
+    <app-code-sample [code]="asked.after.greeter" mark="Greeter(GuestList guestList)" />
+  </figure>
+  <figure>
+    <figcaption>With new: before</figcaption>
+    <app-code-sample [code]="made.before.helloController" mark="new Greeter()" />
+  </figure>
+  <figure>
+    <figcaption>With new: after</figcaption>
+    <app-code-sample [code]="made.after.helloController" mark="new Greeter(new GuestList())" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Two controllers, one Greeter</h3>
+    <p>
+      The two controllers that ask were given the very same Greeter object. With
+      <code>new</code>, each had one of its own.
+    </p>
+  </section>
+  <section>
+    <h3>The compiler helps, a little</h3>
+    <p>
+      After the change <code>new Greeter()</code> no longer compiles, so you find every place. You
+      still have to edit each one, and ten controllers mean ten edits.
+    </p>
+  </section>
+  <section>
+    <h3><code>new</code> is not wrong</h3>
+    <p>
+      Make records, lists and other values with <code>new</code>. Ask Spring for the objects that do
+      a job and that need other objects to do it.
+    </p>
+  </section>
+  <section>
+    <h3>You keep the choice</h3>
+    <p>
+      The constructor is still an ordinary one. With no Spring at all you can write
+      <code>new HelloController(greeter)</code> and pass any Greeter you like, which is handy when
+      you want to try one class alone.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Give your Greeter a new need. Write a class <code>Punctuation</code> with a method
+      <code>mark()</code> that returns <code>!!</code>. Greeter asks for it and ends its greeting
+      with that mark.
+    </p>
+    <p>Do not open HelloController.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>localhost:8080/hello</code> ends with !! and HelloController is as you left it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionMarkCode" mark="Punctuation" />
+    <app-code-sample [code]="solutionCode" mark="Punctuation punctuation" />
+  </ng-container>
+</app-build-it>

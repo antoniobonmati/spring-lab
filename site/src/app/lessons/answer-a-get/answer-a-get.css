@@ -1,0 +1,55 @@
+.request,
+.response {
+  padding: 14px 16px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.label {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.request code {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.response {
+  min-height: 140px;
+}
+
+/* The number says the same as the colour. */
+.response[data-status='200'] {
+  border-color: var(--three);
+}
+
+.response[data-status='404'],
+.response[data-status='405'] {
+  border-color: var(--two);
+}
+
+.response .code {
+  font-weight: 700;
+  animation: rise 0.45s var(--ease);
+}
+
+output {
+  margin-right: 10px;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--fog);
+}

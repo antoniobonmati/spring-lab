@@ -1,0 +1,128 @@
+<app-experiment
+  question="What does GET /books/two answer?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      One controller method can answer many paths. In
+      <code>&#64;GetMapping("/books/&#123;id&#125;")</code>, the part <code>&#123;id&#125;</code> is
+      a <b>slot</b>: any one piece of a path fits in it. <code>&#64;PathVariable</code> hands that
+      piece to your method.
+    </p>
+    <p>
+      Your method takes an <code>int</code> and returns “Book number ” with it. So
+      <code>/books/42</code> says “Book number 42”. Somebody types a word instead.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="path" aria-label="The path">
+      <code>GET {{ sent().path }}</code>
+      <p class="pattern"><code>/books/&#123;id&#125;</code></p>
+      <p class="slot">
+        into <code>int id</code>:
+        <output>{{ slot() }}</output>
+      </p>
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="response" aria-label="The response" [attr.data-status]="response()?.status">
+      <p class="code">
+        <output>{{ response()?.status ?? '?' }}</output>
+        @if (response()) {
+          <span>{{ reason() }}</span>
+        }
+      </p>
+      @if (response()?.body; as body) {
+        <p class="body">{{ body }}</p>
+      }
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="Ask for another path"
+        name="path"
+        [options]="options"
+        [value]="picked()"
+        (valueChange)="picked.set($event)"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }}. Only the text of a successful
+      response is shown.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 400.
+        } @else {
+          Not quite: it is 400.
+        }
+      </h2>
+      <p>
+        A path is text. Before Spring calls your method, it turns the piece in the slot into the
+        type you asked for. “two” cannot become an <code>int</code>.
+      </p>
+      <p>
+        So Spring answers <b>400 Bad Request</b> and never calls your method: your code only ever
+        gets a real number.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The name in the braces and the name of the parameter are both <code>id</code>. That is how
+    Spring knows where the piece goes.
+  </p>
+  <app-code-sample [code]="controllerCode" mark="@PathVariable int id" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>No piece, no match</h3>
+    <p>
+      <code>/books</code> and <code>/books/2/3</code> do not fit <code>/books/&#123;id&#125;</code>:
+      the slot takes exactly one piece. Both got 404.
+    </p>
+  </section>
+  <section>
+    <h3>Other types</h3>
+    <p>
+      With <code>String id</code> any text fits, “two” too. With <code>long</code> the numbers can
+      be much bigger than an <code>int</code> holds.
+    </p>
+  </section>
+  <section>
+    <h3>Fixed text wins</h3>
+    <p>
+      Map <code>/books/new</code> as well, and a request for it goes to that method, not to the
+      slot. Spring prefers the more exact path.
+    </p>
+  </section>
+  <section>
+    <h3>When the names differ</h3>
+    <p>Say which slot you mean: <code>&#64;PathVariable("id") long number</code>.</p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, answer <code>/books/3/pages/7</code> with “Book 3, page 7”, for any two
+      numbers.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>localhost:8080/books/3/pages/7</code> shows Book 3, page 7, and
+    <code>/books/3/pages/x</code> shows an error page with status 400.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="/books/{id}/pages/{page}" />
+  </ng-container>
+</app-build-it>

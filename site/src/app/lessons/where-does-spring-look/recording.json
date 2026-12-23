@@ -1,0 +1,30 @@
+{
+  "springBoot" : "4.2.0",
+  "same" : {
+    "files" : [ "hello/Greeter.java", "hello/HelloApplication.java", "hello/HelloController.java" ],
+    "greeter" : "package com.example.hello;\n\nimport org.springframework.stereotype.Component;\n\n@Component\npublic class Greeter {\n\n    public String greet() {\n        return \"Hello!\";\n    }\n}",
+    "application" : "package com.example.hello;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class HelloApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(HelloApplication.class, args);\n    }\n}",
+    "answer" : "Hello!",
+    "problem" : null
+  },
+  "inside" : {
+    "files" : [ "hello/HelloApplication.java", "hello/HelloController.java", "hello/words/Greeter.java" ],
+    "greeter" : "package com.example.hello.words;\n\nimport org.springframework.stereotype.Component;\n\n@Component\npublic class Greeter {\n\n    public String greet() {\n        return \"Hello!\";\n    }\n}",
+    "application" : "package com.example.hello;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class HelloApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(HelloApplication.class, args);\n    }\n}",
+    "answer" : "Hello!",
+    "problem" : null
+  },
+  "beside" : {
+    "files" : [ "hello/HelloApplication.java", "hello/HelloController.java", "words/Greeter.java" ],
+    "greeter" : "package com.example.words;\n\nimport org.springframework.stereotype.Component;\n\n@Component\npublic class Greeter {\n\n    public String greet() {\n        return \"Hello!\";\n    }\n}",
+    "application" : "package com.example.hello;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class HelloApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(HelloApplication.class, args);\n    }\n}",
+    "answer" : null,
+    "problem" : {
+      "description" : "Parameter 0 of constructor in com.example.hello.HelloController required a bean of type 'com.example.words.Greeter' that could not be found.",
+      "action" : "Consider defining a bean of type 'com.example.words.Greeter' in your configuration."
+    }
+  },
+  "solutionGreeter" : "package com.example.hello.words;\n\nimport org.springframework.stereotype.Component;\nimport com.example.hello.guests.GuestList;\n\n@Component\npublic class Greeter {\n\n    private final GuestList guestList;\n\n    public Greeter(GuestList guestList) {\n        this.guestList = guestList;\n    }\n\n    public String greet() {\n        return \"Hello, \" + String.join(\" and \", guestList.names()) + \"!\";\n    }\n}",
+  "solutionGuestList" : "package com.example.hello.guests;\n\nimport java.util.List;\nimport org.springframework.stereotype.Component;\n\n@Component\npublic class GuestList {\n\n    public List<String> names() {\n        return List.of(\"Ada\", \"Grace\");\n    }\n}",
+  "solutionFiles" : [ "hello/HelloApplication.java", "hello/HelloController.java", "hello/guests/GuestList.java", "hello/words/Greeter.java" ]
+}

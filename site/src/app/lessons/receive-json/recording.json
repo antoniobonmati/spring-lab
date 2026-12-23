@@ -1,0 +1,51 @@
+{
+  "springBoot" : "4.2.0",
+  "exchanges" : [ {
+    "name" : "misspelled",
+    "contentType" : "application/json",
+    "body" : "{\"titel\":\"Emma\",\"pages\":474}",
+    "status" : 200,
+    "answer" : "Got null, 474 pages"
+  }, {
+    "name" : "right",
+    "contentType" : "application/json",
+    "body" : "{\"title\":\"Emma\",\"pages\":474}",
+    "status" : 200,
+    "answer" : "Got Emma, 474 pages"
+  }, {
+    "name" : "extra",
+    "contentType" : "application/json",
+    "body" : "{\"title\":\"Emma\",\"pages\":474,\"color\":\"red\"}",
+    "status" : 200,
+    "answer" : "Got Emma, 474 pages"
+  }, {
+    "name" : "quoted",
+    "contentType" : "application/json",
+    "body" : "{\"title\":\"Emma\",\"pages\":\"474\"}",
+    "status" : 200,
+    "answer" : "Got Emma, 474 pages"
+  }, {
+    "name" : "missing",
+    "contentType" : "application/json",
+    "body" : "{\"title\":\"Emma\"}",
+    "status" : 400,
+    "answer" : null
+  }, {
+    "name" : "cut",
+    "contentType" : "application/json",
+    "body" : "{\"title\":\"Emma\",",
+    "status" : 400,
+    "answer" : null
+  }, {
+    "name" : "undeclared",
+    "contentType" : "application/x-www-form-urlencoded",
+    "body" : "{\"title\":\"Emma\",\"pages\":474}",
+    "status" : 415,
+    "answer" : null
+  } ],
+  "book" : "public record Book(String title, int pages) {}",
+  "controller" : "@RestController\npublic class BookController {\n\n    @PostMapping(\"/books\")\n    String add(@RequestBody Book book) {\n        return \"Got \" + book.title() + \", \" + book.pages() + \" pages\";\n    }\n}",
+  "solutionPerson" : "public record Person(String name, int age) {}",
+  "solution" : "@RestController\npublic class PeopleController {\n\n    @PostMapping(\"/people\")\n    String greet(@RequestBody Person person) {\n        return \"Hello, \" + person.name() + \", age \" + person.age();\n    }\n}",
+  "solutionBody" : "{\"name\":\"Ada\",\"age\":36}"
+}

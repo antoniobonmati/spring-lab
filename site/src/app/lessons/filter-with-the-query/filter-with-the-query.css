@@ -1,0 +1,63 @@
+.request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 12px 16px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.request code {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+output {
+  margin-left: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+output[data-status='200'] {
+  color: var(--three);
+}
+
+output[data-status='400'] {
+  color: var(--two);
+}
+
+.shelf ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.shelf li {
+  display: grid;
+  align-content: start;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 6px 14px 14px 6px;
+  border-left-width: 10px;
+}
+
+/* The words under each book say the same as the style. */
+.shelf li[data-returned='true'] {
+  border-color: var(--three);
+  animation: rise 0.45s var(--ease);
+}
+
+.shelf li[data-returned='false'] {
+  border-style: dashed;
+  border-left-style: solid;
+  color: var(--soft);
+}
+
+.shelf small {
+  margin-top: 6px;
+  font-weight: 700;
+}

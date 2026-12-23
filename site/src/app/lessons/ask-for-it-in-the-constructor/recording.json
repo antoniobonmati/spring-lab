@@ -1,0 +1,10 @@
+{
+  "springBoot" : "4.2.0",
+  "printed" : [ "GuestList made", "Greeter made", "HelloController made" ],
+  "answer" : "Hello, Ada and Grace!",
+  "controller" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter;\n\n    public HelloController(Greeter greeter) {\n        this.greeter = greeter;\n        System.out.println(\"HelloController made\");\n    }\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet();\n    }\n}",
+  "greeter" : "@Component\npublic class Greeter {\n\n    private final GuestList guestList;\n\n    public Greeter(GuestList guestList) {\n        this.guestList = guestList;\n        System.out.println(\"Greeter made\");\n    }\n\n    String greet() {\n        return \"Hello, \" + String.join(\" and \", guestList.names()) + \"!\";\n    }\n}",
+  "guestList" : "@Component\npublic class GuestList {\n\n    public GuestList() {\n        System.out.println(\"GuestList made\");\n    }\n\n    List<String> names() {\n        return List.of(\"Ada\", \"Grace\");\n    }\n}",
+  "solution" : "@Component\npublic class Farewell {\n\n    private final GuestList guestList;\n\n    public Farewell(GuestList guestList) {\n        this.guestList = guestList;\n    }\n\n    String say() {\n        return \"Bye, \" + String.join(\" and \", guestList.names()) + \"!\";\n    }\n}",
+  "solutionController" : "@RestController\npublic class HelloController {\n\n    private final Greeter greeter;\n    private final Farewell farewell;\n\n    public HelloController(Greeter greeter, Farewell farewell) {\n        this.greeter = greeter;\n        this.farewell = farewell;\n    }\n\n    @GetMapping(\"/hello\")\n    String hello() {\n        return greeter.greet();\n    }\n\n    @GetMapping(\"/bye\")\n    String bye() {\n        return farewell.say();\n    }\n}"
+}

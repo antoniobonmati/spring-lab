@@ -59,8 +59,8 @@ The visitor knows basic Java: classes, interfaces, collections and records (S4).
 ## Tasks
 
 - [x] F1 Your first application (4 lessons): from an empty folder to a program that answers.
-- [ ] F2 First beans (4): who creates the objects, and how to ask for one.
-- [ ] F3 First endpoints (5): a URL reaches a method; path, query, JSON in and out.
+- [x] F2 First beans (4): who creates the objects, and how to ask for one.
+- [x] F3 First endpoints (5): a URL reaches a method; path, query, JSON in and out.
 - [ ] F4 Check the input (3): reject what makes no sense and say why.
 - [ ] F5 Status codes (3): created, missing, and one place for errors.
 - [ ] F6 Settings (4): values outside the code, one profile for each place, no secrets.
@@ -74,3 +74,7 @@ The visitor knows basic Java: classes, interfaces, collections and records (S4).
 - L1: Created from `odd/tasks/spring-lab.md`, S12 and S13.
 - L2: F1 written, not committed yet. The start.spring.io commands were run for real (on port 4711; its default is now
   Spring Boot 4.2.1, the runs use 4.2.0). Shared piece added: `site/src/app/lesson/lesson-text.css`.
+- L3: F2 written, not committed: module `first-beans`, four lessons; `./mvnw test`, lint, unit and browser tests passed. No shared
+  piece added or changed.
+- L4: F3 written, not committed: module `first-endpoints`, five lessons; `./mvnw test`, lint, unit and browser tests passed. No
+  shared piece added or changed. Stray empty file to delete before committing: `site/src/app/lessons/ask-for-it-in-the-constructor.tmp`.
