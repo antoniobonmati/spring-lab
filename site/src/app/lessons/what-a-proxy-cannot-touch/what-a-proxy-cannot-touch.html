@@ -1,0 +1,137 @@
+<app-experiment
+  question="What does the caller get?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>PriceList</b> is <code>&#64;Transactional</code>. Its constructor takes the
+      <code>Rates</code> bean and sets <code>currency</code> to <code>EUR</code>; a price is
+      <code>3</code> of that currency. Choose the method another bean calls, then predict.
+    </p>
+    <app-setting
+      legend="The caller calls"
+      name="method"
+      [options]="methods"
+      [value]="method()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <ul class="objects">
+      @for (object of objects(); track object.type) {
+        <li class="object" [class.ran]="object.ran">
+          <h3>{{ object.name }}</h3>
+          <code class="type">{{ object.type }}</code>
+          <dl>
+            @for (field of object.fields; track field.field) {
+              <div>
+                <dt>{{ field.field }}</dt>
+                <dd>{{ field.value }}</dd>
+              </div>
+            }
+          </dl>
+          @if (object.ran) {
+            <p class="here">the method ran here</p>
+          }
+        </li>
+      }
+    </ul>
+    <dl class="outcome">
+      <div>
+        <dt>Transaction</dt>
+        <dd class="transaction">{{ seen() ? (seen()!.transaction ? 'begun' : 'none') : '?' }}</dd>
+      </div>
+      <div>
+        <dt>The caller gets</dt>
+        <dd class="got">{{ result()?.answer ?? '?' }}</dd>
+      </div>
+    </dl>
+    @if (seen()?.error; as error) {
+      <p class="failure">
+        <code>{{ error }}</code>
+      </p>
+    }
+    <p class="note">
+      Recorded from a real call in Spring Boot {{ springBoot }}. The fields of both objects were
+      read by reflection.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.answer) {
+          Right: {{ result.answer }}.
+        } @else {
+          You said {{ result.guess }}. The caller gets {{ result.answer }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now call another method and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="priceListCode" [mark]="mark()" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A proxy that is never constructed</h3>
+    <p>
+      The proxy is a subclass of yours, but Spring creates it without running a constructor. Your
+      constructor runs once, for your object. Read a field straight from the bean and you read the
+      proxy’s empty one.
+    </p>
+  </section>
+
+  <section>
+    <h3>What can be overridden</h3>
+    <p>
+      Public, protected and package-private methods are advised. A <code>private</code> one is not:
+      its <code>&#64;Transactional</code> does nothing. A <code>final</code> class cannot be
+      subclassed at all, and the application does not start.
+    </p>
+  </section>
+
+  <section>
+    <h3>Hardly a warning</h3>
+    <p>
+      For a method that implements no interface, Spring mentions the <code>final</code> only in a
+      <code>DEBUG</code> log of <code>org.springframework.aop</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>Interface proxies are different</h3>
+    <p>
+      With <code>spring.aop.proxy-target-class=false</code> and an interface, the proxy is not a
+      subclass. It forwards every interface method to your object, final or not. The default in
+      Spring Boot is the subclass.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-jdbc</code> and H2, write a
+      <code>&#64;Transactional</code> service whose constructor sets a field, a method that returns
+      it, and a runner in another bean that prints it.
+    </p>
+    <p><b>Step 1:</b> make the method <code>final</code> and run it.</p>
+    <p><b>Step 2:</b> remove <code>final</code> and run it again.</p>
+  </ng-container>
+  <ng-container done-when>
+    Step 1 prints <code>currency: null</code> and step 2 prints <code>currency: EUR</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="fixedCode" />
+    <app-code-sample [code]="runnerCode" />
+    <p>Step 1 is this code with <code>final</code> on <code>currency()</code>.</p>
+  </ng-container>
+</app-build-it>

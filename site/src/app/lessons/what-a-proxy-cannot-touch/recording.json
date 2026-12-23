@@ -1,0 +1,34 @@
+{
+  "springBoot" : "4.2.0",
+  "proxy" : {
+    "currency" : null,
+    "rates" : null
+  },
+  "target" : {
+    "currency" : "EUR",
+    "rates" : "Rates"
+  },
+  "runs" : {
+    "currency" : {
+      "answer" : "EUR",
+      "error" : null,
+      "ranIn" : "PriceList",
+      "transaction" : true
+    },
+    "finalCurrency" : {
+      "answer" : null,
+      "error" : null,
+      "ranIn" : "PriceList$$SpringCGLIB",
+      "transaction" : false
+    },
+    "finalPrice" : {
+      "answer" : null,
+      "error" : "NullPointerException: Cannot invoke \"Rates.price(String)\" because \"this.rates\" is null",
+      "ranIn" : "PriceList$$SpringCGLIB",
+      "transaction" : false
+    }
+  },
+  "priceList" : "@Service\n@Transactional\npublic class PriceList {\n\n    private static final Logger log = LoggerFactory.getLogger(PriceList.class);\n\n    private final Rates rates;\n    private final String currency;\n\n    PriceList(Rates rates) {\n        this.rates = rates;\n        this.currency = \"EUR\";\n    }\n\n    public String currency() {\n        log.info(\"running in {}\", getClass().getSimpleName());\n        return currency;\n    }\n\n    public final String finalCurrency() {\n        log.info(\"running in {}\", getClass().getSimpleName());\n        return currency;\n    }\n\n    public final String finalPrice() {\n        log.info(\"running in {}\", getClass().getSimpleName());\n        return rates.price(currency);\n    }\n}",
+  "fixed" : "@Service\n@Transactional\npublic class PriceList {\n\n    private final String currency;\n\n    PriceList() {\n        this.currency = \"EUR\";\n    }\n\n    public String currency() {\n        return currency;\n    }\n}",
+  "runner" : "@Component\npublic class CurrencyRunner implements CommandLineRunner {\n\n    private final PriceList prices;\n\n    CurrencyRunner(PriceList prices) {\n        this.prices = prices;\n    }\n\n    @Override\n    public void run(String... args) {\n        System.out.println(\"currency: \" + prices.currency());\n    }\n}"
+}

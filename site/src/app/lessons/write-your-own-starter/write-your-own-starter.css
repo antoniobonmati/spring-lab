@@ -1,0 +1,53 @@
+/* The order in which the Greeter beans are registered, and where the starter looks. */
+.heading {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  --c: var(--line);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 2px solid var(--c);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.step[data-by] {
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--turn) * 0.3s);
+}
+
+.step[data-by]::before {
+  counter-increment: step;
+  content: counter(step);
+  color: var(--c);
+  font-weight: 700;
+}
+
+.step[data-by='starter'] {
+  --c: var(--three);
+}
+
+.step[data-by='yours'] {
+  --c: var(--one);
+}
+
+.status {
+  margin-top: 14px;
+}
+
+.status b {
+  display: block;
+}

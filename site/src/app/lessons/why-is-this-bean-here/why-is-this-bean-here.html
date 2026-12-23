@@ -1,0 +1,183 @@
+<app-experiment
+  question="How many JdbcTemplate beans does the application have?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Your application declares no <b>JdbcTemplate</b>. It has
+      <code>spring-boot-starter-jdbc</code> and H2 on its classpath, and Spring Boot makes one. Now
+      choose which <code>DataSource</code> beans you declare yourself, then predict.
+    </p>
+    <app-setting
+      legend="Your DataSource beans"
+      name="yours"
+      [options]="options"
+      [value]="yours()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <h3>DataSource beans</h3>
+    <ul class="sources">
+      @for (source of dataSources(); track source.name) {
+        <li class="source" [class.boots]="source.boots">
+          <b>{{ source.name }}</b>
+          <span>{{ source.boots ? "Spring Boot's" : 'yours' }}</span>
+          @if (source.primary) {
+            <span class="primary">primary</span>
+          }
+        </li>
+      }
+    </ul>
+
+    <h3>Before it makes a JdbcTemplate, Spring Boot checks</h3>
+    <ol class="checks">
+      @for (check of checks(); track check.condition) {
+        <li class="check" [attr.data-state]="check.state">
+          <p>
+            <span class="sign" aria-hidden="true">
+              @switch (check.state) {
+                @case ('ok') {
+                  ✓
+                }
+                @case ('failed') {
+                  ✗
+                }
+                @case ('skipped') {
+                  –
+                }
+                @default {
+                  ?
+                }
+              }
+            </span>
+            <code>{{ check.condition }}</code>
+          </p>
+          @if (check.state === 'ok') {
+            <p class="said"><b>Matched:</b> {{ check.message }}</p>
+          }
+          @if (check.state === 'failed') {
+            <p class="said"><b>Did not match:</b> {{ check.message }}</p>
+          }
+          @if (check.state === 'skipped') {
+            <p class="said">Never checked.</p>
+          }
+        </li>
+      }
+    </ol>
+
+    <dl class="made">
+      <div>
+        <dt>JdbcTemplate beans</dt>
+        <dd class="templates">{{ made().templates }}</dd>
+      </div>
+      <div>
+        <dt>Transaction managers</dt>
+        <dd class="managers">{{ made().managers }}</dd>
+      </div>
+    </dl>
+    <p class="note">
+      Recorded from a real startup of Spring Boot {{ springBoot }} and its condition report.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.beans) {
+          Right: {{ result.beans }}.
+        } @else {
+          You said {{ result.guess }}. There {{ result.beans === 1 ? 'is' : 'are' }}
+          {{ result.beans }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change your beans and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    Nothing scans Spring Boot’s packages. Each jar carries a list of configuration classes, and this
+    is the one inside <code>spring-boot-jdbc</code>.
+  </p>
+  <app-code-sample [code]="code()" [mark]="yours() === 'primary' ? '@Primary' : ''" />
+  <figure>
+    <figcaption>
+      META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+    </figcaption>
+    <app-code-sample [code]="imports" [mark]="templateLine" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A list, then conditions</h3>
+    <p>
+      <code>&#64;SpringBootApplication</code> includes <code>&#64;EnableAutoConfiguration</code>,
+      which reads that list from every jar. A class on the list makes nothing by itself: each of its
+      conditions has to match first.
+    </p>
+  </section>
+
+  <section>
+    <h3>Ask your own application</h3>
+    <p>
+      Start it with <code>--debug</code> and it prints the condition evaluation report: what
+      matched, what did not and why. That report is where the lines on this page come from.
+    </p>
+  </section>
+
+  <section>
+    <h3>The classpath is a setting</h3>
+    <p>
+      <code>&#64;ConditionalOnClass</code> looks for a class. Take a library away and its beans go
+      with it, without a line of your code changing.
+    </p>
+  </section>
+
+  <section>
+    <h3>A second DataSource that does not compete</h3>
+    <p>
+      Declare the extra one with <code>&#64;Bean(defaultCandidate = false)</code> and Spring Boot
+      does not count it: it still makes its own DataSource and a JdbcTemplate on top. Inject the
+      extra one with a qualifier.
+    </p>
+  </section>
+
+  <section>
+    <h3>Switching one off</h3>
+    <p>
+      Name a class in <code>spring.autoconfigure.exclude</code>, or in the
+      <code>exclude</code> attribute of <code>&#64;SpringBootApplication</code>, and it is left out
+      even when all its conditions match.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-jdbc</code>,
+      <code>spring-boot-starter-webmvc</code> and H2, declare two DataSource beans,
+      <code>orders</code> and <code>reports</code>, and a controller that takes a
+      <code>JdbcTemplate</code> in its constructor and answers <code>/database</code> with
+      <code>select database()</code>.
+    </p>
+    <p><b>Step 1:</b> start it and read why it stops.</p>
+    <p><b>Step 2:</b> make it start by adding one annotation.</p>
+  </ng-container>
+  <ng-container done-when>
+    Step 1 stops saying that a bean of type <code>JdbcTemplate</code> could not be found. After step
+    2, <code>/database</code> answers <code>ORDERS</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="primaryCode" mark="@Primary" />
+    <app-code-sample [code]="controllerCode" />
+    <p>Step 1 is this code without the marked annotation.</p>
+  </ng-container>
+</app-build-it>

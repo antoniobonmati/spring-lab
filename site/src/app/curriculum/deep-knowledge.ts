@@ -63,18 +63,32 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'why-is-this-bean-here',
               title: 'Why is this bean here?',
+              load: () =>
+                import('../lessons/why-is-this-bean-here/why-is-this-bean-here').then(
+                  (m) => m.WhyIsThisBeanHere,
+                ),
             },
             {
               slug: 'your-bean-wins',
               title: 'Your bean wins',
+              load: () =>
+                import('../lessons/your-bean-wins/your-bean-wins').then((m) => m.YourBeanWins),
             },
             {
               slug: 'which-setting-wins',
               title: 'Which setting wins?',
+              load: () =>
+                import('../lessons/which-setting-wins/which-setting-wins').then(
+                  (m) => m.WhichSettingWins,
+                ),
             },
             {
               slug: 'write-your-own-starter',
               title: 'Write your own starter',
+              load: () =>
+                import('../lessons/write-your-own-starter/write-your-own-starter').then(
+                  (m) => m.WriteYourOwnStarter,
+                ),
             },
           ],
         },
@@ -86,18 +100,34 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'the-call-that-skips-the-transaction',
               title: 'The call that skips the transaction',
+              load: () =>
+                import('../lessons/the-call-that-skips-the-transaction/the-call-that-skips-the-transaction').then(
+                  (m) => m.TheCallThatSkipsTheTransaction,
+                ),
             },
             {
               slug: 'what-is-wrapped-around-your-bean',
               title: 'What is wrapped around your bean?',
+              load: () =>
+                import('../lessons/what-is-wrapped-around-your-bean/what-is-wrapped-around-your-bean').then(
+                  (m) => m.WhatIsWrappedAroundYourBean,
+                ),
             },
             {
               slug: 'write-your-own-aspect',
               title: 'Write your own aspect',
+              load: () =>
+                import('../lessons/write-your-own-aspect/write-your-own-aspect').then(
+                  (m) => m.WriteYourOwnAspect,
+                ),
             },
             {
               slug: 'what-a-proxy-cannot-touch',
               title: 'What a proxy cannot touch',
+              load: () =>
+                import('../lessons/what-a-proxy-cannot-touch/what-a-proxy-cannot-touch').then(
+                  (m) => m.WhatAProxyCannotTouch,
+                ),
             },
           ],
         },

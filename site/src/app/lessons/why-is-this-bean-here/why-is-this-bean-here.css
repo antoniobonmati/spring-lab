@@ -1,0 +1,113 @@
+/* The DataSource beans, the conditions Spring Boot checks, and what they let it make. */
+[stage] h3 {
+  font-size: 1.05rem;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 18px;
+}
+
+.source {
+  display: grid;
+  flex: 1 1 8rem;
+  justify-items: center;
+  padding: 10px;
+  border: 2px solid var(--one);
+  border-radius: 14px;
+}
+
+.source.boots {
+  border-color: var(--three);
+}
+
+.source span {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.source .primary {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.checks {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.check[data-state='ok'] {
+  --c: var(--three);
+}
+
+.check[data-state='failed'] {
+  --c: var(--two);
+}
+
+.check:is([data-state='ok'], [data-state='failed']) {
+  border-color: var(--c);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.check[data-state='skipped'] {
+  border-style: dashed;
+}
+
+/* The sign stays beside a long condition. */
+.check p:first-child {
+  display: flex;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.sign {
+  flex: none;
+  width: 1.4em;
+  color: var(--c, var(--soft));
+  font-weight: 700;
+}
+
+.said {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.made {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  text-align: center;
+}
+
+.made div {
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.made dt {
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.made dd {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

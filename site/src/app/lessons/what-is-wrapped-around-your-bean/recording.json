@@ -1,0 +1,23 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "cache" : {
+      "beanClass" : "PriceService$$SpringCGLIB",
+      "chain" : [ "ExposeInvocationInterceptor", "AspectJAroundAdvice", "CacheInterceptor", "TransactionInterceptor" ],
+      "calls" : [ [ "aspect: before", "No cache entry for key 'tea' in cache(s) [prices]", "Creating new transaction with name [PriceService.price]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "your method runs", "Initiating transaction commit", "aspect: after" ], [ "aspect: before", "Cache entry for key 'tea' found in cache(s) [prices]", "aspect: after" ] ],
+      "connectionsTaken" : 1
+    },
+    "transaction" : {
+      "beanClass" : "PriceService$$SpringCGLIB",
+      "chain" : [ "ExposeInvocationInterceptor", "AspectJAroundAdvice", "TransactionInterceptor", "CacheInterceptor" ],
+      "calls" : [ [ "aspect: before", "Creating new transaction with name [PriceService.price]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "No cache entry for key 'tea' in cache(s) [prices]", "your method runs", "Initiating transaction commit", "aspect: after" ], [ "aspect: before", "Creating new transaction with name [PriceService.price]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT", "Cache entry for key 'tea' found in cache(s) [prices]", "Initiating transaction commit", "aspect: after" ] ],
+      "connectionsTaken" : 2
+    }
+  },
+  "app" : "@SpringBootConfiguration\n@EnableAutoConfiguration\npublic class App {\n\n    @Bean\n    CacheManager cacheManager() {\n        return new ConcurrentMapCacheManager();\n    }\n}",
+  "service" : "@Service\npublic class PriceService {\n\n    private static final Logger log = LoggerFactory.getLogger(PriceService.class);\n\n    @Cacheable(\"prices\")\n    @Transactional\n    public String price(String item) {\n        log.info(\"your method runs\");\n        return \"3 euros\";\n    }\n}",
+  "runner" : "@Component\npublic class PriceRunner implements CommandLineRunner {\n\n    private final PriceService prices;\n\n    PriceRunner(PriceService prices) {\n        this.prices = prices;\n    }\n\n    @Override\n    public void run(String... args) {\n        System.out.println(prices.getClass().getSimpleName());\n        Arrays.stream(((Advised) prices).getAdvisors())\n                .forEach(advisor -> System.out.println(\"  \" + advisor.getAdvice().getClass().getSimpleName()));\n        prices.price(\"tea\");\n        prices.price(\"tea\");\n    }\n}",
+  "aspect" : "@Aspect\n@Component\n@Order(1)\npublic class LoggingAspect {\n\n    private static final Logger log = LoggerFactory.getLogger(LoggingAspect.class);\n\n    @Around(\"execution(* springlab.whatiswrappedaroundyourbean.PriceService.price(..))\")\n    Object around(ProceedingJoinPoint call) throws Throwable {\n        log.info(\"aspect: before\");\n        try {\n            return call.proceed();\n        } finally {\n            log.info(\"aspect: after\");\n        }\n    }\n}",
+  "cache" : "@Configuration\n@EnableCaching(order = 10)\n@EnableTransactionManagement(order = 20)\npublic class CacheOutside {}",
+  "transaction" : "@Configuration\n@EnableCaching(order = 20)\n@EnableTransactionManagement(order = 10)\npublic class TransactionOutside {}"
+}

@@ -1,0 +1,160 @@
+<app-experiment
+  question="Which place gives the application its greeting?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Your jar carries <b>application.properties</b> and <b>application-prod.properties</b>.
+      Somebody left another <b>application.properties</b> in the folder the jar is started from. All
+      set <code>greeting</code>, and the <code>prod</code> profile is on. Choose what else is set,
+      then predict.
+    </p>
+    <app-setting
+      legend="Also set"
+      name="extra"
+      [options]="extras"
+      [value]="extra()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="heading">{{ result() ? 'Strongest first' : 'The places that set greeting' }}</p>
+    <ol class="stack" [class.ranked]="result()">
+      @for (layer of layers(); track layer.place) {
+        <li class="layer" [style.--turn]="$index">
+          <b>{{ layer.place }}</b>
+          <span class="value">{{ layer.value }}</span>
+          @if (layer.source) {
+            <span class="source">{{ layer.source }}</span>
+          }
+        </li>
+      }
+    </ol>
+    <p class="logged">
+      The application logs
+      <output>{{ logged() }}</output>
+    </p>
+    <p class="note">
+      Recorded from a real start of Spring Boot {{ springBoot }} in a JVM of its own, with a jar, a
+      folder and variables made for the run.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.answer) {
+          Right: the {{ result.answer }}.
+        } @else {
+          You said the {{ result.guess }}. It was the {{ result.answer }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now set something else and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>In the jar: application.properties</figcaption>
+    <app-code-sample [code]="jarPlain" />
+  </figure>
+  <figure>
+    <figcaption>In the jar: application-prod.properties</figcaption>
+    <app-code-sample [code]="jarProd" />
+  </figure>
+  <figure>
+    <figcaption>Outside the jar: application.properties</figcaption>
+    <app-code-sample [code]="outside" />
+  </figure>
+  <figure>
+    <figcaption>Variables and arguments of this start</figcaption>
+    <app-code-sample [code]="start()" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The order of the files</h3>
+    <p>
+      Weakest first: in the jar, the profile’s file in the jar, outside the jar, the profile’s file
+      outside. Each one overrides key by key: a file that does not set a key leaves the weaker value
+      in place.
+    </p>
+  </section>
+
+  <section>
+    <h3>Above every file</h3>
+    <p>
+      Weakest first: environment variables, <code>-D</code> system properties,
+      <code>SPRING_APPLICATION_JSON</code>, command line arguments. A container image with a
+      variable beats whatever the jar says.
+    </p>
+  </section>
+
+  <section>
+    <h3>Writing a variable</h3>
+    <p>
+      A variable cannot have a dot, so write capitals and underscores:
+      <code>APP_GREETING</code> sets <code>app.greeting</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>Two formats side by side</h3>
+    <p>
+      With <code>application.properties</code> and <code>application.yaml</code> in the same place,
+      the <code>.properties</code> file wins.
+    </p>
+  </section>
+
+  <section>
+    <h3>An import wins over its importer</h3>
+    <p>
+      A file that names another with <code>spring.config.import</code> is overridden by the file it
+      imports.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;PropertySource is weak</h3>
+    <p>
+      A file added with <code>&#64;PropertySource</code> loses to every config file. Do not use it
+      to override anything.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own Spring Boot project, add a runner that logs <code>greeting</code>. Set
+      <code>greeting</code> in <code>src/main/resources/application-prod.properties</code> and build
+      the jar. Copy the jar to an empty folder and write an
+      <code>application.properties</code> beside it with another greeting.
+    </p>
+    <p>
+      <b>Step 1:</b> from that folder, run it with <code>--spring.profiles.active=prod</code>.
+      <b>Step 2:</b> run it again, adding <code>--greeting=Hello</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Step 1 logs the greeting of the file beside the jar, not the prod one. Step 2 logs
+    <code>Hello</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="greetingLogCode" />
+    <figure>
+      <figcaption>src/main/resources/application-prod.properties</figcaption>
+      <app-code-sample [code]="jarProd" />
+    </figure>
+    <figure>
+      <figcaption>application.properties, beside the jar</figcaption>
+      <app-code-sample [code]="outside" />
+    </figure>
+  </ng-container>
+</app-build-it>

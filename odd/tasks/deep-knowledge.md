@@ -60,8 +60,8 @@ The visitor ships Spring applications and wants to know why they do what they do
 ## Tasks
 
 - [x] D1 Beans and scopes (5 lessons; the first is the guide and is written): life of a bean, two of one type, cycles, fresh objects.
-- [ ] D2 Auto-configuration (4): why a bean is there, how yours wins, your own starter.
-- [ ] D3 Proxies (4): self-invocation, what wraps a bean, aspects, limits.
+- [x] D2 Auto-configuration (4): why a bean is there, how yours wins, your own starter.
+- [x] D3 Proxies (4): self-invocation, what wraps a bean, aspects, limits.
 - [ ] D4 Persistence context (4): dirty checking, identity, lazy loading, batches.
 - [ ] D5 Transactions in depth (4): propagation, isolation, deadlocks, after the commit.
 - [ ] D6 Concurrency (4): threads and singletons, virtual threads, async, scheduled twice.
@@ -74,3 +74,5 @@ The visitor ships Spring applications and wants to know why they do what they do
 
 - L1: Created from `odd/tasks/spring-lab.md`, S12 and S13.
 - L2: D1 written: lessons 2-5 of Beans and scopes, recorded from Spring Boot 4.2.0. New shared pieces: `lesson/setting.ts`, `code-behind.ts`, `deep-dive.ts`, `lesson.css`. Checked against bytecode (no source jars installed). In Spring 7.1 an `@Async` bean in a permitted cycle no longer fails, so no lesson says it does.
+- L3: D2 written: the four lessons of Auto-configuration (module `auto-configuration`, plus `greeting-starter`, the jar the starter lesson builds). Which setting wins starts a JVM of its own, the only way to give it variables, a jar and a folder.
+- L4: D3 written: the four lessons of Proxies (module `proxies`, H2 and AspectJ). Results are read from what Spring itself logs about transactions and the cache. Checked against the installed 4.2.0: an `@annotation` pointcut does not match an annotation on an interface method, though `@Transactional` there works.

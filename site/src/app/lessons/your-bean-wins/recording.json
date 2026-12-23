@@ -1,0 +1,60 @@
+{
+  "springBoot" : "4.2.0",
+  "setting" : "spring.jackson.property-naming-strategy=SNAKE_CASE",
+  "runs" : {
+    "none" : {
+      "body" : "{\"first_name\":\"Ana\",\"nick_name\":null}",
+      "mappers" : [ {
+        "name" : "jacksonJsonMapper",
+        "boots" : true,
+        "primary" : true,
+        "used" : true
+      } ],
+      "bootMade" : true,
+      "report" : "@ConditionalOnMissingBean (types: tools.jackson.databind.json.JsonMapper; SearchStrategy: all) did not find any beans"
+    },
+    "jsonMapper" : {
+      "body" : "{\"firstName\":\"Ana\"}",
+      "mappers" : [ {
+        "name" : "mapper",
+        "boots" : false,
+        "primary" : false,
+        "used" : true
+      } ],
+      "bootMade" : false,
+      "report" : "@ConditionalOnMissingBean (types: tools.jackson.databind.json.JsonMapper; SearchStrategy: all) found beans of type 'tools.jackson.databind.json.JsonMapper' mapper"
+    },
+    "objectMapper" : {
+      "body" : "{\"first_name\":\"Ana\",\"nick_name\":null}",
+      "mappers" : [ {
+        "name" : "mapper",
+        "boots" : false,
+        "primary" : false,
+        "used" : false
+      }, {
+        "name" : "jacksonJsonMapper",
+        "boots" : true,
+        "primary" : true,
+        "used" : true
+      } ],
+      "bootMade" : true,
+      "report" : "@ConditionalOnMissingBean (types: tools.jackson.databind.json.JsonMapper; SearchStrategy: all) did not find any beans"
+    },
+    "customizer" : {
+      "body" : "{\"first_name\":\"Ana\"}",
+      "mappers" : [ {
+        "name" : "jacksonJsonMapper",
+        "boots" : true,
+        "primary" : true,
+        "used" : true
+      } ],
+      "bootMade" : true,
+      "report" : "@ConditionalOnMissingBean (types: tools.jackson.databind.json.JsonMapper; SearchStrategy: all) did not find any beans"
+    }
+  },
+  "person" : "public record Person(String firstName, String nickName) {}",
+  "controller" : "@RestController\npublic class MeController {\n\n    @GetMapping(\"/me\")\n    Person me() {\n        return new Person(\"Ana\", null);\n    }\n}",
+  "jsonMapper" : "@Configuration\npublic class OwnJsonMapper {\n\n    @Bean\n    JsonMapper mapper() {\n        return JsonMapper.builder()\n                .changeDefaultPropertyInclusion(value -> value.withValueInclusion(Include.NON_NULL))\n                .build();\n    }\n}",
+  "objectMapper" : "@Configuration\npublic class OwnObjectMapper {\n\n    @Bean\n    ObjectMapper mapper() {\n        return JsonMapper.builder()\n                .changeDefaultPropertyInclusion(value -> value.withValueInclusion(Include.NON_NULL))\n                .build();\n    }\n}",
+  "customizer" : "@Configuration\npublic class OwnCustomizer {\n\n    @Bean\n    JsonMapperBuilderCustomizer skipNulls() {\n        return builder -> builder.changeDefaultPropertyInclusion(\n                value -> value.withValueInclusion(Include.NON_NULL));\n    }\n}"
+}

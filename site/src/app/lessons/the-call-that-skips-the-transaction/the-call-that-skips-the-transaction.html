@@ -1,0 +1,154 @@
+<app-experiment
+  question="place() fails. How many rows are left in the two tables?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>place()</b> is <code>&#64;Transactional</code>. It saves an order, calls <b>audit()</b>,
+      which is <code>REQUIRES_NEW</code> and writes one line, and then throws. Choose how
+      <code>audit()</code> is called, then predict.
+    </p>
+    <app-setting
+      legend="place() calls"
+      name="way"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="heading">The transactions of this call</p>
+    @for (outer of transactions(); track outer.name) {
+      <div class="tx" [attr.data-outcome]="outer.outcome">
+        <p class="name">{{ outer.name }}</p>
+        @for (item of outer.items; track $index) {
+          @if (isStatement(item)) {
+            <p class="sql">{{ item }}</p>
+          } @else {
+            <div class="tx" [attr.data-outcome]="item.outcome">
+              <p class="name">{{ item.name }}</p>
+              @for (statement of item.items; track $index) {
+                <p class="sql">{{ statement }}</p>
+              }
+              <p class="end">{{ item.outcome }}</p>
+            </div>
+          }
+        }
+        <p class="end">{{ outer.outcome }}</p>
+      </div>
+    } @empty {
+      <p class="tx">?</p>
+    }
+    <dl class="rows">
+      <div>
+        <dt>orders</dt>
+        <dd class="orders">{{ seen()?.orders ?? '?' }}</dd>
+      </div>
+      <div>
+        <dt>audit</dt>
+        <dd class="audit">{{ seen()?.audit ?? '?' }}</dd>
+      </div>
+    </dl>
+    <p class="note">
+      Recorded from a real call in Spring Boot {{ springBoot }}, read from the statements and
+      transactions Spring logs at debug level.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.rows) {
+          Right: {{ result.rows }}.
+        } @else {
+          You said {{ result.guess }}. There {{ result.rows === 1 ? 'is' : 'are' }}
+          {{ result.rows }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now call it the other way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="code()" [mark]="mark()" />
+  @if (log(); as log) {
+    <figure>
+      <figcaption>What Spring logged</figcaption>
+      <app-code-sample [code]="log" />
+    </figure>
+  }
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Your object is not the bean</h3>
+    <p>
+      Spring hands out a proxy, a subclass it generates. The proxy starts the transaction and then
+      calls your object. Inside your object, <code>this</code> is the object, never the proxy.
+    </p>
+  </section>
+
+  <section>
+    <h3>The worse case: no transaction at all</h3>
+    <p>
+      Call a <code>&#64;Transactional</code> method with <code>this</code> from a method without the
+      annotation and nothing opens a transaction. Each statement commits on its own, and a failure
+      leaves the rows behind.
+    </p>
+  </section>
+
+  <section>
+    <h3>Not only transactions</h3>
+    <p>
+      <code>&#64;Cacheable</code> and <code>&#64;Async</code> work through the same proxy, so a call
+      on <code>this</code> skips them too: nothing is cached and nothing runs in the background.
+    </p>
+  </section>
+
+  <section>
+    <h3>Three ways out</h3>
+    <p>
+      Move the method to another bean, inject the bean into itself with <code>&#64;Lazy</code>, or
+      use a <code>TransactionTemplate</code>, which is plain code and needs no proxy. The first
+      usually says most about the design.
+    </p>
+  </section>
+
+  <section>
+    <h3>See it yourself</h3>
+    <p>
+      Set <code>logging.level.org.springframework.jdbc.support.JdbcTransactionManager=debug</code>.
+      If the line that begins a new transaction is missing, the annotation was not used.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-jdbc</code> and H2, create the two tables
+      in <code>schema.sql</code>, write the <code>OrderService</code> with <code>place()</code> and
+      <code>audit()</code>, and a runner that calls <code>place("coffee")</code> and then counts the
+      audit lines.
+    </p>
+    <p><b>Step 1:</b> call <code>audit(item)</code> directly and run it.</p>
+    <p><b>Step 2:</b> make the call pass through the proxy.</p>
+  </ng-container>
+  <ng-container done-when>
+    Step 1 logs <code>audit lines: 0</code>. After step 2 the order still fails and it logs
+    <code>audit lines: 1</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>schema.sql</figcaption>
+      <app-code-sample [code]="schema" />
+    </figure>
+    <app-code-sample [code]="selfCode" mark="@Lazy OrderService self" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>
