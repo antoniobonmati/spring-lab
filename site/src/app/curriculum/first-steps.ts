@@ -244,18 +244,32 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'save-your-first-row',
               title: 'Save your first row',
+              load: () =>
+                import('../lessons/save-your-first-row/save-your-first-row').then(
+                  (m) => m.SaveYourFirstRow,
+                ),
             },
             {
               slug: 'find-it-again',
               title: 'Find it again',
+              load: () =>
+                import('../lessons/find-it-again/find-it-again').then((m) => m.FindItAgain),
             },
             {
               slug: 'ask-with-a-method-name',
               title: 'Ask with a method name',
+              load: () =>
+                import('../lessons/ask-with-a-method-name/ask-with-a-method-name').then(
+                  (m) => m.AskWithAMethodName,
+                ),
             },
             {
               slug: 'change-it-delete-it',
               title: 'Change it, delete it',
+              load: () =>
+                import('../lessons/change-it-delete-it/change-it-delete-it').then(
+                  (m) => m.ChangeItDeleteIt,
+                ),
             },
           ],
         },
@@ -267,14 +281,26 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'controller-service-repository',
               title: 'Controller, service, repository',
+              load: () =>
+                import('../lessons/controller-service-repository/controller-service-repository').then(
+                  (m) => m.ControllerServiceRepository,
+                ),
             },
             {
               slug: 'what-does-the-api-show',
               title: 'What does the API show?',
+              load: () =>
+                import('../lessons/what-does-the-api-show/what-does-the-api-show').then(
+                  (m) => m.WhatDoesTheApiShow,
+                ),
             },
             {
               slug: 'where-does-the-rule-go',
               title: 'Where does the rule go?',
+              load: () =>
+                import('../lessons/where-does-the-rule-go/where-does-the-rule-go').then(
+                  (m) => m.WhereDoesTheRuleGo,
+                ),
             },
           ],
         },
@@ -286,14 +312,24 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'test-a-plain-class',
               title: 'Test a plain class',
+              load: () =>
+                import('../lessons/test-a-plain-class/test-a-plain-class').then(
+                  (m) => m.TestAPlainClass,
+                ),
             },
             {
               slug: 'test-an-endpoint',
               title: 'Test an endpoint',
+              load: () =>
+                import('../lessons/test-an-endpoint/test-an-endpoint').then(
+                  (m) => m.TestAnEndpoint,
+                ),
             },
             {
               slug: 'test-with-a-fake',
               title: 'Test with a fake',
+              load: () =>
+                import('../lessons/test-with-a-fake/test-with-a-fake').then((m) => m.TestWithAFake),
             },
           ],
         },

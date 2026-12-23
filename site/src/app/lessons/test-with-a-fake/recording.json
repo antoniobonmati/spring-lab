@@ -1,0 +1,52 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : [ {
+    "test" : "counts",
+    "result" : {
+      "test" : "keepsTheBook",
+      "failure" : "expected: 1L\n but was: 0L"
+    },
+    "calls" : [ {
+      "asked" : "existsByTitle(\"Emma\")",
+      "answered" : "false"
+    }, {
+      "asked" : "save(Emma)",
+      "answered" : "nothing"
+    }, {
+      "asked" : "count()",
+      "answered" : "0"
+    } ]
+  }, {
+    "test" : "asks",
+    "result" : {
+      "test" : "savesANewTitle",
+      "failure" : ""
+    },
+    "calls" : [ {
+      "asked" : "existsByTitle(\"Emma\")",
+      "answered" : "false"
+    }, {
+      "asked" : "save(Emma)",
+      "answered" : "nothing"
+    } ]
+  }, {
+    "test" : "told",
+    "result" : {
+      "test" : "refusesATitleItHas",
+      "failure" : ""
+    },
+    "calls" : [ {
+      "asked" : "existsByTitle(\"Emma\")",
+      "answered" : "true"
+    } ]
+  } ],
+  "service" : "@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    public BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    public boolean add(String title) {\n        if (books.existsByTitle(title)) {\n            return false;\n        }\n        books.save(new Book(title));\n        return true;\n    }\n\n    public long count() {\n        return books.count();\n    }\n}",
+  "repository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    boolean existsByTitle(String title);\n}",
+  "counts" : "class BookServiceTest {\n\n    private final BookRepository books = mock(BookRepository.class);\n    private final BookService service = new BookService(books);\n\n    @Test\n    void keepsTheBook() {\n        service.add(\"Emma\");\n\n        assertThat(service.count()).isEqualTo(1);\n    }\n}",
+  "asks" : "class BookServiceTest {\n\n    private final BookRepository books = mock(BookRepository.class);\n    private final BookService service = new BookService(books);\n\n    @Test\n    void savesANewTitle() {\n        service.add(\"Emma\");\n\n        verify(books).save(any(Book.class));\n    }\n}",
+  "told" : "class BookServiceTest {\n\n    private final BookRepository books = mock(BookRepository.class);\n    private final BookService service = new BookService(books);\n\n    @Test\n    void refusesATitleItHas() {\n        when(books.existsByTitle(\"Emma\")).thenReturn(true);\n\n        assertThat(service.add(\"Emma\")).isFalse();\n        verify(books, never()).save(any(Book.class));\n    }\n}",
+  "solutionMember" : "@Entity\npublic class Member {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String email;\n\n    protected Member() {}\n\n    public Member(String email) {\n        this.email = email;\n    }\n}",
+  "solutionService" : "@Service\npublic class MemberService {\n\n    private final MemberRepository members;\n\n    public MemberService(MemberRepository members) {\n        this.members = members;\n    }\n\n    public boolean join(String email) {\n        if (members.existsByEmail(email)) {\n            return false;\n        }\n        members.save(new Member(email));\n        return true;\n    }\n}",
+  "solutionRepository" : "public interface MemberRepository extends JpaRepository<Member, Long> {\n\n    boolean existsByEmail(String email);\n}",
+  "solutionTest" : "class MemberServiceTest {\n\n    private final MemberRepository members = mock(MemberRepository.class);\n    private final MemberService service = new MemberService(members);\n\n    @Test\n    void refusesAnEmailThatJoined() {\n        when(members.existsByEmail(\"ana@example.org\")).thenReturn(true);\n\n        assertThat(service.join(\"ana@example.org\")).isFalse();\n        verify(members, never()).save(any(Member.class));\n    }\n}"
+}

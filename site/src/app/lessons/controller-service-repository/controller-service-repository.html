@@ -1,0 +1,144 @@
+<app-experiment
+  question="BookService has @Service above it. What does Spring do for it that it would not do with @Component?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Your controller has been doing everything. Now it keeps the web part only. The work of the
+      library, here trimming the spaces off a new title, moves to a class of its own,
+      <b>BookService</b>. A class with that job is called a <b>service</b>.
+    </p>
+    <p>
+      So a request goes through three <b>layers</b>: the controller asks the service, and the
+      service asks the repository. Above the new class stands <code>&#64;Service</code>, which you
+      have not met.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="sent">
+      <code>POST /books</code>
+      {{ ' ' }}
+      <code>{{ recording.sent }}</code>
+    </p>
+    <ol class="layers" aria-label="The three layers">
+      @for (layer of layers(); track layer.name) {
+        <li [class.chosen]="layer.chosen">
+          <p class="above" [class.none]="layer.above === 'no annotation'">
+            <code>{{ layer.above }}</code>
+          </p>
+          <h3>{{ layer.name }}</h3>
+          <p>{{ layer.job }}</p>
+        </li>
+      }
+    </ol>
+    <section
+      class="response"
+      aria-label="The response"
+      [attr.data-state]="result() ? (result()!.started ? 'ok' : 'failed') : null"
+    >
+      <output>
+        @if (result(); as result) {
+          @if (result.started) {
+            {{ result.status }} {{ result.body }}
+          } @else {
+            Did not start: {{ result.problem }}
+          }
+        } @else {
+          ?
+        }
+      </output>
+    </section>
+
+    @if (answered()) {
+      <app-setting legend="Above BookService" name="above" [options]="options" [(value)]="above" />
+    }
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ recording.springBoot }}, one application for each
+      choice. <code>&#64;Service</code> in the diagram is the only annotation that changes.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: nothing more.
+        } @else {
+          Not quite: it does nothing more.
+        }
+      </h2>
+      <p>
+        <code>&#64;Service</code> is <code>&#64;Component</code> under another name. Both say “make
+        a bean of this class”, and with either one the same request got the same answer.
+      </p>
+      <p>
+        The name is for people: it says what the class is for. Without any annotation there is no
+        bean, the controller cannot get one, and the program does not start. Try it.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The three layers. The service is the one chosen above. Notice what it does not mention: no
+    address, no JSON, no status.
+  </p>
+  <app-code-sample [code]="recording.controller" mark="books.add(newBook.title())" />
+  <app-code-sample [code]="service()" [mark]="above() === 'nothing' ? '' : above()" />
+  <app-code-sample [code]="recording.repository" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Why three classes?</h3>
+    <p>
+      Each has one reason to change, as in <i>One class, one job</i>. A new address touches the
+      controller. A new rule of the library touches the service. A new question for the database
+      touches the repository.
+    </p>
+  </section>
+  <section>
+    <h3>No annotation on the repository</h3>
+    <p>
+      <code>BookRepository</code> has nothing above it and is still a bean: Spring Data looks for
+      interfaces that extend <code>JpaRepository</code> and makes one for each.
+    </p>
+  </section>
+  <section>
+    <h3>Spring does not guard the layers</h3>
+    <p>
+      In the last topic your controller asked the repository itself, and that worked. Layers are a
+      habit that keeps a growing program readable. For a tiny one, a service that only passes calls
+      on adds little.
+    </p>
+  </section>
+  <section>
+    <h3>The arrows point one way</h3>
+    <p>
+      The controller knows the service, and the service knows the repository. Nothing below knows
+      who called it, so the same service can serve a second controller.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give members a service. <code>MemberController</code> asks
+      <code>MemberService</code>, and only the service asks <code>MemberRepository</code>. Let the
+      service trim the spaces off a new name.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Sending a member named <code>" Ana "</code> answers with <code>"Ana"</code>, and
+    <code>MemberController</code> no longer mentions the repository.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionService" mark="name.strip()" />
+    <app-code-sample [code]="recording.solutionController" mark="MemberService members" />
+  </ng-container>
+</app-build-it>

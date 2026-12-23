@@ -1,0 +1,33 @@
+.start {
+  display: grid;
+  gap: 8px;
+}
+
+.start h3 {
+  font-size: 1rem;
+}
+
+.start p {
+  overflow-wrap: anywhere;
+}
+
+/* The line across the diagram where the program ends and starts again. */
+.stop {
+  margin: 18px 0;
+  padding: 10px 0;
+  border-block: 3px dashed var(--line);
+  font-weight: 700;
+  text-align: center;
+}
+
+.reply output {
+  margin-left: 6px;
+  font-weight: 700;
+}
+
+.sql {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 0.85rem;
+}

@@ -1,0 +1,30 @@
+{
+  "springBoot" : "4.2.0",
+  "sent" : "{\"title\":\"  Dune  \"}",
+  "runs" : [ {
+    "above" : "@Service",
+    "started" : true,
+    "problem" : "",
+    "status" : 200,
+    "body" : "{\"title\":\"Dune\",\"id\":1}"
+  }, {
+    "above" : "@Component",
+    "started" : true,
+    "problem" : "",
+    "status" : 200,
+    "body" : "{\"title\":\"Dune\",\"id\":1}"
+  }, {
+    "above" : "nothing",
+    "started" : false,
+    "problem" : "No qualifying bean of type 'BookService' available",
+    "status" : 0,
+    "body" : ""
+  } ],
+  "controller" : "@RestController\npublic class BookController {\n\n    private final BookService books;\n\n    BookController(BookService books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        return books.add(newBook.title());\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> all() {\n        return books.all();\n    }\n}",
+  "service" : "@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    public Book add(String title) {\n        return books.save(new Book(title.strip()));\n    }\n\n    public List<Book> all() {\n        return books.findAll();\n    }\n}",
+  "component" : "@Component\npublic class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    public Book add(String title) {\n        return books.save(new Book(title.strip()));\n    }\n\n    public List<Book> all() {\n        return books.findAll();\n    }\n}",
+  "plain" : "public class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    public Book add(String title) {\n        return books.save(new Book(title.strip()));\n    }\n\n    public List<Book> all() {\n        return books.findAll();\n    }\n}",
+  "repository" : "public interface BookRepository extends JpaRepository<Book, Long> {}",
+  "solutionService" : "@Service\npublic class MemberService {\n\n    private final MemberRepository members;\n\n    MemberService(MemberRepository members) {\n        this.members = members;\n    }\n\n    public Member add(String name) {\n        return members.save(new Member(name.strip()));\n    }\n\n    public List<Member> all() {\n        return members.findAll();\n    }\n}",
+  "solutionController" : "@RestController\npublic class MemberController {\n\n    private final MemberService members;\n\n    MemberController(MemberService members) {\n        this.members = members;\n    }\n\n    @PostMapping(\"/members\")\n    Member add(@RequestBody NewMember newMember) {\n        return members.add(newMember.name());\n    }\n\n    @GetMapping(\"/members\")\n    List<Member> all() {\n        return members.all();\n    }\n}"
+}

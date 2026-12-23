@@ -1,0 +1,153 @@
+<app-experiment
+  question="Book has one constructor, Book(String title). You save Dune and ask GET /books/1, which calls findById. What does it answer?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      To get one row, a repository has <code>findById</code>. It gives back an
+      <code>Optional</code>: the book, or nothing. <code>ResponseEntity.of</code> turns that into
+      200 or 404, as in <i>It is not there</i>.
+    </p>
+    <p>
+      Your <code>Book</code> is like any Java class you have written: its constructor takes a title.
+      The last lesson’s <code>Book</code> had a second, empty constructor. This one does not.
+      <code>POST /books</code> saves Dune and answers 200.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="row" aria-label="The row">
+      <p class="label">Saved in the database</p>
+      <app-db-table name="book" [columns]="columns" [rows]="rows" />
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="building" aria-label="From the row to a Book">
+      <p class="label">To give you the book, JPA has to build a Book object</p>
+      <ol>
+        @for (step of steps(); track step.name) {
+          <li [class.failed]="step.failed">
+            <span>{{ step.name }}</span>
+            {{ ' ' }}
+            <b>{{ step.result }}</b>
+          </li>
+        }
+      </ol>
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="response" aria-label="The response" [attr.data-status]="response()?.status">
+      <p>
+        <code>GET {{ path() }}</code>
+      </p>
+      <p>
+        Status <output>{{ response()?.status ?? '?' }}</output>
+      </p>
+      @if (response()?.body; as body) {
+        <p class="body">{{ body }}</p>
+      }
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="The constructors of Book"
+        name="book"
+        [options]="constructors"
+        [(value)]="book"
+      />
+      <app-setting legend="The request" name="path" [options]="paths" [(value)]="path" />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}, one application for
+      each Book. The body of the 500, which holds the time of the request, is left out.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 500.
+        } @else {
+          Not quite: it is 500.
+        }
+      </h2>
+      <p>
+        Saving only <b>reads</b> your object. Finding has to <b>make</b> one from a row. JPA first
+        makes an empty object, then fills in its fields, and for that it needs a constructor with no
+        parameters. Your class has none.
+      </p>
+      <p>
+        When you write no constructor, Java gives you the empty one. When you write your own, it is
+        gone: an entity then needs both. Add it, and ask again.
+      </p>
+      <p>
+        And <code>GET /books/99</code> answered a calm 404: with no row, there was nothing to build.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The class chosen above, then the controller and the repository, which are the same in both.
+    <code>findById</code> comes with <code>JpaRepository</code>: you do not write it.
+  </p>
+  <app-code-sample
+    [code]="bookCode()"
+    [mark]="book() === 'both' ? 'protected Book() {}' : 'public Book(String title)'"
+  />
+  <app-code-sample [code]="recording.controller" mark="books.findById(id)" />
+  <app-code-sample [code]="recording.repository" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A quiet warning</h3>
+    <p>
+      The application started without the empty constructor. One ordinary line of the startup log
+      said <code>No default (no-argument) constructor</code> for <code>Book</code>, among all the
+      others. The failure came with the first book that had to be built.
+    </p>
+  </section>
+  <section>
+    <h3>Why <code>protected</code>?</h3>
+    <p>
+      The empty constructor is there for JPA. Marked <code>protected</code>, it is not an invitation
+      to the rest of your program, which should still give every book a title.
+    </p>
+  </section>
+  <section>
+    <h3>Why is Book not a record?</h3>
+    <p>
+      Your other data classes are records, and a record cannot be changed after it is made. The
+      database chooses the id after your object exists, and JPA has to write it into the object.
+      Saving a record entity failed for that reason.
+    </p>
+  </section>
+  <section>
+    <h3>Test what you read</h3>
+    <p>
+      Saving worked and a missing book was 404. Only asking for a book that was there showed the
+      mistake. Try every new endpoint with data it should find.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>GET /members/&#123;id&#125;</code> answer one member, or 404 when
+      nobody has that number. Keep both constructors in <code>Member</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After sending Ana with <code>POST /members</code>, <code>localhost:8080/members/1</code> shows
+    her, and <code>curl -i http://localhost:8080/members/9</code> prints 404.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionMember" mark="protected Member() {}" />
+    <app-code-sample [code]="recording.solutionController" mark="members.findById(id)" />
+    <p>NewMember and MemberRepository stay as they were.</p>
+  </ng-container>
+</app-build-it>

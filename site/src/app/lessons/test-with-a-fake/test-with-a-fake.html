@@ -1,0 +1,129 @@
+<app-experiment
+  question="In your test the repository is a mock, and you tell it nothing. The service adds Emma, then the test asks service.count(). What number does it get?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <code>BookService.add</code> asks the repository whether the title is there, then saves the
+      book. <code>count</code> asks the repository how many there are.
+    </p>
+    <p>
+      To test the service on its own, with no database, your test gives it a stand-in:
+      <code>mock(BookRepository.class)</code>. A <b>mock</b> is a fake object that has the methods
+      of the class and nothing behind them. A library called <b>Mockito</b> makes it.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">What the service asked, and what the mock said</p>
+    <ol class="talk">
+      @for (call of calls(); track call.asked) {
+        <li>
+          <code>{{ call.asked }}</code>
+          {{ ' ' }}
+          <b>{{ call.answered }}</b>
+        </li>
+      }
+    </ol>
+
+    <app-test-run [results]="results()" [ran]="answered() !== null" />
+
+    @if (answered()) {
+      <app-setting legend="Your test" name="test" [options]="versions" [(value)]="version" />
+    }
+    <p class="note">
+      Recorded from real runs of JUnit and the Mockito that comes with Spring Boot
+      {{ recording.springBoot }}. No application was started for these tests.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: 0.
+        } @else {
+          Not quite: it is 0.
+        }
+      </h2>
+      <p>
+        A mock remembers nothing. <code>save</code> was called and kept no book, and
+        <code>count()</code> gave what a mock gives for a number nobody told it. So this test fails,
+        although your program is right: with the real repository the same service counted 1.
+      </p>
+      <p>
+        With a mock, test what your service <b>decides</b>. Check what it asked for, or tell the
+        mock what to answer and see what the service does. Try both.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The test chosen above, and the service it tests. <code>verify</code> checks that a method of the
+    mock was called; <code>when … thenReturn</code> tells the mock what to answer.
+  </p>
+  <figure>
+    <figcaption>src/test/java, BookServiceTest.java</figcaption>
+    <app-code-sample [code]="testClass()" [mark]="marks[version()]" />
+  </figure>
+  <figure>
+    <figcaption>src/main/java, BookService.java</figcaption>
+    <app-code-sample [code]="recording.service" mark="books.existsByTitle(title)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What an untold mock says</h3>
+    <p>
+      <code>false</code> for a yes or no, 0 for a number, an empty list, an empty
+      <code>Optional</code>. None of it comes from your data.
+    </p>
+  </section>
+  <section>
+    <h3>A mock reads no method names</h3>
+    <p>
+      Misspell a query as <code>existsByTitel</code> and a test with a mock still passes, while the
+      program does not start. Keep a test with <code>&#64;SpringBootTest</code> beside it, which
+      starts the real thing.
+    </p>
+  </section>
+  <section>
+    <h3>Why a mock at all?</h3>
+    <p>
+      It needs no application and no database, so the test is quick, and you can make it say
+      anything, also what would be hard to arrange for real.
+    </p>
+  </section>
+  <section>
+    <h3>Constructor injection pays off</h3>
+    <p>
+      <code>new BookService(books)</code> hands the service whatever you choose, as in
+      <i>Why not just use new?</i> Spring passes the real repository; your test passes the mock.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>MemberService.join(email)</code> refuse an email that already
+      joined, and test that rule with a mock of <code>MemberRepository</code>: tell it the email is
+      there, and check that nothing was saved.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>./mvnw test</code> ends with <code>BUILD SUCCESS</code> and counts your test among those
+    it ran.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionMember" />
+    <app-code-sample [code]="recording.solutionRepository" />
+    <app-code-sample [code]="recording.solutionService" mark="members.existsByEmail(email)" />
+    <app-code-sample [code]="recording.solutionTest" mark="never()" />
+  </ng-container>
+</app-build-it>

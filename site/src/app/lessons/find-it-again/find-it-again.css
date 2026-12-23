@@ -1,0 +1,72 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+/* The two things JPA does, in order. */
+.building ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.building li {
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.building b {
+  display: block;
+}
+
+/* The words say it failed; the colour only draws the eye. */
+.building li.failed {
+  border-color: var(--two);
+  animation: rise 0.45s var(--ease);
+}
+
+.response {
+  min-height: 90px;
+  padding: 10px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.response[data-status='200'] {
+  border-color: var(--three);
+}
+
+.response[data-status='500'] {
+  border-color: var(--two);
+}
+
+.response output {
+  margin-left: 6px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--fog);
+  font:
+    0.85rem/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}

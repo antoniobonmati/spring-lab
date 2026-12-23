@@ -1,0 +1,140 @@
+<app-experiment
+  question="The table holds Emma, book 1. Your method for PUT /books/1 calls books.save(new Book(title)) with “Emma, revised”. What is in the table afterwards?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>PUT</b> is the method that asks to replace something, and <code>&#64;PutMapping</code> is
+      <code>&#64;GetMapping</code> for it. A client sends PUT to <code>/books/1</code> to give book
+      1 a new title.
+    </p>
+    <p>
+      You know <code>save</code>: it put your books in the table. Your method makes a
+      <code>Book</code> with the new title and saves it.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="before" aria-label="Before">
+      <app-db-table name="book" [columns]="columns" [rows]="before" />
+    </section>
+    <ol class="requests" aria-label="The requests">
+      @for (item of requests(); track item.request) {
+        <li>
+          <code>{{ item.request }}</code>
+          {{ ' ' }}
+          <b>{{ item.status }}</b>
+        </li>
+      }
+    </ol>
+    <section class="after" aria-label="After">
+      <app-db-table name="book" [columns]="columns" [rows]="after()" />
+    </section>
+
+    @if (answered()) {
+      <app-setting legend="Your method saves" name="saves" [options]="saving" [(value)]="saves" />
+      <app-setting
+        legend="Then the client sends"
+        name="next"
+        [options]="following"
+        [(value)]="followUp"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}, one application for
+      each method.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: two books.
+        } @else {
+          Not quite: it holds two books.
+        }
+      </h2>
+      <p>
+        <code>save</code> does not look at the address. It looks at the <b>id</b> of the object you
+        give it. A new <code>Book</code> has none, so <code>save</code> adds a row, and the database
+        gives it the next number. The 1 in the path was never used.
+      </p>
+      <p>
+        To change a row, find the book first, change it, and save that one. Choose
+        <b>The book it found</b>. Then delete a book that is not there.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The controller chosen above, and the entity, which now has <code>setTitle</code>.
+    <code>deleteById</code> removes the row with that id.
+  </p>
+  <app-code-sample
+    [code]="controller()"
+    [mark]="
+      saves() === 'new' ? 'books.save(new Book(change.title()))' : 'book.setTitle(change.title())'
+    "
+  />
+  <app-code-sample [code]="recording.book" mark="public void setTitle(String title)" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>One word, two things</h3>
+    <p>
+      <code>save</code> adds a row for an object with no id, and changes the row of an object that
+      has one. What the database was told for the change: “in the book table, set the title of the
+      row with this id”.
+    </p>
+    <p class="sql">
+      <code>{{ recording.update }}</code>
+    </p>
+  </section>
+  <section>
+    <h3>Deleting nothing is not an error</h3>
+    <p>
+      <code>deleteById(99)</code> did nothing and said nothing, so the client got the same 204 as
+      for a book that was there. To answer 404, ask first with <code>existsById</code>.
+    </p>
+    <p class="sql">
+      <code>{{ recording.delete }}</code>
+    </p>
+  </section>
+  <section>
+    <h3>A book that is not there</h3>
+    <p>
+      The method that looks for the book first answered 404 to <code>PUT /books/99</code>:
+      <code>orElseThrow</code> takes the book out of the <code>Optional</code>, or throws what you
+      give it.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>PUT /members/&#123;id&#125;</code> rename a member and
+      <code>DELETE /members/&#123;id&#125;</code> remove one, with 204. Both answer 404 when nobody
+      has that number.
+    </p>
+    <p>
+      <code>curl -i -X PUT -H "Content-Type: application/json" -d "&#64;ana.json"</code>
+      sends a PUT, with the new name in <code>ana.json</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    A PUT to <code>/members/1</code> changes the name you see at <code>/members</code>. A second
+    <code>curl -i -X DELETE http://localhost:8080/members/1</code>
+    prints 404.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solution" mark="members.existsById(id)" />
+    <p><code>Member</code> also needs a <code>setName</code> method, like <code>setTitle</code>.</p>
+  </ng-container>
+</app-build-it>

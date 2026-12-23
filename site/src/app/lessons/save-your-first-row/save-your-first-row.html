@@ -1,0 +1,172 @@
+<app-experiment
+  question="You save Dune in a database, stop the program and start it again. What does GET /books answer?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Until now your books lived in a list inside the program. This time your POST method saves them
+      in a <b>database</b>: a program whose job is to keep data. This one is <b>H2</b>, a small
+      database that runs inside your application.
+    </p>
+    <p>
+      A database keeps data in <b>tables</b>. Every <b>row</b> of the table <code>book</code> is one
+      book. You add H2 and one starter to the project, and you set nothing else up.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="start first" aria-label="The first start">
+      <h3>First start: you save a book</h3>
+      <p>
+        <code>POST /books</code>
+        {{ ' ' }}
+        <code>{{ recording.sent }}</code>
+      </p>
+      <app-db-table name="book" [columns]="columns" [rows]="saved" />
+    </section>
+    <p class="stop">The program stops. You start it again.</p>
+    <section class="start second" aria-label="The second start">
+      <h3>Second start: you ask for the books</h3>
+      <app-db-table name="book" [columns]="columns" [rows]="left()" />
+      <p class="reply">
+        <code>GET /books</code> answers <output>{{ after() ?? '?' }}</output>
+      </p>
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="Where the database keeps its tables"
+        name="database"
+        [options]="databases"
+        [(value)]="database"
+      />
+    }
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ recording.springBoot }}: each database was started
+      twice.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: an empty list.
+        } @else {
+          Not quite: it is an empty list.
+        }
+      </h2>
+      <p>
+        The database ran inside your program and kept its table in the program’s memory. When the
+        program stopped, the table went with it. At the next start Spring Boot made a new one, with
+        no rows, and no error told you.
+      </p>
+      <p>
+        A database does not keep data by itself. What matters is where it puts its tables. Choose
+        <b>In a file</b>.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    An <b>entity</b> is a class whose objects are saved as rows, one object in one row. You mark it
+    with <code>&#64;Entity</code>. Its <code>&#64;Id</code> field, the <b>id</b>, tells one row from
+    another, and <code>&#64;GeneratedValue</code> lets the database choose the number.
+  </p>
+  <p intro>
+    A <b>repository</b> is the object you ask to save and to find. You write only an interface:
+    <code>JpaRepository&lt;Book, Long&gt;</code> means “a repository of books, whose ids are of type
+    Long”. This part of Spring is called Spring Data JPA.
+  </p>
+  @if (database() === 'file') {
+    <figure>
+      <figcaption>application.properties, for the database in a file</figcaption>
+      <app-code-sample [code]="recording.fileSettings" />
+    </figure>
+  }
+  <app-code-sample [code]="recording.book" mark="@Entity" />
+  <app-code-sample [code]="recording.repository" mark="extends JpaRepository<Book, Long>" />
+  <app-code-sample [code]="recording.controller" mark="books.save(new Book(newBook.title()))" />
+  <app-code-sample [code]="recording.newBook" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What did your program say to the database?</h3>
+    <p>
+      Databases are spoken to in a language called <b>SQL</b>. You wrote none. To make the table,
+      this was sent: “make a table named book, with the columns id and title, and number the ids
+      yourself”.
+    </p>
+    <p class="sql">
+      <code>{{ recording.createTable }}</code>
+    </p>
+    <p>
+      And to save Dune: “add a row with this title; choose its id”. The <code>?</code> is “Dune”.
+    </p>
+    <p class="sql">
+      <code>{{ recording.insert }}</code>
+    </p>
+    <p>Add <code>spring.jpa.show-sql=true</code> to your settings to see each sentence printed.</p>
+  </section>
+  <section>
+    <h3>You wrote no class</h3>
+    <p>
+      There is only the interface <code>BookRepository</code>. While the application starts, Spring
+      makes an object that does what it says, and passes it to your controller. It can already
+      <code>save</code>, <code>findAll</code>, <code>findById</code> and more.
+    </p>
+  </section>
+  <section>
+    <h3>A file alone is not enough</h3>
+    <p>
+      With only the first of the two lines, saving a book answered 500: there was no table. Spring
+      Boot makes the tables by itself for a database in memory only.
+      <code>ddl-auto=update</code> asks for what is missing to be made.
+    </p>
+  </section>
+  <section>
+    <h3>For practice, not for real data</h3>
+    <p>
+      A real program usually talks to a database that runs on its own, and changes its tables with
+      scripts you write. Those are lessons of the next level.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, save library members too. Add the two dependencies below to
+      <code>pom.xml</code>. Write an entity <code>Member</code> with a name, a
+      <code>MemberRepository</code>, and a controller with <code>POST /members</code> and
+      <code>GET /members</code>.
+    </p>
+    <p>
+      Put <code>{{ '{' }}"name":"Ana"{{ '}' }}</code> in a file <code>ana.json</code> and send it
+      with
+      <code
+        >curl -H "Content-Type: application/json" -d "&#64;ana.json"
+        http://localhost:8080/members</code
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>localhost:8080/members</code> shows Ana with id 1. Stop the program, start it again, and
+    the list is empty.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>pom.xml, inside &lt;dependencies&gt;</figcaption>
+      <app-code-sample [code]="recording.dependencies" />
+    </figure>
+    <app-code-sample [code]="recording.solutionMember" mark="@Entity" />
+    <app-code-sample [code]="recording.solutionNewMember" />
+    <app-code-sample [code]="recording.solutionRepository" />
+    <app-code-sample [code]="recording.solutionController" mark="members.save" />
+  </ng-container>
+</app-build-it>

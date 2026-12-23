@@ -1,0 +1,144 @@
+<app-experiment
+  question="POST /books refuses a title the library has. That rule is written in BookController. Emma is there, and you send Emma and Dune to a second address, POST /imports. What is in the library?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      The library should not list a title twice. Your <code>POST /books</code> asks
+      <code>existsByTitle</code> first and answers <b>409 Conflict</b>, “this clashes with what is
+      already there”, when the title is taken. You tried it, and it works.
+    </p>
+    <p>
+      Later the library needs to add many titles at once. A new controller,
+      <code>ImportController</code>, takes a list and saves each one.
+    </p>
+  </div>
+
+  <div stage>
+    <ul class="doors" aria-label="The two addresses">
+      @for (door of doors(); track door.path) {
+        <li>
+          <code>POST {{ door.path }}</code>
+          {{ ' ' }}
+          <b>{{ door.does }}</b>
+        </li>
+      }
+    </ul>
+    @if (rule() === 'service') {
+      <p class="guard"><b>BookService asks: is it there?</b></p>
+    }
+    <p class="arrow" aria-hidden="true">↓</p>
+    <app-db-table name="book" [columns]="columns" [rows]="rows()" />
+    <p class="reply">
+      <code>POST /imports {{ list }}</code> answers
+      <output class="imported">{{ imported() }}</output>
+    </p>
+
+    @if (answered()) {
+      <app-setting
+        legend="The rule is written in"
+        name="rule"
+        [options]="options"
+        [(value)]="rule"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}, one application for
+      each place of the rule.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: Emma is there twice.
+        } @else {
+          Not quite: Emma is there twice.
+        }
+      </h2>
+      <p>
+        The rule belonged to one address, not to the library. The import saves through the
+        repository itself, and nothing on that way ever asks.
+      </p>
+      <p>Put the rule where every way in has to pass: in the service. Choose <b>BookService</b>.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    @if (rule() === 'service') {
+      The rule is in <code>BookService.add</code>. Both controllers call it, and neither can save a
+      book without it.
+    } @else {
+      Both controllers go to the repository. Only one of them asks first.
+    }
+  </p>
+  @if (rule() === 'service') {
+    <app-code-sample [code]="recording.service" mark="books.existsByTitle(title)" />
+    <app-code-sample [code]="recording.askingController" mark="books.add(newBook.title())" />
+    <app-code-sample [code]="recording.askingImport" mark="books.add(title)" />
+  } @else {
+    <app-code-sample
+      [code]="recording.ruleInController"
+      mark="books.existsByTitle(newBook.title())"
+    />
+    <app-code-sample [code]="recording.plainImport" mark="books.save(new Book(title))" />
+  }
+  <app-code-sample [code]="recording.repository" mark="existsByTitle" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The service says no, the controller says how</h3>
+    <p>
+      <code>add</code> only answers true or false. One controller turns false into 409; the other
+      counts what was added. The service knows nothing about status codes.
+    </p>
+  </section>
+  <section>
+    <h3>Which rules go where?</h3>
+    <p>
+      A rule about the request alone, such as <code>&#64;NotBlank</code>, stays on the record that
+      receives it. A rule that has to look at what the library already holds goes in the service.
+    </p>
+  </section>
+  <section>
+    <h3>“emma” is another title</h3>
+    <p>
+      With the rule in the service, sending <code>emma</code> after Emma still answered 201.
+      <i>Now build it</i> closes that.
+    </p>
+  </section>
+  <section>
+    <h3>Ask, then save</h3>
+    <p>
+      They are two steps. The database can also be told never to hold a title twice, whatever
+      arrives and when. That is a Consolidation lesson.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, move the rule into <code>BookService</code> and make it ignore capital
+      letters: after Emma, neither address may add <code>emma</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After sending Emma, sending <code>emma</code> to <code>/books</code> answers 409, and sending
+    <code>["EMMA"]</code> to <code>/imports</code> answers <code>{{ '{' }}"added":0{{ '}' }}</code
+    >.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionRepository" mark="existsByTitleIgnoreCase" />
+    <app-code-sample
+      [code]="recording.solutionService"
+      mark="books.existsByTitleIgnoreCase(title)"
+    />
+  </ng-container>
+</app-build-it>

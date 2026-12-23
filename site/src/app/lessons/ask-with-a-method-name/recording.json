@@ -1,0 +1,51 @@
+{
+  "springBoot" : "4.2.0",
+  "shelf" : [ "Dune", "Dune Messiah", "Emma" ],
+  "runs" : [ {
+    "method" : "findByTitle",
+    "started" : true,
+    "problem" : "",
+    "sql" : "select b1_0.id,b1_0.title from book b1_0 where b1_0.title=?",
+    "answers" : [ {
+      "asked" : "Dune",
+      "titles" : [ "Dune" ]
+    }, {
+      "asked" : "dune",
+      "titles" : [ ]
+    } ]
+  }, {
+    "method" : "findByTitleContaining",
+    "started" : true,
+    "problem" : "",
+    "sql" : "select b1_0.id,b1_0.title from book b1_0 where b1_0.title like ? escape '\\'",
+    "answers" : [ {
+      "asked" : "Dune",
+      "titles" : [ "Dune", "Dune Messiah" ]
+    }, {
+      "asked" : "dune",
+      "titles" : [ ]
+    } ]
+  }, {
+    "method" : "findByTitel",
+    "started" : false,
+    "problem" : "No property 'titel' found for type 'Book'; Did you mean 'title'",
+    "sql" : "",
+    "answers" : [ ]
+  } ],
+  "code" : {
+    "findByTitle" : {
+      "repository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    List<Book> findByTitle(String title);\n}",
+      "controller" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        return books.save(new Book(newBook.title()));\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> withTitle(@RequestParam String title) {\n        return books.findByTitle(title);\n    }\n}"
+    },
+    "findByTitleContaining" : {
+      "repository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    List<Book> findByTitleContaining(String title);\n}",
+      "controller" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        return books.save(new Book(newBook.title()));\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> withTitle(@RequestParam String title) {\n        return books.findByTitleContaining(title);\n    }\n}"
+    },
+    "findByTitel" : {
+      "repository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    List<Book> findByTitel(String title);\n}",
+      "controller" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        return books.save(new Book(newBook.title()));\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> withTitle(@RequestParam String title) {\n        return books.findByTitel(title);\n    }\n}"
+    }
+  },
+  "solutionRepository" : "public interface MemberRepository extends JpaRepository<Member, Long> {\n\n    List<Member> findByNameStartingWith(String start);\n}",
+  "solutionController" : "@RestController\npublic class MemberController {\n\n    private final MemberRepository members;\n\n    MemberController(MemberRepository members) {\n        this.members = members;\n    }\n\n    @PostMapping(\"/members\")\n    Member add(@RequestBody NewMember newMember) {\n        return members.save(new Member(newMember.name()));\n    }\n\n    @GetMapping(\"/members\")\n    List<Member> startingWith(@RequestParam String start) {\n        return members.findByNameStartingWith(start);\n    }\n}"
+}

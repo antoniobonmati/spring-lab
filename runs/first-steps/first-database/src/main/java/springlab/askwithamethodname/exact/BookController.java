@@ -1,0 +1,28 @@
+package springlab.askwithamethodname.exact;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class BookController {
+
+    private final BookRepository books;
+
+    BookController(BookRepository books) {
+        this.books = books;
+    }
+
+    @PostMapping("/books")
+    Book add(@RequestBody NewBook newBook) {
+        return books.save(new Book(newBook.title()));
+    }
+
+    @GetMapping("/books")
+    List<Book> withTitle(@RequestParam String title) {
+        return books.findByTitle(title);
+    }
+}

@@ -1,0 +1,31 @@
+/* What the client sends between the two tables. */
+.requests {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requests li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+}
+
+.requests b {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sql {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 0.85rem;
+}

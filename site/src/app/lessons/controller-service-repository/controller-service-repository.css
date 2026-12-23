@@ -1,0 +1,76 @@
+.sent {
+  overflow-wrap: anywhere;
+}
+
+/* The request goes down the three layers; the arrows say which one asks which. */
+.layers {
+  display: grid;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layers li {
+  padding: 10px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.layers li + li {
+  margin-top: 34px;
+  position: relative;
+}
+
+.layers li + li::before {
+  content: '↓ asks';
+  position: absolute;
+  inset: -34px 0 auto;
+  color: var(--soft);
+  font-size: 0.85rem;
+  line-height: 30px;
+}
+
+.layers li.chosen {
+  background: var(--fog);
+  outline: 3px solid var(--one);
+  outline-offset: 2px;
+}
+
+.layers h3 {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.above {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.above.none {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.layers li > p:last-child {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.response {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.response[data-state='ok'] {
+  border-color: var(--three);
+}
+
+.response[data-state='failed'] {
+  border-color: var(--two);
+}
