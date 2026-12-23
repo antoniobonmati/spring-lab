@@ -1,0 +1,130 @@
+<app-experiment
+  question="Your test sends DELETE /books/1 as Ben, who is no admin, and expects 403. It passes. Then somebody deletes the line that lets only admins delete. What does the test say now?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Rules about who may do what break quietly: the application works, only too generously. So you
+      test them. Spring Security’s test support can sign a made-up user in for one test, with
+      <code>&#64;WithMockUser</code>.
+    </p>
+    <p>Here Ben is a plain user, and only an <b>admin</b> may delete a book.</p>
+  </div>
+
+  <div stage>
+    <p class="label">How far Ben’s request got</p>
+    <table class="gates">
+      <thead>
+        <tr>
+          <th scope="col">On the way</th>
+          <th scope="col">{{ answered() ? 'first test' : 'your test' }}</th>
+          @if (answered()) {
+            <th scope="col">second test</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of gates(); track row.gate) {
+          <tr>
+            <th scope="row">{{ row.gate }}</th>
+            @for (cell of row.cells; track $index) {
+              <td [attr.data-stop]="cell.endsWith('403') || null">{{ cell }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <app-test-run [results]="results()" [ran]="answered() !== null" />
+
+    @if (answered()) {
+      <app-setting legend="The rules" name="rules" [options]="ruleSets" [(value)]="rules" />
+    }
+    <p class="note">
+      Recorded from real runs of JUnit, Spring Boot {{ recording.springBoot }} and Spring Security.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Put the line back, and compare.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>src/test/java, DeleteBookTest.java</figcaption>
+    <app-code-sample [code]="recording.test" mark=".with(csrf())" />
+  </figure>
+  <figure>
+    <figcaption>src/main/java, SecurityRules.java</figcaption>
+    <app-code-sample
+      [code]="ruleClass()"
+      [mark]="
+        rules() === 'kept'
+          ? '.requestMatchers(HttpMethod.DELETE, &quot;/books/*&quot;).hasRole(&quot;ADMIN&quot;)'
+          : '.anyRequest().authenticated()'
+      "
+    />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Nobody has to exist</h3>
+    <p>
+      <code>&#64;WithMockUser</code> puts a user in place without a password and without looking in
+      your accounts. It tests your rules, not your sign in.
+    </p>
+  </section>
+
+  <section>
+    <h3>A web slice leaves your rules out</h3>
+    <p>
+      <code>&#64;WebMvcTest</code> does not load a configuration class such as this one. Spring
+      Boot’s own rules apply instead, and Ben may delete. Add
+      <code>&#64;Import(SecurityRules.class)</code> to the test.
+    </p>
+  </section>
+
+  <section>
+    <h3>Real programs meet the token too</h3>
+    <p>
+      A program that sends an admin’s name and password with its <code>DELETE</code>, but no token,
+      gets 401: the token is checked first. How CSRF works, and when to turn the check off, belongs
+      to Deep knowledge.
+    </p>
+  </section>
+
+  <section>
+    <h3>Test who must get in</h3>
+    <p>
+      A rule that refuses everybody passes every “Ben gets 403”. Test three callers: nobody, a user
+      and an admin.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let only an admin delete a book, and test three callers with
+      <code>.with(csrf())</code>: nobody gets 401, a user 403, an admin 204.
+    </p>
+    <p>
+      Add <code>spring-boot-starter-security-test</code>; <code>csrf()</code> is a static method of
+      <code>SecurityMockMvcRequestPostProcessors</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>./mvnw test</code> passes all three, and fails when you delete the admin line.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionTest" mark="with(csrf())" />
+  </ng-container>
+</app-build-it>

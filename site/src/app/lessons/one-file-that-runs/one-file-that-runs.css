@@ -1,0 +1,76 @@
+/* Where the application finds its pieces: folders on disk, or one closed box. */
+.place {
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+}
+
+.place.jar {
+  border: 3px solid var(--control);
+}
+
+.place h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.place ul {
+  display: grid;
+  gap: 6px;
+}
+
+.place li {
+  display: grid;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.place li span {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+/* The file the request needs. */
+.place li[data-terms] {
+  border-color: var(--one);
+  background: var(--fog);
+}
+
+.reply {
+  padding: 10px 14px;
+  border: 2px solid var(--control);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.reply b {
+  font-size: 1.5rem;
+}
+
+.reply[data-status] {
+  animation: rise 0.45s var(--ease);
+}
+
+.reply[data-status='200'] {
+  border-color: var(--three);
+}
+
+.reply[data-status='500'] {
+  border-color: var(--two);
+}
+
+.reply[data-status='500'] b {
+  color: var(--two);
+}
+
+.body {
+  font:
+    0.85rem/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}

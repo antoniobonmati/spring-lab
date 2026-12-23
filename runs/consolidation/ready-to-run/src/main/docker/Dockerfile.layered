@@ -1,0 +1,14 @@
+# Takes the jar apart, so each part gets a layer of its own.
+FROM eclipse-temurin:25.0.1_8-jre-alpine AS parts
+WORKDIR /parts
+COPY target/*.jar shop.jar
+RUN java -Djarmode=tools -jar shop.jar extract --layers --destination out
+
+FROM eclipse-temurin:25.0.1_8-jre-alpine
+WORKDIR /app
+COPY --from=parts /parts/out/dependencies/ ./
+COPY --from=parts /parts/out/spring-boot-loader/ ./
+COPY --from=parts /parts/out/snapshot-dependencies/ ./
+COPY --from=parts /parts/out/application/ ./
+USER 1000
+ENTRYPOINT ["java", "-jar", "shop.jar"]

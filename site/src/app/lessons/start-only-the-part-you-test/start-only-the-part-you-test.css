@@ -1,0 +1,59 @@
+/* The parts of the application: solid when the test started them, dashed when it did not. */
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.parts {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.parts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.who {
+  min-width: 0;
+}
+
+.who small {
+  color: var(--soft);
+}
+
+/* The word says it; the border only draws the eye. */
+.parts li[data-state='started'] {
+  border-color: var(--three);
+}
+
+.parts li[data-state='stand-in'] {
+  border-style: double;
+  border-width: 5px;
+  border-color: var(--one);
+}
+
+.parts li[data-state='missing'] {
+  border-color: var(--two);
+  animation: rise 0.45s var(--ease);
+}
+
+.parts li[data-state='missing'] b {
+  color: var(--two);
+}
+
+.parts li[data-state='not started'] {
+  border-style: dashed;
+  border-color: var(--line);
+  color: var(--soft);
+}

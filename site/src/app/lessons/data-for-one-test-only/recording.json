@@ -1,0 +1,131 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "nothing" : {
+      "addingFirst" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ "Emma" ]
+      },
+      "countingSecond" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : "expected: 0L\n but was: 1L"
+        },
+        "rows" : [ "Emma" ]
+      },
+      "countingFirst" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      },
+      "addingSecond" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ "Emma" ]
+      }
+    },
+    "rolledBack" : {
+      "addingFirst" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      },
+      "countingSecond" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      },
+      "countingFirst" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      },
+      "addingSecond" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      }
+    },
+    "request" : {
+      "addingFirst" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ "Emma" ]
+      },
+      "countingSecond" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : "expected: 0L\n but was: 1L"
+        },
+        "rows" : [ "Emma" ]
+      },
+      "countingFirst" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      },
+      "addingSecond" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ "Emma" ]
+      }
+    },
+    "deleted" : {
+      "addingFirst" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ "Emma" ]
+      },
+      "countingSecond" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      },
+      "countingFirst" : {
+        "result" : {
+          "test" : "startsEmpty",
+          "failure" : ""
+        },
+        "rows" : [ ]
+      },
+      "addingSecond" : {
+        "result" : {
+          "test" : "addsABook",
+          "failure" : ""
+        },
+        "rows" : [ "Emma" ]
+      }
+    }
+  },
+  "nothingTest" : "@SpringBootTest(webEnvironment = RANDOM_PORT,\n        properties = \"server.address=127.0.0.1\")\nclass LibraryTest {\n\n    @Autowired\n    BookRepository books;\n\n    @LocalServerPort\n    int port;\n\n    @Test\n    void addsABook() {\n        RestClient.create(\"http://127.0.0.1:\" + port)\n                .post().uri(\"/books\").body(\"Emma\")\n                .retrieve().toBodilessEntity();\n        assertThat(books.count()).isEqualTo(1);\n    }\n\n    @Test\n    void startsEmpty() {\n        assertThat(books.count()).isZero();\n    }\n}",
+  "rolledBackTest" : "@SpringBootTest\n@Transactional\nclass LibraryTest {\n\n    @Autowired\n    BookRepository books;\n\n    @Test\n    void addsABook() {\n        books.save(new Book(\"Emma\"));\n        assertThat(books.count()).isEqualTo(1);\n    }\n\n    @Test\n    void startsEmpty() {\n        assertThat(books.count()).isZero();\n    }\n}",
+  "requestTest" : "@SpringBootTest(webEnvironment = RANDOM_PORT,\n        properties = \"server.address=127.0.0.1\")\n@Transactional\nclass LibraryTest {\n\n    @Autowired\n    BookRepository books;\n\n    @LocalServerPort\n    int port;\n\n    @Test\n    void addsABook() {\n        RestClient.create(\"http://127.0.0.1:\" + port)\n                .post().uri(\"/books\").body(\"Emma\")\n                .retrieve().toBodilessEntity();\n        assertThat(books.count()).isEqualTo(1);\n    }\n\n    @Test\n    void startsEmpty() {\n        assertThat(books.count()).isZero();\n    }\n}",
+  "deletedTest" : "@SpringBootTest(webEnvironment = RANDOM_PORT,\n        properties = \"server.address=127.0.0.1\")\nclass LibraryTest {\n\n    @Autowired\n    BookRepository books;\n\n    @LocalServerPort\n    int port;\n\n    @BeforeEach\n    void emptyTheTable() {\n        books.deleteAll();\n    }\n\n    @Test\n    void addsABook() {\n        RestClient.create(\"http://127.0.0.1:\" + port)\n                .post().uri(\"/books\").body(\"Emma\")\n                .retrieve().toBodilessEntity();\n        assertThat(books.count()).isEqualTo(1);\n    }\n\n    @Test\n    void startsEmpty() {\n        assertThat(books.count()).isZero();\n    }\n}",
+  "controller" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    @ResponseStatus(HttpStatus.CREATED)\n    void add(@RequestBody String title) {\n        books.save(new Book(title));\n    }\n}",
+  "solutionTest" : "@SpringBootTest(webEnvironment = RANDOM_PORT,\n        properties = \"server.address=127.0.0.1\")\n@Sql(statements = \"delete from book\")\nclass LibraryTest {\n\n    @Autowired\n    BookRepository books;\n\n    @LocalServerPort\n    int port;\n\n    @Test\n    void addsABook() {\n        RestClient.create(\"http://127.0.0.1:\" + port)\n                .post().uri(\"/books\").body(\"Emma\")\n                .retrieve().toBodilessEntity();\n        assertThat(books.count()).isEqualTo(1);\n    }\n\n    @Test\n    void startsEmpty() {\n        assertThat(books.count()).isZero();\n    }\n}"
+}

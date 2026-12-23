@@ -1,0 +1,140 @@
+<app-experiment
+  question="You change the test of BookController to @WebMvcTest(BookController.class). The controller’s constructor asks for a BookService. What does ./mvnw test say?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      The endpoint test you know starts your <b>whole application</b> with
+      <code>&#64;SpringBootTest</code>. As the application grows, checking one address means
+      starting every service, every repository and a database.
+    </p>
+    <p>
+      A <b>slice test</b> starts one part only. <code>&#64;WebMvcTest</code> is the slice for the
+      web part. This test asks for book 99, which is not there, and expects 404.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">What this test starts of your application</p>
+    <ul class="parts">
+      @for (part of parts(); track part.name) {
+        <li [attr.data-state]="part.state">
+          <span class="who">
+            <code>{{ part.name }}</code>
+            {{ ' ' }}
+            <small>{{ part.role }}</small>
+          </span>
+          {{ ' ' }}
+          <b>{{ part.state }}</b>
+        </li>
+      }
+    </ul>
+
+    <app-test-run [results]="results()" [ran]="answered() !== null" />
+
+    @if (answered()) {
+      <app-setting legend="Your test starts" name="start" [options]="starts" [(value)]="start" />
+    }
+    <p class="note">
+      Recorded from real runs of JUnit and Spring Boot {{ recording.springBoot }}, with the same
+      controller each time.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Change what the test starts, and see which parts are there.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>src/test/java, BookControllerTest.java</figcaption>
+    <app-code-sample [code]="testClass()" [mark]="mark()" />
+  </figure>
+  <figure>
+    <figcaption>The controller it tests</figcaption>
+    <app-code-sample [code]="recording.controller" mark="BookController(BookService books)" />
+  </figure>
+  <figure>
+    <figcaption>The service it asks for</figcaption>
+    <app-code-sample [code]="recording.service" mark="@Service" />
+  </figure>
+  <figure>
+    <figcaption>What turns an unknown book into 404</figcaption>
+    <app-code-sample [code]="recording.errors" mark="@RestControllerAdvice" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What the web slice keeps</h3>
+    <p>
+      Controllers, <code>&#64;ControllerAdvice</code> classes and what Spring needs to serve a
+      request. It leaves out your <code>&#64;Service</code> classes, your repositories and the
+      database.
+    </p>
+  </section>
+
+  <section>
+    <h3>The slice for the other end</h3>
+    <p>
+      <code>&#64;DataJpaTest</code> starts your repositories and a database, and no controller or
+      service. It needs <code>spring-boot-starter-data-jpa-test</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>A stand-in works in both</h3>
+    <p>
+      <code>&#64;MockitoBean</code> also works with <code>&#64;SpringBootTest</code>: there it takes
+      the place of the real bean.
+    </p>
+  </section>
+
+  <section>
+    <h3>One application, many tests</h3>
+    <p>
+      Spring keeps a started application for the next test class that is set up the same way.
+      Another stand-in is another setup, so another application starts. Many different setups make a
+      slow test suite.
+    </p>
+  </section>
+
+  <section>
+    <h3>When the whole application is enough</h3>
+    <p>
+      If yours starts in a moment and needs nothing outside, keep
+      <code>&#64;SpringBootTest</code>: it also tests that the pieces fit. A slice pays off when
+      starting everything is slow or needs a database.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, test <code>GET /books/{{ '{' }}id{{ '}' }}</code> with
+      <code>&#64;WebMvcTest</code> and a stand-in for <code>BookService</code>: book 1 comes with
+      its title, and book 99 is 404.
+    </p>
+    <p>
+      <code>MockitoBean</code> is in
+      <code>org.springframework.test.context.bean.override.mockito</code>, and
+      <code>WebMvcTest</code> in <code>org.springframework.boot.webmvc.test.autoconfigure</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>./mvnw test</code> passes both tests, and their log has no <code>HikariPool</code> line:
+    no database was opened.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionTest" mark="@MockitoBean" />
+    <app-code-sample [code]="recording.solutionController" mark="ResponseEntity.of" />
+  </ng-container>
+</app-build-it>

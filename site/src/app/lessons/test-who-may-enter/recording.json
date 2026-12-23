@@ -1,0 +1,44 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "kept" : [ {
+      "result" : {
+        "test" : "benMayNotDelete",
+        "failure" : ""
+      },
+      "token" : false,
+      "status" : 403,
+      "stoppedAt" : "csrf"
+    }, {
+      "result" : {
+        "test" : "benMayNotDeleteWithAToken",
+        "failure" : ""
+      },
+      "token" : true,
+      "status" : 403,
+      "stoppedAt" : "rule"
+    } ],
+    "removed" : [ {
+      "result" : {
+        "test" : "benMayNotDelete",
+        "failure" : ""
+      },
+      "token" : false,
+      "status" : 403,
+      "stoppedAt" : "csrf"
+    }, {
+      "result" : {
+        "test" : "benMayNotDeleteWithAToken",
+        "failure" : "[HTTP status code] \nexpected: 403\n but was: 204"
+      },
+      "token" : true,
+      "status" : 204,
+      "stoppedAt" : "method"
+    } ]
+  },
+  "test" : "@SpringBootTest\n@AutoConfigureMockMvc\nclass DeleteBookTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @Test\n    @WithMockUser(username = \"ben\", roles = \"USER\")\n    void benMayNotDelete() {\n        assertThat(mvc.delete().uri(\"/books/1\"))\n                .hasStatus(403);\n    }\n\n    @Test\n    @WithMockUser(username = \"ben\", roles = \"USER\")\n    void benMayNotDeleteWithAToken() {\n        assertThat(mvc.delete().uri(\"/books/1\").with(csrf()))\n                .hasStatus(403);\n    }\n}",
+  "keptRules" : "@Configuration\npublic class SecurityRules {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        return http\n                .authorizeHttpRequests(requests -> requests\n                        .requestMatchers(HttpMethod.DELETE, \"/books/*\").hasRole(\"ADMIN\")\n                        .anyRequest().authenticated())\n                .httpBasic(Customizer.withDefaults())\n                .build();\n    }\n}",
+  "removedRules" : "@Configuration\npublic class SecurityRules {\n\n    @Bean\n    SecurityFilterChain rules(HttpSecurity http) {\n        return http\n                .authorizeHttpRequests(requests -> requests\n                        .anyRequest().authenticated())\n                .httpBasic(Customizer.withDefaults())\n                .build();\n    }\n}",
+  "controller" : "@RestController\npublic class BookController {\n\n    @DeleteMapping(\"/books/{id}\")\n    @ResponseStatus(HttpStatus.NO_CONTENT)\n    void delete(@PathVariable long id) {\n        // The book would be deleted here.\n    }\n}",
+  "solutionTest" : "@SpringBootTest\n@AutoConfigureMockMvc\nclass WhoMayDeleteTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @Test\n    void somebodyWhoIsNotSignedInGets401() {\n        assertThat(mvc.delete().uri(\"/books/1\").with(csrf()))\n                .hasStatus(401);\n    }\n\n    @Test\n    @WithMockUser(username = \"ben\", roles = \"USER\")\n    void aUserGets403() {\n        assertThat(mvc.delete().uri(\"/books/1\").with(csrf()))\n                .hasStatus(403);\n    }\n\n    @Test\n    @WithMockUser(username = \"ana\", roles = \"ADMIN\")\n    void anAdminDeletes() {\n        assertThat(mvc.delete().uri(\"/books/1\").with(csrf()))\n                .hasStatus(204);\n    }\n}"
+}

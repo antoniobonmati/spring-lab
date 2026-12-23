@@ -1,0 +1,36 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "sharedPool" : {
+      "answeredFirst" : true,
+      "status" : 202,
+      "waited" : false,
+      "written" : false
+    },
+    "async" : {
+      "answeredFirst" : true,
+      "status" : 202,
+      "waited" : true,
+      "written" : true
+    },
+    "inRequest" : {
+      "answeredFirst" : false,
+      "status" : 200,
+      "waited" : true,
+      "written" : true
+    },
+    "immediate" : {
+      "answeredFirst" : false,
+      "status" : 0,
+      "waited" : false,
+      "written" : false
+    }
+  },
+  "sharedPool" : "@RestController\npublic class OrderController {\n\n    private final Receipts receipts;\n\n    OrderController(Receipts receipts) {\n        this.receipts = receipts;\n    }\n\n    @PostMapping(\"/orders\")\n    @ResponseStatus(HttpStatus.ACCEPTED)\n    void order(@RequestBody String order) {\n        CompletableFuture.runAsync(() -> receipts.write(order));\n    }\n}",
+  "async" : "@Component\npublic class BackgroundReceipts {\n\n    private final Receipts receipts;\n\n    BackgroundReceipts(Receipts receipts) {\n        this.receipts = receipts;\n    }\n\n    /** The caller does not wait: Spring runs this on its own threads. */\n    @Async\n    public void write(String order) {\n        receipts.write(order);\n    }\n}",
+  "inRequest" : "@RestController\npublic class OrderController {\n\n    private final Receipts receipts;\n\n    OrderController(Receipts receipts) {\n        this.receipts = receipts;\n    }\n\n    @PostMapping(\"/orders\")\n    void order(@RequestBody String order) {\n        receipts.write(order);\n    }\n}",
+  "receipts" : "@Component\npublic class Receipts {\n\n    private final RestClient printer;\n\n    Receipts(@Value(\"${printer.url}\") String url) {\n        this.printer = RestClient.create(url);\n    }\n\n    /** Takes as long as the printer takes to answer. */\n    public void write(String order) {\n        var receipt = printer.post()\n                .uri(\"/print\")\n                .body(order)\n                .retrieve()\n                .body(String.class);\n        try {\n            Files.writeString(Path.of(\"receipt.txt\"), receipt);\n        } catch (IOException failed) {\n            throw new UncheckedIOException(failed);\n        }\n    }\n}",
+  "solution" : "@Component\npublic class Receipts {\n\n    private static final Logger log = LoggerFactory.getLogger(Receipts.class);\n\n    private final String slowUrl;\n\n    Receipts(@Value(\"${slow.url}\") String slowUrl) {\n        this.slowUrl = slowUrl;\n    }\n\n    @Async\n    public void write(String order) {\n        // Stands for the slow work: an address that takes a while to answer.\n        RestClient.create(slowUrl).get().retrieve().toBodilessEntity();\n        log.info(\"Receipt written for {}\", order);\n    }\n}",
+  "solutionController" : "@RestController\npublic class OrderController {\n\n    private final Receipts receipts;\n\n    OrderController(Receipts receipts) {\n        this.receipts = receipts;\n    }\n\n    @PostMapping(\"/orders\")\n    @ResponseStatus(HttpStatus.ACCEPTED)\n    void order(@RequestBody String order) {\n        receipts.write(order);\n    }\n}",
+  "solutionApp" : "@SpringBootApplication(exclude = DataSourceAutoConfiguration.class)\n@EnableAsync\npublic class ShopApp {\n\n    public static void main(String[] args) {\n        SpringApplication.run(ShopApp.class, args);\n    }\n}"
+}

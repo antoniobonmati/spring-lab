@@ -1,0 +1,48 @@
+/* The database, and what each address says about the application. */
+.database {
+  width: fit-content;
+  margin: 0 auto 14px;
+  padding: 8px 20px;
+  border: 3px solid var(--three);
+  border-radius: 50% / 16px;
+  text-align: center;
+}
+
+.database[data-state='stopped'] {
+  border-style: dashed;
+  border-color: var(--two);
+}
+
+.probes {
+  display: grid;
+  gap: 8px;
+}
+
+.probes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* The words say it; the border only draws the eye. */
+.probes li[data-status] {
+  animation: rise 0.45s var(--ease);
+}
+
+.probes li[data-status='200'] {
+  border-color: var(--three);
+}
+
+.probes li[data-status='503'] {
+  border-color: var(--two);
+}
+
+.probes li[data-status='503'] b {
+  color: var(--two);
+}

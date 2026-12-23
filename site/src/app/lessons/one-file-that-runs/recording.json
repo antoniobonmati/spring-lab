@@ -1,0 +1,31 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "fileFromFolders" : {
+      "status" : 200,
+      "body" : "You can return a book within 14 days.\n",
+      "error" : ""
+    },
+    "fileFromJar" : {
+      "status" : 500,
+      "body" : "",
+      "error" : "class path resource [terms.txt] cannot be resolved to absolute file path because it does not reside in the file system: jar:nested:…/shop.jar/!BOOT-INF/classes/!/terms.txt"
+    },
+    "contentFromFolders" : {
+      "status" : 200,
+      "body" : "You can return a book within 14 days.\n",
+      "error" : ""
+    },
+    "contentFromJar" : {
+      "status" : 200,
+      "body" : "You can return a book within 14 days.\n",
+      "error" : ""
+    }
+  },
+  "mainClass" : "org.springframework.boot.loader.launch.JarLauncher",
+  "startClass" : "springlab.readytorun.onefilethatruns.asfile.ShopApp",
+  "terms" : "You can return a book within 14 days.",
+  "file" : "@RestController\npublic class TermsController {\n\n    @GetMapping(\"/terms\")\n    String terms() throws IOException {\n        var terms = new ClassPathResource(\"terms.txt\");\n        return Files.readString(terms.getFile().toPath());\n    }\n}",
+  "content" : "@RestController\npublic class TermsController {\n\n    @GetMapping(\"/terms\")\n    String terms() throws IOException {\n        var terms = new ClassPathResource(\"terms.txt\");\n        return terms.getContentAsString(StandardCharsets.UTF_8);\n    }\n}",
+  "solution" : "@RestController\npublic class TermsController {\n\n    @GetMapping(\"/terms\")\n    String terms() throws IOException {\n        var terms = new ClassPathResource(\"terms.txt\");\n        return terms.getContentAsString(StandardCharsets.UTF_8);\n    }\n}"
+}

@@ -1,0 +1,39 @@
+/* The memory of the container, and the part of it the heap may take. */
+.box {
+  padding: 14px;
+  border: 3px solid var(--control);
+  border-radius: 16px;
+}
+
+.box h3 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+.bar-of-memory {
+  height: 56px;
+  overflow: hidden;
+  border: 2px dashed var(--line);
+  border-radius: 8px;
+}
+
+.heap {
+  height: 100%;
+  background: var(--one);
+  transition: width 0.6s var(--ease);
+}
+
+.legend {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.legend b {
+  font-size: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heap {
+    transition: none;
+  }
+}

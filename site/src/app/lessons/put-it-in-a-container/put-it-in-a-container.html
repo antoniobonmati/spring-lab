@@ -1,0 +1,130 @@
+<app-experiment
+  question="You give your container 512 MB of memory. Inside, java -jar shop.jar starts your application. How large may the heap, where your objects live, grow?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A <b>container</b> carries your jar together with the Java that runs it, so it starts the same
+      way on every machine. A <b>Dockerfile</b> says how to build its image: start from one with
+      Java, copy the jar in, say what to run.
+    </p>
+    <p>You also tell the container how much memory it may use.</p>
+  </div>
+
+  <div stage>
+    <section class="box" aria-label="The container’s memory">
+      <h3>A container with {{ size() }}</h3>
+      <div class="bar-of-memory" aria-hidden="true">
+        <div class="heap" [style.width.%]="share()"></div>
+      </div>
+      <p class="legend">
+        Heap may grow to <b>{{ heap() === null ? '?' : heap() + ' MB' }}</b>
+      </p>
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="The Dockerfile starts Java with"
+        name="line"
+        [options]="lines"
+        [(value)]="line"
+      />
+      <app-setting
+        legend="The container gets"
+        name="memory"
+        [options]="memories"
+        [(value)]="memory"
+      />
+    }
+    <p class="note">
+      Recorded from images built and run with Docker. The application, on Spring Boot
+      {{ recording.springBoot }}, answered with the largest heap its Java allows.
+    </p>
+  </div>
+
+  @if (answered()) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Change the memory and the line that starts Java.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>Dockerfile</figcaption>
+    <app-code-sample
+      [code]="line() === 'plain' ? recording.plain : recording.percentage"
+      [mark]="mark()"
+    />
+  </figure>
+  <figure>
+    <figcaption>What the application answered with</figcaption>
+    <app-code-sample [code]="recording.controller" mark="getVMOption" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Why not all of it?</h3>
+    <p>
+      Java needs memory beside the heap: for your classes, its threads and its buffers. A container
+      that goes over its limit is stopped by the system, so leave room. Measure before you raise the
+      share.
+    </p>
+  </section>
+
+  <section>
+    <h3>Name the version</h3>
+    <p>
+      The first line says exactly which Java. With a name such as <code>latest</code>, the same
+      Dockerfile can build a different image next month.
+    </p>
+  </section>
+
+  <section>
+    <h3>Not as root</h3>
+    <p>
+      This base image runs your application as <code>root</code> unless you say otherwise. Add a
+      <code>USER</code> line, as the solution below does.
+    </p>
+  </section>
+
+  <section>
+    <h3>Libraries in their own layer</h3>
+    <p>
+      An image is built in layers, and an unchanged layer is not sent again.
+      <code>-Djarmode=tools</code> takes the jar apart: libraries, which rarely change, and your
+      classes, which change all the time.
+    </p>
+  </section>
+
+  <section>
+    <h3>When you do not need a container</h3>
+    <p>
+      A machine with Java runs your jar as it is. A container pays off when the machines differ, or
+      when your platform asks for an image.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write a Dockerfile that puts the libraries in a layer of their own and does
+      not run as root.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After <code>./mvnw package</code>, <code>docker build -t my-shop .</code> and
+    <code>docker run -p 127.0.0.1:8080:8080 my-shop</code>, your application answers on port 8080,
+    and <code>docker exec</code> with its container and <code>id</code> does not say
+    <code>root</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solution" mark="USER 1000" />
+  </ng-container>
+</app-build-it>

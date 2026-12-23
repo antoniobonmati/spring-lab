@@ -1,0 +1,46 @@
+{
+  "springBoot" : "4.2.0",
+  "titles" : [ "Dune", "Emma", "Dune", "Ulysses" ],
+  "runs" : {
+    "catchingH2" : {
+      "result" : {
+        "test" : "addsEachTitleOnce",
+        "failure" : ""
+      },
+      "answers" : [ "added", "added", "duplicate", "added" ],
+      "rows" : [ "Dune", "Emma", "Ulysses" ]
+    },
+    "catchingPostgres" : {
+      "result" : {
+        "test" : "addsEachTitleOnce",
+        "failure" : "PreparedStatementCallback; uncategorized SQLException for SQL [insert into book (title) values (?)]; SQL state [25P02]; error code [0]; ERROR: current transaction is aborted, commands ignored until end of transaction block"
+      },
+      "answers" : [ "added", "added", "duplicate", "refused" ],
+      "rows" : [ ]
+    },
+    "onConflictH2" : {
+      "result" : {
+        "test" : "addsEachTitleOnce",
+        "failure" : "PreparedStatementCallback; bad SQL grammar [insert into book (title) values (?) on conflict do nothing]"
+      },
+      "answers" : [ "unreadable" ],
+      "rows" : [ ]
+    },
+    "onConflictPostgres" : {
+      "result" : {
+        "test" : "addsEachTitleOnce",
+        "failure" : ""
+      },
+      "answers" : [ "added", "added", "skipped", "added" ],
+      "rows" : [ "Dune", "Emma", "Ulysses" ]
+    }
+  },
+  "catching" : "@Service\npublic class BookImport {\n\n    private final JdbcClient db;\n\n    BookImport(JdbcClient db) {\n        this.db = db;\n    }\n\n    @Transactional\n    public int add(List<String> titles) {\n        int added = 0;\n        for (String title : titles) {\n            try {\n                added += db.sql(\"insert into book (title) values (?)\")\n                        .param(title)\n                        .update();\n            } catch (DuplicateKeyException listedTwice) {\n                // It is there already: go on with the next one.\n            }\n        }\n        return added;\n    }\n}",
+  "onConflict" : "@Service\npublic class BookImport {\n\n    private final JdbcClient db;\n\n    BookImport(JdbcClient db) {\n        this.db = db;\n    }\n\n    @Transactional\n    public int add(List<String> titles) {\n        int added = 0;\n        for (String title : titles) {\n            added += db.sql(\"insert into book (title) values (?) on conflict do nothing\")\n                    .param(title)\n                    .update();\n        }\n        return added;\n    }\n}",
+  "h2Test" : "@SpringBootTest\n@Sql(\"/db/books.sql\")\nclass BookImportTest {\n\n    @Autowired\n    BookImport books;\n\n    @Test\n    void addsEachTitleOnce() {\n        int added = books.add(List.of(\"Dune\", \"Emma\", \"Dune\", \"Ulysses\"));\n\n        assertThat(added).isEqualTo(3);\n    }\n}",
+  "postgresTest" : "@SpringBootTest\n@Testcontainers\n@Sql(\"/db/books.sql\")\nclass BookImportTest {\n\n    @Container\n    @ServiceConnection\n    static PostgreSQLContainer postgres =\n            new PostgreSQLContainer(\"postgres:17.12-alpine\");\n\n    @Autowired\n    BookImport books;\n\n    @Test\n    void addsEachTitleOnce() {\n        int added = books.add(List.of(\"Dune\", \"Emma\", \"Dune\", \"Ulysses\"));\n\n        assertThat(added).isEqualTo(3);\n    }\n}",
+  "table" : "drop table if exists book;\ncreate table book (title varchar(100) primary key);",
+  "solutionEntity" : "@Entity\npublic class Member {\n\n    @Id\n    @GeneratedValue\n    private Long id;\n\n    @Column(unique = true)\n    private String email;\n\n    protected Member() {}\n\n    public Member(String email) {\n        this.email = email;\n    }\n}",
+  "solutionRepository" : "public interface MemberRepository extends JpaRepository<Member, Long> {}",
+  "solutionTest" : "@DataJpaTest(properties = \"spring.jpa.hibernate.ddl-auto=create\")\n@Testcontainers\nclass MemberRepositoryTest {\n\n    @Container\n    @ServiceConnection\n    static PostgreSQLContainer postgres =\n            new PostgreSQLContainer(\"postgres:17.12-alpine\");\n\n    @Autowired\n    MemberRepository members;\n\n    @Test\n    void anEmailCanJoinOnlyOnce() {\n        members.saveAndFlush(new Member(\"ana@example.com\"));\n\n        assertThatThrownBy(() -> members.saveAndFlush(new Member(\"ana@example.com\")))\n                .isInstanceOf(DataIntegrityViolationException.class);\n    }\n}"
+}

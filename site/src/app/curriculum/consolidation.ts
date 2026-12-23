@@ -284,18 +284,34 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'start-only-the-part-you-test',
               title: 'Start only the part you test',
+              load: () =>
+                import('../lessons/start-only-the-part-you-test/start-only-the-part-you-test').then(
+                  (m) => m.StartOnlyThePartYouTest,
+                ),
             },
             {
               slug: 'a-real-database-in-a-test',
               title: 'A real database in a test',
+              load: () =>
+                import('../lessons/a-real-database-in-a-test/a-real-database-in-a-test').then(
+                  (m) => m.ARealDatabaseInATest,
+                ),
             },
             {
               slug: 'test-who-may-enter',
               title: 'Test who may enter',
+              load: () =>
+                import('../lessons/test-who-may-enter/test-who-may-enter').then(
+                  (m) => m.TestWhoMayEnter,
+                ),
             },
             {
               slug: 'data-for-one-test-only',
               title: 'Data for one test only',
+              load: () =>
+                import('../lessons/data-for-one-test-only/data-for-one-test-only').then(
+                  (m) => m.DataForOneTestOnly,
+                ),
             },
           ],
         },
@@ -307,18 +323,32 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'one-file-that-runs',
               title: 'One file that runs',
+              load: () =>
+                import('../lessons/one-file-that-runs/one-file-that-runs').then(
+                  (m) => m.OneFileThatRuns,
+                ),
             },
             {
               slug: 'put-it-in-a-container',
               title: 'Put it in a container',
+              load: () =>
+                import('../lessons/put-it-in-a-container/put-it-in-a-container').then(
+                  (m) => m.PutItInAContainer,
+                ),
             },
             {
               slug: 'is-it-healthy',
               title: 'Is it healthy?',
+              load: () =>
+                import('../lessons/is-it-healthy/is-it-healthy').then((m) => m.IsItHealthy),
             },
             {
               slug: 'stop-without-losing-work',
               title: 'Stop without losing work',
+              load: () =>
+                import('../lessons/stop-without-losing-work/stop-without-losing-work').then(
+                  (m) => m.StopWithoutLosingWork,
+                ),
             },
           ],
         },

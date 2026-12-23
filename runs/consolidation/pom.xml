@@ -18,6 +18,9 @@
 		<module>security</module>
 		<module>other-services</module>
 		<module>best-practices</module>
+		<module>tests-you-trust</module>
+		<module>tests-you-trust-security</module>
+		<module>ready-to-run</module>
 	</modules>
 	<dependencies>
 		<dependency>
