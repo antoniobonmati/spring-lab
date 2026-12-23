@@ -43,6 +43,8 @@ The visitor knows basic Java: classes, interfaces, collections and records (S4).
 - Shared: `site/src/app/lesson/` and `site/e2e/lesson-checks.ts`. Build every lesson from these pieces.
   Add a new one, in its own file, only when two of your lessons need it, never a second version of an
   existing one. Change an existing piece only when you must, and say so in your report.
+- Test helpers that two of your topics need (a database, an HTTP client, a log reader) live once, in
+  `runs/first-steps/testing/`, a module the topics use with test scope. Do not copy them from topic to topic.
 - Do not edit `runs/common/`, `runs/pom.xml`, the other levels, `odd/tasks/spring-lab.md`, or a title
   without the owner's yes.
 - Run browser tests with `E2E_PORT=4701 npm run e2e`, so the agents never test each other's build.

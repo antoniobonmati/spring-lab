@@ -82,6 +82,7 @@ runs/                      Maven project with the Spring code of the lessons
   <level>/<topic>/         one module for each topic, with only the starters it needs
     src/main/java/         one package for each written lesson
     src/test/java/         runs and checks each lesson
+  <level>/testing/         test helpers that several topics of a level need
 site/                      Angular static site
   src/styles.css           design tokens and global styles
   src/app/
