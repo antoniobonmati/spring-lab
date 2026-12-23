@@ -220,18 +220,28 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'one-bean-many-threads',
               title: 'One bean, many threads',
+              load: () =>
+                import('../lessons/one-bean-many-threads/one-bean-many-threads').then(
+                  (m) => m.OneBeanManyThreads,
+                ),
             },
             {
               slug: 'threads-that-cost-little',
               title: 'Threads that cost little',
+              load: () =>
+                import('../lessons/threads-that-cost-little/threads-that-cost-little').then(
+                  (m) => m.ThreadsThatCostLittle,
+                ),
             },
             {
               slug: 'run-it-later',
               title: 'Run it later',
+              load: () => import('../lessons/run-it-later/run-it-later').then((m) => m.RunItLater),
             },
             {
               slug: 'it-ran-twice',
               title: 'It ran twice',
+              load: () => import('../lessons/it-ran-twice/it-ran-twice').then((m) => m.ItRanTwice),
             },
           ],
         },
@@ -248,18 +258,32 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'the-filter-chain-step-by-step',
               title: 'The filter chain, step by step',
+              load: () =>
+                import('../lessons/the-filter-chain-step-by-step/the-filter-chain-step-by-step').then(
+                  (m) => m.TheFilterChainStepByStep,
+                ),
             },
             {
               slug: 'what-a-token-proves',
               title: 'What a token proves',
+              load: () =>
+                import('../lessons/what-a-token-proves/what-a-token-proves').then(
+                  (m) => m.WhatATokenProves,
+                ),
             },
             {
               slug: 'sign-in-with-somebody-else',
               title: 'Sign in with somebody else',
+              load: () =>
+                import('../lessons/sign-in-with-somebody-else/sign-in-with-somebody-else').then(
+                  (m) => m.SignInWithSomebodyElse,
+                ),
             },
             {
               slug: 'why-csrf-exists',
               title: 'Why CSRF exists',
+              load: () =>
+                import('../lessons/why-csrf-exists/why-csrf-exists').then((m) => m.WhyCsrfExists),
             },
           ],
         },

@@ -1,0 +1,182 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "everyCopy" : {
+      "meanwhile" : {
+        "steps" : [ {
+          "copy" : "A",
+          "does" : "fires"
+        }, {
+          "copy" : "A",
+          "does" : "sends"
+        }, {
+          "copy" : "B",
+          "does" : "fires"
+        }, {
+          "copy" : "B",
+          "does" : "sends"
+        }, {
+          "copy" : "B",
+          "does" : "returns"
+        }, {
+          "copy" : "A",
+          "does" : "returns"
+        } ],
+        "reports" : [ "A", "B" ],
+        "thread" : "scheduling-1"
+      },
+      "after" : {
+        "steps" : [ {
+          "copy" : "A",
+          "does" : "fires"
+        }, {
+          "copy" : "A",
+          "does" : "sends"
+        }, {
+          "copy" : "A",
+          "does" : "returns"
+        }, {
+          "copy" : "B",
+          "does" : "fires"
+        }, {
+          "copy" : "B",
+          "does" : "sends"
+        }, {
+          "copy" : "B",
+          "does" : "returns"
+        } ],
+        "reports" : [ "A", "B" ],
+        "thread" : "scheduling-1"
+      }
+    },
+    "lock" : {
+      "meanwhile" : {
+        "steps" : [ {
+          "copy" : "A",
+          "does" : "fires"
+        }, {
+          "copy" : "A",
+          "does" : "asks for the lock"
+        }, {
+          "copy" : "A",
+          "does" : "sends"
+        }, {
+          "copy" : "B",
+          "does" : "fires"
+        }, {
+          "copy" : "B",
+          "does" : "asks for the lock"
+        }, {
+          "copy" : "B",
+          "does" : "commits"
+        }, {
+          "copy" : "B",
+          "does" : "returns"
+        }, {
+          "copy" : "A",
+          "does" : "commits"
+        }, {
+          "copy" : "A",
+          "does" : "returns"
+        } ],
+        "reports" : [ "A" ],
+        "thread" : "scheduling-1"
+      },
+      "after" : {
+        "steps" : [ {
+          "copy" : "A",
+          "does" : "fires"
+        }, {
+          "copy" : "A",
+          "does" : "asks for the lock"
+        }, {
+          "copy" : "A",
+          "does" : "sends"
+        }, {
+          "copy" : "A",
+          "does" : "commits"
+        }, {
+          "copy" : "A",
+          "does" : "returns"
+        }, {
+          "copy" : "B",
+          "does" : "fires"
+        }, {
+          "copy" : "B",
+          "does" : "asks for the lock"
+        }, {
+          "copy" : "B",
+          "does" : "sends"
+        }, {
+          "copy" : "B",
+          "does" : "commits"
+        }, {
+          "copy" : "B",
+          "does" : "returns"
+        } ],
+        "reports" : [ "A", "B" ],
+        "thread" : "scheduling-1"
+      }
+    },
+    "claim" : {
+      "meanwhile" : {
+        "steps" : [ {
+          "copy" : "A",
+          "does" : "fires"
+        }, {
+          "copy" : "A",
+          "does" : "claims today’s run"
+        }, {
+          "copy" : "A",
+          "does" : "sends"
+        }, {
+          "copy" : "B",
+          "does" : "fires"
+        }, {
+          "copy" : "B",
+          "does" : "claims today’s run"
+        }, {
+          "copy" : "B",
+          "does" : "returns"
+        }, {
+          "copy" : "A",
+          "does" : "returns"
+        } ],
+        "reports" : [ "A" ],
+        "thread" : "scheduling-1"
+      },
+      "after" : {
+        "steps" : [ {
+          "copy" : "A",
+          "does" : "fires"
+        }, {
+          "copy" : "A",
+          "does" : "claims today’s run"
+        }, {
+          "copy" : "A",
+          "does" : "sends"
+        }, {
+          "copy" : "A",
+          "does" : "returns"
+        }, {
+          "copy" : "B",
+          "does" : "fires"
+        }, {
+          "copy" : "B",
+          "does" : "claims today’s run"
+        }, {
+          "copy" : "B",
+          "does" : "returns"
+        } ],
+        "reports" : [ "A" ],
+        "thread" : "scheduling-1"
+      }
+    }
+  },
+  "everyCopy" : "@Component\npublic class EveryCopy {\n\n    private final ReportMail mail;\n\n    EveryCopy(ReportMail mail) {\n        this.mail = mail;\n    }\n\n    @Scheduled(cron = \"${report.cron:0 0 3 * * *}\") // every night at three\n    void sendReport() {\n        mail.send();\n    }\n}",
+  "lock" : "@Component\npublic class LockedWhileSending {\n\n    private final JdbcClient jdbc;\n    private final ReportMail mail;\n\n    LockedWhileSending(JdbcClient jdbc, ReportMail mail) {\n        this.jdbc = jdbc;\n        this.mail = mail;\n    }\n\n    @Scheduled(cron = \"${report.cron:0 0 3 * * *}\")\n    @Transactional // the lock is held until this transaction ends\n    void sendReport() {\n        boolean mine = jdbc.sql(\"select pg_try_advisory_xact_lock(42)\")\n                .query(Boolean.class)\n                .single();\n        if (mine) {\n            mail.send();\n        }\n    }\n}",
+  "claim" : "@Component\npublic class ClaimsTheRun {\n\n    private final JdbcClient jdbc;\n    private final ReportMail mail;\n\n    ClaimsTheRun(JdbcClient jdbc, ReportMail mail) {\n        this.jdbc = jdbc;\n        this.mail = mail;\n    }\n\n    @Scheduled(cron = \"${report.cron:0 0 3 * * *}\")\n    void sendReport() {\n        // One row for each day: only the copy that writes it goes on. The row stays.\n        int claimed = jdbc.sql(\"insert into job_run (job, day) \"\n                        + \"values ('report', current_date) on conflict do nothing\")\n                .update();\n        if (claimed == 1) {\n            mail.send();\n        }\n    }\n}",
+  "schema" : "create table if not exists job_run (\n    job text,\n    day date,\n    primary key (job, day)\n);",
+  "app" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@EnableScheduling\npublic class App {}",
+  "report" : "@Component\npublic class Report {\n\n    private final JdbcClient jdbc;\n\n    Report(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Scheduled(cron = \"${report.cron:*/10 * * * * *}\") // every ten seconds, so you can watch it\n    void send() {\n        int claimed = jdbc.sql(\"insert into job_run (job, day) \"\n                        + \"values ('report', current_date) on conflict do nothing\")\n                .update();\n        if (claimed == 1) {\n            LoggerFactory.getLogger(Report.class).info(\"report sent\");\n        }\n    }\n}"
+}

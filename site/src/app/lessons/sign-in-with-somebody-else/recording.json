@@ -1,0 +1,301 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "default" : {
+      "signIn" : [ {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorization/sign-in",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorize",
+        "sent" : [ "client_id", "code_challenge", "code_challenge_method", "nonce", "redirect_uri", "response_type", "scope", "state" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /login",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "POST /login",
+        "sent" : [ "_csrf", "password", "username" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorize",
+        "sent" : [ "client_id", "code_challenge", "code_challenge_method", "continue", "nonce", "redirect_uri", "response_type", "scope", "state" ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /login/oauth2/code/sign-in",
+        "sent" : [ "code", "state" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "POST /oauth2/token",
+        "sent" : [ "code", "code_verifier", "grant_type", "redirect_uri" ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /oauth2/jwks",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /userinfo",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ "continue" ],
+        "status" : 200
+      } ],
+      "signOut" : [ {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /logout",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "POST /logout",
+        "sent" : [ "_csrf" ],
+        "status" : 302
+      } ],
+      "again" : [ {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorization/sign-in",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorize",
+        "sent" : [ "client_id", "code_challenge", "code_challenge_method", "nonce", "redirect_uri", "response_type", "scope", "state" ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /login/oauth2/code/sign-in",
+        "sent" : [ "code", "state" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "POST /oauth2/token",
+        "sent" : [ "code", "code_verifier", "grant_type", "redirect_uri" ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /oauth2/jwks",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /userinfo",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ "continue" ],
+        "status" : 200
+      } ],
+      "askedAgain" : false,
+      "page" : "account of ana"
+    },
+    "everywhere" : {
+      "signIn" : [ {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorization/sign-in",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorize",
+        "sent" : [ "client_id", "code_challenge", "code_challenge_method", "nonce", "redirect_uri", "response_type", "scope", "state" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /login",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "POST /login",
+        "sent" : [ "_csrf", "password", "username" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorize",
+        "sent" : [ "client_id", "code_challenge", "code_challenge_method", "continue", "nonce", "redirect_uri", "response_type", "scope", "state" ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /login/oauth2/code/sign-in",
+        "sent" : [ "code", "state" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "POST /oauth2/token",
+        "sent" : [ "code", "code_verifier", "grant_type", "redirect_uri" ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /oauth2/jwks",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /userinfo",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ "continue" ],
+        "status" : 200
+      } ],
+      "signOut" : [ {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /logout",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "POST /logout",
+        "sent" : [ "_csrf" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /connect/logout",
+        "sent" : [ "id_token_hint", "post_logout_redirect_uri" ],
+        "status" : 302
+      } ],
+      "again" : [ {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorization/sign-in",
+        "sent" : [ ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorize",
+        "sent" : [ "client_id", "code_challenge", "code_challenge_method", "nonce", "redirect_uri", "response_type", "scope", "state" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /login",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "POST /login",
+        "sent" : [ "_csrf", "password", "username" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "browser",
+        "request" : "GET /oauth2/authorize",
+        "sent" : [ "client_id", "code_challenge", "code_challenge_method", "continue", "nonce", "redirect_uri", "response_type", "scope", "state" ],
+        "status" : 302
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /login/oauth2/code/sign-in",
+        "sent" : [ "code", "state" ],
+        "status" : 302
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "POST /oauth2/token",
+        "sent" : [ "code", "code_verifier", "grant_type", "redirect_uri" ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /oauth2/jwks",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "sign-in server",
+        "from" : "shop",
+        "request" : "GET /userinfo",
+        "sent" : [ ],
+        "status" : 200
+      }, {
+        "app" : "shop",
+        "from" : "browser",
+        "request" : "GET /account",
+        "sent" : [ "continue" ],
+        "status" : 200
+      } ],
+      "askedAgain" : true,
+      "page" : "account of ana"
+    }
+  },
+  "shop" : "spring.security.oauth2.client:\n  registration.sign-in:\n    client-id: shop\n    client-secret: ${SHOP_SECRET}\n    scope: openid\n  provider.sign-in:\n    issuer-uri: http://127.0.0.1:9000",
+  "server" : "server:\n  port: 9000\n  # Both run on your machine, and cookies ignore the port: give this one its own name.\n  servlet.session.cookie.name: SIGNIN\nspring.security:\n  user:\n    name: ana\n    password: ${ANA_PASSWORD}\n  oauth2.authorizationserver.client.shop:\n    registration:\n      client-id: shop\n      client-secret: \"{noop}${SHOP_SECRET}\"\n      client-authentication-methods: client_secret_basic\n      authorization-grant-types: authorization_code\n      redirect-uris: http://127.0.0.1:8080/login/oauth2/code/sign-in\n      post-logout-redirect-uris: http://127.0.0.1:8080/\n      scopes: openid",
+  "clientDependency" : "<dependency>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-security-oauth2-client</artifactId>\n</dependency>",
+  "serverDependency" : "<dependency>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-security-oauth2-authorization-server</artifactId>\n</dependency>",
+  "account" : "@RestController\npublic class AccountController {\n\n    @GetMapping(\"/account\")\n    String account(@AuthenticationPrincipal OidcUser user) {\n        return \"account of \" + user.getName(); // the sub claim of the sign-in server's token\n    }\n}",
+  "everywhere" : "@Configuration\npublic class SignOutEverywhere {\n\n    @Bean\n    SecurityFilterChain shop(HttpSecurity http, ClientRegistrationRepository signInServers) {\n        // After the shop has signed Ana out, send her browser to the sign-in server to do the same.\n        var there = new OidcClientInitiatedLogoutSuccessHandler(signInServers);\n        there.setPostLogoutRedirectUri(\"{baseUrl}/\"); // and then back here\n        http.authorizeHttpRequests(requests -> requests.anyRequest().authenticated());\n        http.oauth2Login(Customizer.withDefaults());\n        http.logout(logout -> logout.logoutSuccessHandler(there));\n        return http.build();\n    }\n}"
+}

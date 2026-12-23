@@ -66,8 +66,8 @@ The visitor ships Spring applications and wants to know why they do what they do
 - [x] D3 Proxies (4): self-invocation, what wraps a bean, aspects, limits.
 - [x] D4 Persistence context (4): dirty checking, identity, lazy loading, batches.
 - [x] D5 Transactions in depth (4): propagation, isolation, deadlocks, after the commit.
-- [ ] D6 Concurrency (4): threads and singletons, virtual threads, async, scheduled twice.
-- [ ] D7 Security in depth (4): the filter chain, tokens, other sign-ins, CSRF.
+- [x] D6 Concurrency (4): threads and singletons, virtual threads, async, scheduled twice.
+- [x] D7 Security in depth (4): the filter chain, tokens, other sign-ins, CSRF.
 - [ ] D8 Events and caches (4): events, caching, the same message twice, the outbox.
 - [ ] D9 Performance (4): find it first, the pool, tracing one request, startup.
 - [ ] D10 Final project: one application that needs all nine topics. Propose its scope to the owner first.
@@ -80,3 +80,5 @@ The visitor ships Spring applications and wants to know why they do what they do
 - L4: D3 written: the four lessons of Proxies (module `proxies`, H2 and AspectJ). Results are read from what Spring itself logs about transactions and the cache. Checked against the installed 4.2.0: an `@annotation` pointcut does not match an annotation on an interface method, though `@Transactional` there works.
 - L5: D4 written: the four lessons of Persistence context (module `persistence-context`, PostgreSQL), and `testing/` (artifact `deep-knowledge-testing`) with the database and SQL log. Calls and batches are counted at the JDBC connection. Found on the installed 4.2.0: with open-in-view, a change made in a `readOnly` or unannotated method is written by the next commit of the same request.
 - L6: D5 written: the four lessons of Transactions in depth (module `transactions-in-depth`, PostgreSQL); `testing/` gained `JdbcWatch`. Found on the installed 4.2.0: a `save()` in an `AFTER_COMMIT` listener is lost without an error; `NESTED` does not work with JPA even when allowed; Hibernate's `PESSIMISTIC_WRITE` is `for no key update` on PostgreSQL.
+- L7: D6 written: the four lessons of Concurrency (module `concurrency`, PostgreSQL). Order is controlled with latches and by watching for a blocked thread or lock. Found on the installed 4.2.0: `max-size` alone never grows the `@Async` pool; a lock held only while a scheduled job runs does not stop a second copy that fires a moment later.
+- L8: D7 written: the four lessons of Security in depth (module `security-in-depth`; the sign-in server is Spring’s own, started by the test). Found on the installed Spring Security 7.2.0: with CSRF protection off, HTTP Basic with no cookie is forged like a session cookie; a resource server that reads its bearer token from a cookie exempts that request from CSRF protection.

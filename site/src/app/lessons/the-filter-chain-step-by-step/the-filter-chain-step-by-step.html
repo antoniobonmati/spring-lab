@@ -1,0 +1,135 @@
+<app-experiment
+  question="The rules open /products to everybody. What does this request get?"
+  [choices]="statuses"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A shop opens its products to everybody and keeps the rest for those who sign in, with a name
+      and password on each request. Every request walks a chain of filters before it can reach a
+      method.
+    </p>
+    <app-setting
+      legend="The request"
+      name="request"
+      [options]="requests"
+      [value]="sent()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <h3>The chain, from the top</h3>
+      <ol class="chain">
+        @for (filter of chain(); track filter.name) {
+          <li [attr.data-state]="filter.state">
+            <code>{{ filter.name }}</code>
+            @if (filter.asks) {
+              &ngsp;<span>{{ filter.asks }}</span>
+            }
+            @if (filter.state === 'stopped') {
+              &ngsp;<b>Stopped here</b>
+            } @else if (filter.state === 'not-reached') {
+              &ngsp;<small>not reached</small>
+            }
+          </li>
+        }
+      </ol>
+      <p class="method">
+        Your method:
+        <b>{{ run() ? (run()!.controller ? 'ran' : 'not called') : '?' }}</b>
+      </p>
+      <p class="status-line">
+        Answer: <b>{{ run()?.status ?? '?' }}</b>
+      </p>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}, and from what the chain
+      logs about each. The password is made up by the test and left out.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now send another request and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The rules, and the one user</figcaption>
+    <app-code-sample [code]="recording.rules" mark='.requestMatchers("/products").permitAll()' />
+  </figure>
+  <figure>
+    <figcaption>The controller, which knows nothing about security</figcaption>
+    <app-code-sample [code]="recording.controller" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>No chain, no protection</h3>
+    <p>
+      A chain with <code>securityMatcher("/orders/**")</code> looks after those requests only. What
+      no chain matches passes untouched, however strict the chain is. Keep a last chain without a
+      <code>securityMatcher</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>Only the first chain that matches</h3>
+    <p>
+      With several chains, a request walks the first whose <code>securityMatcher</code> fits, in
+      <code>&#64;Order</code>. The rules of the others do not apply to it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Your own filter can run twice</h3>
+    <p>
+      Spring Boot also registers every <code>Filter</code> bean with the web server. Add one to the
+      chain too and it runs twice, unless it extends <code>OncePerRequestFilter</code> or a
+      <code>FilterRegistrationBean</code> with <code>setEnabled(false)</code> keeps it out of the
+      web server.
+    </p>
+  </section>
+
+  <section>
+    <h3>The order is Spring’s, and it matters</h3>
+    <p>
+      CSRF is checked before the password, and your rules come last, so that they know who is
+      asking. Place your filter with <code>addFilterBefore</code> or <code>addFilterAfter</code>,
+      according to what it needs to know.
+    </p>
+  </section>
+
+  <section>
+    <h3>See it in your own application</h3>
+    <p>
+      <code>logging.level.org.springframework.security=TRACE</code> logs each filter as the request
+      enters it. It is very talkative and shows details of requests: use it while developing only.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give <code>/api/**</code> one chain, with a name and password on each
+      request, and everything else another, with a sign-in form.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i -H "Accept: text/html" localhost:8080/api/orders</code> answers 401, and
+    <code>curl -i localhost:8080/account</code> answers 302 to <code>/login</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.twoChains" mark='http.securityMatcher("/api/**");' />
+    <app-code-sample [code]="recording.account" />
+  </ng-container>
+</app-build-it>

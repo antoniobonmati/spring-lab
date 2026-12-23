@@ -1,0 +1,128 @@
+<app-experiment
+  question="100 calls of an @Async method arrive at once, and each takes a while. How many run at the same time?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A shop confirms each order by mail, with <code>&#64;Async</code> so that the buyer does not
+      wait. Today the mail server is slow, and <b>100 orders</b> come in at once.
+    </p>
+    <app-setting
+      legend="application.properties has"
+      name="pool"
+      [options]="pools"
+      [value]="pool()"
+      (valueChange)="choose($event)"
+    />
+    <figure>
+      <app-code-sample [code]="properties()" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <h3>The {{ recording.calls }} calls, in the order they were made</h3>
+      <ol class="calls">
+        @for (call of calls(); track call.order) {
+          <li [attr.data-state]="call.state">{{ call.order }}</li>
+        }
+      </ol>
+      <ul class="totals">
+        @for (total of totals(); track total.state) {
+          <li [attr.data-state]="total.state">
+            {{ total.name }} <b>{{ total.count ?? '?' }}</b>
+          </li>
+        }
+      </ul>
+      @if (run(); as run) {
+        <p class="thread-names">
+          The running calls are on threads <code>{{ run.threads[0] }}</code> to
+          <code>{{ run.threads[run.threads.length - 1] }}</code>. The thread that made the calls,
+          <code>{{ run.caller }}</code>, has moved on.
+        </p>
+      }
+    </section>
+    <p class="note">
+      Recorded from Spring Boot {{ recording.springBoot }}. The test’s mail server finishes nothing
+      until it has counted.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change the settings and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="recording.mailer" mark="@Async" />
+  <app-code-sample [code]="recording.app" mark="@EnableAsync" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Bound the queue, then decide</h3>
+    <p>
+      A queue without a limit hides the trouble: work piles up in memory and runs later and later.
+      Set <code>spring.task.execution.pool.queue-capacity</code>, and decide what a refused call
+      should do.
+    </p>
+  </section>
+
+  <section>
+    <h3>Without &#64;EnableAsync, nothing</h3>
+    <p>The annotation is ignored: the caller does the work itself, and nothing fails.</p>
+  </section>
+
+  <section>
+    <h3>A call from the same class stays</h3>
+    <p>
+      <code>&#64;Async</code> works through the proxy around the bean. A method of the class that
+      calls it directly runs it on its own thread, and waits.
+    </p>
+  </section>
+
+  <section>
+    <h3>Who hears an exception</h3>
+    <p>
+      From a <code>void</code> method, nobody: <code>SimpleAsyncUncaughtExceptionHandler</code> logs
+      it. Return a <code>CompletableFuture</code>, and it comes out when the caller joins.
+    </p>
+  </section>
+
+  <section>
+    <h3>Not in your transaction</h3>
+    <p>
+      A transaction belongs to a thread. The task has none of the caller’s, and may run before the
+      caller has committed. To send after a commit, use an
+      <code>&#64;TransactionalEventListener</code>.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, send five welcome mails with <code>&#64;Async</code>, on a pool that
+      takes only four at a time, while the mail server answers nothing. Log the fifth.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows <code>mail 5 refused</code>, and then four lines that say <code>sent</code> from
+    the threads <code>task-1</code> and <code>task-2</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.smallPool" />
+    </figure>
+    <app-code-sample [code]="recording.app" mark="@EnableAsync" />
+    <app-code-sample [code]="recording.welcome" mark="@Async" />
+    <app-code-sample [code]="recording.signUps" mark="catch (TaskRejectedException full)" />
+  </ng-container>
+</app-build-it>

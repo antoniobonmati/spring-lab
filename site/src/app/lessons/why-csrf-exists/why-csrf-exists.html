@@ -1,0 +1,148 @@
+<app-experiment
+  question="A page from another site makes Ana’s browser post a transfer to her bank. Does the money leave her account?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      Ana has 100 euros at her bank, and her browser has signed her in there. Then she opens a page
+      from somewhere else, and clicks <b>Claim your prize</b>.
+    </p>
+    <app-setting
+      legend="How her bank knows who asks"
+      name="knows"
+      [options]="ways"
+      [value]="knows()"
+      (valueChange)="chooseKnows($event)"
+    />
+    <app-setting
+      legend="The bank’s CSRF protection"
+      name="protection"
+      [options]="protections"
+      [value]="protection()"
+      (valueChange)="chooseProtection($event)"
+    />
+    <figure>
+      <figcaption>Her bank’s rules, started with bank.csrf={{ protection() === 'on' }}</figcaption>
+      <app-code-sample [code]="recording[knows()]" [mark]="signIn()" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <div class="card forged">
+        <h3>The other page’s request</h3>
+        <code>
+          <span>{{ recording.forged.request }}</span>&ngsp;<span
+            >Origin: {{ recording.forged.origin }}</span
+          >&ngsp;<span>{{ recording.forged.body }}</span>
+        </code>
+        <p class="added">
+          Her browser adds by itself: <b>{{ happened().added }}</b>
+        </p>
+      </div>
+      <p class="card reply">
+        The bank answers: <b>{{ happened().status }}</b>
+      </p>
+      <p class="card money" [class.gone]="happened().gone" [class.kept]="happened().kept">
+        Ana’s account
+        <b>{{ happened().money }}</b>
+      </p>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. The browser is the
+      test’s own: it adds the cookies and the password a browser would hold for the bank. Which
+      cookies a real one sends from another site is its own rule: see In depth.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change how the bank knows her, or its protection, and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    All three banks have the same controller. It does not ask where a request came from: that is
+    left to the filters in front of it.
+  </p>
+  <figure>
+    <figcaption>The bank’s account</figcaption>
+    <app-code-sample [code]="recording.account" mark='@PostMapping(path = "/transfer"' />
+  </figure>
+  <figure>
+    <figcaption>evil.html, the other site’s page, written for an application of yours</figcaption>
+    <app-code-sample [code]="recording.evil" mark='action="http://localhost:8080/transfer"' />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A GET is not checked</h3>
+    <p>
+      Spring Security lets a <code>GET</code> through without a token, and an image on another page
+      is enough to send one. Never change anything in a <code>GET</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>SameSite is the browser’s lock</h3>
+    <p>
+      Spring’s session cookie says nothing about <code>SameSite</code> unless you set
+      <code>server.servlet.session.cookie.same-site</code>. Then each browser decides for itself
+      which posts from elsewhere carry it. Another port or subdomain of your own domain counts as
+      the same site, and a password of HTTP Basic is no cookie at all. Keep the token too.
+    </p>
+  </section>
+
+  <section>
+    <h3>With HTTP Basic, a session appears</h3>
+    <p>
+      The token has to be kept somewhere. With the protection on, the first page of yours that asks
+      for one gets a session cookie, and the token is good only beside it: an application you
+      thought of as stateless has sessions.
+    </p>
+  </section>
+
+  <section>
+    <h3>A token in a cookie</h3>
+    <p>
+      A request with a bearer token skips the CSRF check. Teach the resource server to read the
+      token from a cookie, with a <code>bearerTokenResolver</code>, and the browser adds it to every
+      forged request: that request skips the check and gets in, although nothing turned the
+      protection off.
+    </p>
+  </section>
+
+  <section>
+    <h3>Pages built by scripts</h3>
+    <p>
+      <code>csrf(CsrfConfigurer::spa)</code> puts the token in an <code>XSRF-TOKEN</code> cookie
+      that your script can read, and takes it back in an <code>X-XSRF-TOKEN</code> header. Another
+      site can make the browser send that cookie, but cannot read it to fill in the header.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, with Spring Security and the sign-in page it gives you, write a form at
+      <code>GET /transfer</code> that sends to <code>POST /transfer</code>. Turn nothing off.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Start with <code>--spring.security.user.password=</code> and a password of your own, and sign in
+    as <code>user</code> at <code>http://localhost:8080/transfer</code>. Your form answers
+    <code>sent 5 to ben</code>. Then save <code>evil.html</code> from above, open it in the same
+    browser and press its button: you never see <code>sent 50 to mallory</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.transferPage" mark="CsrfToken token" />
+  </ng-container>
+</app-build-it>

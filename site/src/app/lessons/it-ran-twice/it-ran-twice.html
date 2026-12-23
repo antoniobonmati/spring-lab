@@ -1,0 +1,132 @@
+<app-experiment
+  question="Two copies of the application run the same nightly @Scheduled method. How many reports are sent?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A shop sends a sales report every night at three. It grew, so it now runs <b>two copies</b> of
+      the application, <b>A</b> and <b>B</b>, against one database.
+    </p>
+    <app-setting
+      legend="The method first"
+      name="job"
+      [options]="jobs"
+      [value]="job()"
+      (valueChange)="chooseJob($event)"
+    />
+    <app-setting
+      legend="Copy B’s timer fires"
+      name="fires"
+      [options]="timings"
+      [value]="fires()"
+      (valueChange)="chooseFires($event)"
+    />
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <h3>What the copies did, in order</h3>
+      <ol class="timeline">
+        @for (step of steps(); track $index) {
+          <li [attr.data-copy]="step.copy">
+            <b>{{ step.copy }}</b>
+            &ngsp;<span>{{ step.does }}</span>
+          </li>
+        } @empty {
+          <li class="unknown" aria-hidden="true">?</li>
+        }
+      </ol>
+      <h3>The shop’s inbox</h3>
+      <ul class="inbox">
+        @for (copy of inbox(); track copy) {
+          <li>Nightly report, from copy {{ copy }}</li>
+        }
+      </ul>
+    </section>
+    <p class="note">
+      Recorded from two applications in Spring Boot {{ recording.springBoot }} on PostgreSQL. The
+      test fires each timer’s method on that copy’s scheduler thread, when it chooses.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change one of the two and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="code()" [mark]="mark()" />
+  <figure>
+    <figcaption>The table of runs</figcaption>
+    <app-code-sample [code]="recording.schema" mark="primary key (job, day)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>If the sending fails</h3>
+    <p>
+      The row above is committed before the report goes out, so a failure means no report today: at
+      most once. Claim and send in one transaction, and the row is rolled back for another copy to
+      take. But a mail already gone cannot be rolled back.
+    </p>
+  </section>
+
+  <section>
+    <h3>A job that runs more often</h3>
+    <p>
+      Name the row after the run, not the day: the hour, or the five minutes, the run belongs to.
+      Libraries exist that keep such a table for you.
+    </p>
+  </section>
+
+  <section>
+    <h3>One thread for all your jobs</h3>
+    <p>
+      The scheduler has one thread unless <code>spring.task.scheduling.pool.size</code> says
+      otherwise. A slow job makes every other job wait. With virtual threads on, Boot uses another
+      scheduler, <code>SimpleAsyncTaskScheduler</code>, so check this again then.
+    </p>
+  </section>
+
+  <section>
+    <h3>A failing job runs again</h3>
+    <p>
+      An exception is logged and the schedule goes on. Nothing retries that run, and nothing else
+      tells you: watch for it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Without &#64;EnableScheduling</h3>
+    <p><code>&#64;Scheduled</code> is ignored, and no timer is ever set.</p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, with a database, make a job that fires every ten seconds but sends its
+      report once a day, however many copies run.
+    </p>
+    <p><b>Try it:</b> start a second copy with <code>--server.port=8081</code>.</p>
+  </ng-container>
+  <ng-container done-when>
+    Both copies fire every ten seconds, and only one of them ever logs
+    <code>report sent</code>, once.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>schema.sql, with spring.sql.init.mode=always</figcaption>
+      <app-code-sample [code]="recording.schema" />
+    </figure>
+    <app-code-sample [code]="recording.app" mark="@EnableScheduling" />
+    <app-code-sample [code]="recording.report" mark="on conflict do nothing" />
+  </ng-container>
+</app-build-it>

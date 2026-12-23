@@ -1,0 +1,51 @@
+h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+/* One order for both copies; B is set in, so the two can be told apart without colour. */
+.timeline {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 5px 10px;
+  border-left: 6px solid var(--one);
+  border-radius: 8px;
+  background: var(--fog);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  animation: rise 0.4s var(--ease);
+}
+
+.timeline li[data-copy='B'] {
+  margin-left: 28px;
+  border-left-color: var(--two);
+}
+
+.timeline li.unknown {
+  justify-content: center;
+  border-left-color: var(--line);
+}
+
+.inbox {
+  display: grid;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+}
+
+.inbox li {
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-weight: 700;
+  animation: rise 0.45s var(--ease);
+}

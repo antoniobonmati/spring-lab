@@ -1,0 +1,151 @@
+<app-experiment
+  question="One seat is left and two threads call book() at once. How many are told they got it?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A concert has <b>one free seat</b>. The bean that sells it is a singleton: the thread of every
+      request calls the same object. Ana’s thread and Ben’s thread call <b>book()</b> at once.
+    </p>
+    <app-setting
+      legend="book() is"
+      name="way"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <div class="threads" aria-hidden="true">
+        <span>Ana’s thread</span>
+        <span>Ben’s thread</span>
+      </div>
+      <ol class="steps">
+        @for (step of steps(); track $index) {
+          <li [attr.data-who]="step.who" [class.waits]="step.waits" [class.locked]="step.locked">
+            <span class="who">{{ step.who }}</span>
+            <span class="does">{{ step.does }}</span>
+            @if (step.locked) {
+              <small class="held">holds the lock</small>
+            }
+          </li>
+        } @empty {
+          <li class="unknown" aria-hidden="true">?</li>
+        }
+      </ol>
+      <div class="outcome">
+        @for (one of told(); track one.name) {
+          <p class="told" [attr.data-answer]="one.answer">
+            {{ one.name }} is told: <b>{{ one.answer }}</b>
+          </p>
+        }
+        <p class="told">
+          Tickets sold: <b>{{ tickets() }}</b>
+        </p>
+      </div>
+    </section>
+    <p class="note">
+      Recorded from two real threads in Spring Boot {{ recording.springBoot }} on PostgreSQL. The
+      test holds Ana just before her commit, until Ben has finished or has to wait.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now write book() another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>synchronized and @Transactional</figcaption>
+    <app-code-sample
+      [code]="recording.synchronizedMethod"
+      mark="public synchronized boolean book(String who)"
+    />
+  </figure>
+  <figure>
+    <figcaption>The transaction inside the lock</figcaption>
+    <app-code-sample [code]="recording.lockAround" mark="return transaction.execute(status -> {" />
+  </figure>
+  <figure>
+    <figcaption>The database decides</figcaption>
+    <app-code-sample [code]="recording.database" mark="where id = 1 and free > 0" />
+  </figure>
+  <figure>
+    <figcaption>The tables</figcaption>
+    <app-code-sample [code]="recording.schema" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What the threads share</h3>
+    <p>
+      One object serves them all, so every thread sees the same fields. A local variable belongs to
+      one call. <code>count = count + 1</code> on a field loses visits; use an
+      <code>AtomicInteger</code>, or better, keep no state in the bean.
+    </p>
+  </section>
+
+  <section>
+    <h3>The fields Spring gives you are safe</h3>
+    <p>
+      The <code>EntityManager</code> in a repository is one object too. It is a stand-in that passes
+      each call to the session of the current transaction, so two threads never share a session.
+    </p>
+  </section>
+
+  <section>
+    <h3>Which object the lock is on</h3>
+    <p>
+      <code>synchronized</code> locks your object, not the proxy around it. Every other
+      <code>synchronized</code> method of the bean waits for the same lock.
+    </p>
+  </section>
+
+  <section>
+    <h3>Without a transaction</h3>
+    <p>
+      If each statement commits as it runs, <code>synchronized</code> alone does keep two threads
+      from selling the seat twice. It is the transaction around the method that opens the gap.
+    </p>
+  </section>
+
+  <section>
+    <h3>A Java lock stops at the application</h3>
+    <p>
+      Run two copies of the application and each has its own object and its own lock: both sell the
+      seat. What the database checks holds for every copy.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a coupon that can be used once, and have two threads redeem it at
+      startup.
+    </p>
+    <p><b>Step 1:</b> read the coupon, check that it is unused, then write.</p>
+    <p><b>Step 2:</b> let exactly one win, without <code>synchronized</code>.</p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows <code>redeemed by 1 of 2 threads</code>, every time you start it.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>schema.sql, with spring.sql.init.mode=always</figcaption>
+      <app-code-sample [code]="recording.couponSchema" />
+    </figure>
+    <app-code-sample [code]="recording.coupons" mark="and redeemed_by is null" />
+    <app-code-sample [code]="recording.runner" />
+  </ng-container>
+</app-build-it>

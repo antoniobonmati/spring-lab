@@ -1,0 +1,150 @@
+<app-experiment
+  question="Ana signs out of the shop, then opens her account again. Is she asked for her password?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      The shop keeps no passwords. It has Ana sign in at a <b>sign-in server</b>, with OpenID
+      Connect, and believes what that server says about her.
+    </p>
+    <app-setting
+      legend="Signing out"
+      name="signingOut"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      @for (phase of phases(); track phase.id) {
+        <div class="phase" [attr.data-phase]="phase.id">
+          <h3>{{ phase.title }}</h3>
+          <ol>
+            @for (hop of phase.hops; track $index) {
+              <li [attr.data-to]="hop.to" [class.password]="hop.password">
+                <span class="who">{{ hop.from }} → {{ hop.to }}</span>
+                &ngsp;<code>{{ hop.request }}</code>
+                @if (hop.password) {
+                  &ngsp;<b>Her password goes here, and only here</b>
+                }
+              </li>
+            }
+          </ol>
+          @if (!phase.hops.length) {
+            <p class="unknown">?</p>
+          }
+        </div>
+      }
+      <ul class="remembers">
+        @for (one of remembers(); track one.name) {
+          <li [attr.data-knows]="one.knows">{{ one.name }}: {{ one.knows }}</li>
+        }
+      </ul>
+    </section>
+    <p class="note">
+      Recorded from two applications in Spring Boot {{ recording.springBoot }}: the shop, and
+      Spring’s authorization server as the sign-in server, both started by the test. No real
+      provider is used, and no value of a request is kept.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now sign out the other way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <figure>
+    <figcaption>The shop’s application.yaml: this is all it needs to sign people in</figcaption>
+    <app-code-sample [code]="recording.shop" mark="issuer-uri" />
+  </figure>
+  <figure>
+    <figcaption>The second way of signing out</figcaption>
+    <app-code-sample
+      [code]="recording.everywhere"
+      mark="http.logout(logout -> logout.logoutSuccessHandler(there));"
+    />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The shop never sees her password</h3>
+    <p>
+      The browser brings the shop a <code>code</code>. The shop takes it to the sign-in server
+      itself, with its client secret, and gets the tokens back there, out of the browser’s reach.
+    </p>
+  </section>
+
+  <section>
+    <h3>An answer nobody asked for</h3>
+    <p>
+      The shop sends a <code>state</code> and checks it on the way back: an answer it did not ask
+      for is refused. With <code>code_challenge</code> and, later,
+      <code>code_verifier</code> (PKCE), it also shows that the one who redeems the code is the one
+      who asked for it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Who she is to your shop</h3>
+    <p>
+      Her name is the <code>sub</code> claim of the server’s token, and no role comes with it: she
+      has authorities such as <code>SCOPE_openid</code>. Which of these people may do what is still
+      yours to decide.
+    </p>
+  </section>
+
+  <section>
+    <h3>The secret, and the wire</h3>
+    <p>
+      The client secret is the shop’s own password: give it in the environment, never in the code.
+      Codes and tokens travel in these requests, so in production every address is HTTPS.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Make two projects: a sign-in server and a shop. Then make signing out of the shop sign Ana out
+      of the server too.
+    </p>
+    <p>
+      Start both with <code>SHOP_SECRET</code> in the environment, the server with
+      <code>ANA_PASSWORD</code> too, and the server first.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    At <code>http://127.0.0.1:8080/account</code> you sign in as <code>ana</code>. After
+    <code>/logout</code>, opening <code>/account</code> again, you are asked for the password.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>The server’s pom.xml</figcaption>
+      <app-code-sample [code]="recording.serverDependency" />
+    </figure>
+    <figure>
+      <figcaption>The server’s application.yaml</figcaption>
+      <app-code-sample [code]="recording.server" />
+    </figure>
+    <figure>
+      <figcaption>The shop’s pom.xml, with spring-boot-starter-webmvc</figcaption>
+      <app-code-sample [code]="recording.clientDependency" />
+    </figure>
+    <figure>
+      <figcaption>The shop’s application.yaml</figcaption>
+      <app-code-sample [code]="recording.shop" />
+    </figure>
+    <app-code-sample [code]="recording.account" />
+    <app-code-sample [code]="recording.everywhere" />
+  </ng-container>
+</app-build-it>

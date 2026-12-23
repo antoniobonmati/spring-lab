@@ -1,0 +1,137 @@
+<app-experiment
+  question="300 requests arrive at once, and what they need is not answering yet. How many can be waiting for it together?"
+  [choices]="counts"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A web application with Spring Boot’s defaults: Tomcat, and a connection pool for its database.
+      The database, or a service it calls, is having a bad day and answers <b>nothing</b> for a
+      while.
+    </p>
+    <app-setting
+      legend="Each request"
+      name="waits"
+      [options]="waitings"
+      [value]="waits()"
+      (valueChange)="chooseWaits($event)"
+    />
+    <app-setting
+      legend="spring.threads.virtual.enabled"
+      name="threads"
+      [options]="kinds"
+      [value]="threads()"
+      (valueChange)="chooseThreads($event)"
+    />
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <h3>The {{ recording.requests }} requests</h3>
+      <div class="share" aria-hidden="true">
+        @if (run()) {
+          @for (place of places(); track place.kind) {
+            @if (place.count) {
+              <span [class]="place.kind" [style.flex-grow]="place.count"></span>
+            }
+          }
+        }
+      </div>
+      <ul class="places">
+        @for (place of places(); track place.kind) {
+          <li [class]="place.kind">
+            <span>{{ place.name }}</span>
+            &ngsp;<b>{{ place.count ?? '?' }}</b>
+          </li>
+        }
+      </ul>
+      @if (run(); as run) {
+        <p class="thread-name">
+          A request’s thread is <code>{{ run.thread }}</code>,
+          {{ run.virtual ? 'a virtual thread' : 'a platform thread' }}. When the answers came,
+          {{ run.answered }} requests were answered.
+        </p>
+      }
+    </section>
+    <p class="note">
+      Recorded from {{ recording.requests }} real requests to Spring Boot
+      {{ recording.springBoot }}. The test keeps the table locked, or the service silent, until it
+      has counted.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now change one of the two and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="recording.shop" [mark]="mark()" />
+  <figure>
+    <figcaption>application.properties, for virtual threads</figcaption>
+    <app-code-sample [code]="recording.virtualThreads" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The pool did not grow</h3>
+    <p>
+      It holds 10 connections unless <code>spring.datasource.hikari.maximum-pool-size</code> says
+      otherwise. A request that waits 30 seconds for one, the <code>connection-timeout</code>, fails
+      with <code>CannotGetJdbcConnectionException</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>Tomcat’s thread limit stops counting</h3>
+    <p>
+      With virtual threads, <code>server.tomcat.threads.max</code> limits nothing: set it to 1 and
+      two requests still run together.
+    </p>
+  </section>
+
+  <section>
+    <h3>Your tasks change too</h3>
+    <p>
+      The <code>applicationTaskExecutor</code> that <code>&#64;Async</code> uses stops being a pool
+      with a queue. It becomes a <code>SimpleAsyncTaskExecutor</code>: a new virtual thread for each
+      task.
+    </p>
+  </section>
+
+  <section>
+    <h3>A limit you now have to choose</h3>
+    <p>
+      Those 200 threads also protected whatever you call. To keep a limit, put
+      <code>&#64;ConcurrencyLimit(10)</code> on the method, with
+      <code>&#64;EnableResilientMethods</code>: the eleventh call waits.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make <code>GET /thread</code> answer
+      <code>Thread.currentThread().toString()</code>. Call it, then turn virtual threads on and call
+      it again.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl localhost:8080/thread</code> answers a line that starts with
+    <code>VirtualThread</code>, and without your setting, with <code>Thread</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="recording.virtualThreads" />
+    </figure>
+    <app-code-sample [code]="recording.whoAmI" mark="Thread.currentThread()" />
+  </ng-container>
+</app-build-it>

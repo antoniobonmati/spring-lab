@@ -1,0 +1,43 @@
+.card {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+
+h3 {
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+.forged {
+  margin-top: 0;
+  border-style: dashed;
+  border-color: var(--two);
+}
+
+.forged code span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.added {
+  margin-top: 8px;
+}
+
+.money {
+  text-align: center;
+}
+
+.money b {
+  display: block;
+  font-size: 2rem;
+}
+
+.money.gone {
+  border-color: var(--two);
+}
+
+.money.kept {
+  border-color: var(--three);
+}

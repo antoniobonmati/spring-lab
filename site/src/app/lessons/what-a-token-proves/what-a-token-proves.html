@@ -1,0 +1,153 @@
+<app-experiment
+  question="This token reaches your API. Is it accepted?"
+  [choices]="outcomes"
+  [(choice)]="guess"
+  (run)="replay()"
+>
+  <div setup>
+    <p>
+      A sign-in server gives out signed tokens, JWTs. A shop’s API trusts them: a request with one
+      needs no password and no session.
+    </p>
+    <app-setting
+      legend="The request carries"
+      name="token"
+      [options]="tokens"
+      [value]="token()"
+      (valueChange)="chooseToken($event)"
+    />
+    <app-setting
+      legend="The API is told"
+      name="config"
+      [options]="configs"
+      [value]="config()"
+      (valueChange)="chooseConfig($event)"
+    />
+    <figure>
+      <figcaption>application.yaml</figcaption>
+      <app-code-sample [code]="properties()" />
+    </figure>
+  </div>
+
+  <div stage>
+    <section aria-label="What happened">
+      <h3>What the token says</h3>
+      <ul class="token">
+        @for (claim of claims(); track claim.name) {
+          <li>
+            <code>{{ claim.name }}</code>
+            &ngsp;<span>"{{ claim.value }}"</span>
+          </li>
+        }
+        <li>
+          <code>exp</code>
+          &ngsp;<span>{{ expires() }}</span>
+        </li>
+        <li class="seal">{{ signed() }}</li>
+        <li class="seal">signature left out</li>
+      </ul>
+      <p class="stamp" [attr.data-status]="answer()?.status">
+        @if (answer(); as answer) {
+          @if (answer.status === 200) {
+            <b>200</b> Accepted
+          } @else {
+            <b>{{ answer.status }}</b> Refused: {{ answer.reason }}
+          }
+        } @else {
+          ?
+        }
+      </p>
+    </section>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}. Keys and tokens are
+      made while the test runs and kept nowhere. The names and addresses are made up.
+    </p>
+  </div>
+
+  @if (predicted() !== null) {
+    <div class="answer">
+      <h2>{{ verdict() }}</h2>
+      <p>{{ explanation() }}</p>
+      <p>Now send another token and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    <code>jwk-set-uri</code> proves who signed the token and that nothing in it changed.
+    <code>issuer-uri</code> compares <code>iss</code>. <code>audiences</code> compares
+    <code>aud</code>. None of them says that Ana may still do this today.
+  </p>
+  <figure>
+    <figcaption>The controller: who is asking comes from the token</figcaption>
+    <app-code-sample [code]="recording.controller" mark="token.getSubject()" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Nobody is asked</h3>
+    <p>
+      The API fetches the keys once and keeps them, and asks for them again only when a token names
+      a key it does not have. It asks nobody about a token, so a token of somebody who signed out,
+      or was removed, works until it expires. Keep lifetimes short.
+    </p>
+  </section>
+
+  <section>
+    <h3>Signed is not secret</h3>
+    <p>
+      Anybody who holds a token can read its claims, without any key. Put no secret in one, never
+      log it, and send it over HTTPS only: whoever has it can use it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Roles are not read unless you say so</h3>
+    <p>
+      The <code>scope</code> claim becomes authorities such as <code>SCOPE_orders.read</code>. A
+      <code>roles</code> claim is ignored until
+      <code>spring.security.oauth2.resourceserver.jwt.authorities-claim-name</code> names it, and
+      then <code>scope</code> is no longer read.
+    </p>
+  </section>
+
+  <section>
+    <h3>The issuer is a check of its own</h3>
+    <p>
+      With <code>jwk-set-uri</code> alone, <code>iss</code> is never compared. Add
+      <code>issuer-uri</code>, and a token that names another issuer is refused.
+    </p>
+  </section>
+
+  <section>
+    <h3>The sixty seconds</h3>
+    <p>
+      The grace belongs to <code>JwtTimestampValidator</code>. To change it, define a
+      <code>JwtDecoder</code> of your own and give that validator another <code>Duration</code>.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a <code>JwtDecoder</code> that takes only tokens for
+      <code>books-api</code> that say when they expire. At startup, sign three tokens with a key
+      kept in memory and try them: one for <code>books-api</code>, one for <code>payroll-api</code>,
+      and one with no expiry time.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows <code>books-api: accepted</code>, <code>payroll-api: refused</code> and
+    <code>no expiry: refused</code>, and no token.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>pom.xml</figcaption>
+      <app-code-sample [code]="recording.dependency" />
+    </figure>
+    <app-code-sample [code]="recording.tokens" mark="new JwtAudienceValidator" />
+  </ng-container>
+</app-build-it>
