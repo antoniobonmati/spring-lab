@@ -1,0 +1,136 @@
+<app-experiment
+  question="Two customers are waiting for the courier. How many of the pool’s 2 connections are free?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>GET /quotes/…</b> reads a price in a <code>&#64;Transactional</code> method, then asks a
+      courier’s service how long delivery takes. Today the courier is slow. The pool has
+      <b>2</b> connections.
+    </p>
+    <p>
+      While two customers wait, a third asks only for the stock: <b>GET /stock/coffee</b>, one
+      query.
+    </p>
+    <app-setting
+      legend="The shop runs with"
+      name="shop"
+      [options]="shops"
+      [value]="shop()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="heading">The pool</p>
+    <ul class="pool">
+      @for (slot of seen().slots; track $index) {
+        <li [attr.data-held]="slot.held">{{ slot.text }}</li>
+      }
+    </ul>
+    <p class="heading">The requests, in the order they came</p>
+    <ol class="requests">
+      @for (request of seen().requests; track request.path) {
+        <li [class.stuck]="request.stuck" [style.--step]="$index">
+          <code>GET {{ request.path }}</code>
+          {{ ' ' }}
+          <span>{{ request.state }}</span>
+        </li>
+      }
+    </ol>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }} on PostgreSQL, read from the pool
+      itself while the courier had not answered.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.free) {
+          Right: {{ result.free }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.free }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the shop and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="serviceCode()" [mark]="serviceMark()" />
+  <app-code-sample [code]="catalogCode" mark="@Transactional(readOnly = true)" />
+  <figure>
+    <figcaption>application.properties</figcaption>
+    <app-code-sample [code]="propertiesCode()" mark="spring.jpa.open-in-view=false" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Ten connections, thirty seconds</h3>
+    <p>
+      By default the pool has 10 (<code>spring.datasource.hikari.maximum-pool-size</code>), and a
+      request waits 30 seconds for one before it fails
+      (<code>spring.datasource.hikari.connection-timeout</code>).
+    </p>
+  </section>
+
+  <section>
+    <h3>Why it is kept</h3>
+    <p>
+      Spring sets <code>hibernate.connection.handling_mode</code> to
+      <code>DELAYED_ACQUISITION_AND_HOLD</code>: the connection is taken at the first query and kept
+      until the persistence context closes.
+    </p>
+  </section>
+
+  <section>
+    <h3>Nothing is taken before it is needed</h3>
+    <p>A request that sends no query holds no connection, however long it waits.</p>
+  </section>
+
+  <section>
+    <h3>If you must keep open-in-view</h3>
+    <p>
+      <code
+        >spring.jpa.properties.hibernate.connection.handling_mode=DELAYED_ACQUISITION_AND_RELEASE_AFTER_TRANSACTION</code
+      >
+      gives the connection back after each transaction. It changes how every transaction gets its
+      connection, so test yours.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with JPA, make <code>GET /quotes/coffee</code> read a price and then call
+      a slow endpoint of your own, one that sleeps five seconds. Set
+      <code>spring.datasource.hikari.maximum-pool-size=1</code>.
+    </p>
+    <p><b>Step 1:</b> ask for a quote and, while it waits, for the stock.</p>
+    <p><b>Step 2:</b> make the stock answer at once, with the pool still at one.</p>
+  </ng-container>
+  <ng-container done-when>
+    While <code>curl localhost:8080/quotes/coffee</code> is still waiting,
+    <code>curl localhost:8080/stock/coffee</code> answers at once.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="buildPropertiesCode" mark="spring.jpa.open-in-view=false" />
+    </figure>
+    <app-code-sample [code]="productCode" />
+    <app-code-sample [code]="repositoryCode" />
+    <app-code-sample [code]="catalogCode" />
+    <app-code-sample [code]="courierCode" />
+    <app-code-sample [code]="quotesCode" />
+    <app-code-sample [code]="readThenAskCode" />
+    <app-code-sample [code]="controllerCode" />
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,71 @@
+/* Two timers, one inside the other, with each query in the one that was running. */
+.request {
+  padding: 12px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.service {
+  padding: 10px 12px;
+  border: 2px solid var(--one);
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.name span,
+.label {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.request ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request li {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--paper);
+  font:
+    0.75rem/1.5 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  animation: rise 0.4s var(--ease) both;
+  animation-delay: calc(var(--step) * 0.12s);
+}
+
+/* The queries the service's timer never saw. */
+.json {
+  padding: 10px 0 0;
+}
+
+.json .label {
+  margin-bottom: 6px;
+}
+
+.json li {
+  border: 2px dashed var(--two);
+}
+
+.total {
+  margin-top: 8px;
+  font-weight: 700;
+  text-align: right;
+}

@@ -1,0 +1,58 @@
+/* Each delivery as its own slip: what it sent, how it ended and what Ana had then. */
+.delivery {
+  margin-bottom: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--step) * 0.35s);
+}
+
+.delivery h3 {
+  padding: 6px 14px;
+  background: var(--fog);
+  font-size: 0.95rem;
+}
+
+.delivery ol {
+  margin: 0;
+  padding: 8px 14px 0;
+  list-style: none;
+}
+
+.delivery li {
+  padding: 3px 0;
+  font:
+    0.8rem/1.5 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.delivery li[data-commit] {
+  font-weight: 700;
+}
+
+.end {
+  margin: 6px 14px 0;
+  padding: 6px 0;
+  border-top: 2px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.end[data-finished='false'] {
+  border-top: 2px dashed var(--two);
+}
+
+.points {
+  padding: 0 14px 10px;
+  text-align: right;
+}
+
+.points b {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}

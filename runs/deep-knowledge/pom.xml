@@ -19,6 +19,8 @@
 		<module>proxies</module>
 		<module>persistence-context</module>
 		<module>transactions-in-depth</module>
+		<module>events-and-caches</module>
+		<module>performance</module>
 	</modules>
 	<dependencies>
 		<dependency>

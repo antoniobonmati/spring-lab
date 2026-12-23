@@ -1,0 +1,50 @@
+/* The two lives of the shop: what its database and the warehouse held in each. */
+.life {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  animation: rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--step) * 0.4s);
+}
+
+.life:first-child {
+  border-style: dashed;
+  border-color: var(--two);
+}
+
+.life h3 {
+  font-size: 0.95rem;
+}
+
+.queue {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--fog);
+}
+
+.queue p {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.queue ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue li {
+  padding: 3px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-weight: 700;
+}

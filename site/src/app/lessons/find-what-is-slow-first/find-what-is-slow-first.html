@@ -1,0 +1,156 @@
+<app-experiment
+  question="GET /orders runs 6 queries. How many run while your timer on the service is running?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>GET /orders</b> lists five orders, each with its customer’s name, and it is slow. You
+      suspect the service, so you put a timer on it: <b>&#64;Observed</b>. Each order belongs to a
+      different customer, and the customer is loaded lazily.
+    </p>
+    <app-setting
+      legend="The service returns"
+      name="returns"
+      [options]="returnOptions"
+      [value]="returns()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <div class="request">
+      <p class="name">
+        <code>http.server.requests</code>
+        {{ ' ' }}
+        <span>the whole request</span>
+      </p>
+      <div class="service">
+        <p class="name">
+          <code>orders.list</code>
+          {{ ' ' }}
+          <span>your timer</span>
+        </p>
+        <ol>
+          @for (query of seen().inside; track $index) {
+            <li [style.--step]="$index">{{ query.sql }}</li>
+          }
+        </ol>
+        <p class="total">{{ seen().serviceTotal }}</p>
+      </div>
+      <div class="json">
+        <p class="label">After list() returned, until the answer was written</p>
+        <ol>
+          @for (query of seen().outside; track $index) {
+            <li [style.--step]="$index + 1">{{ query.sql }}</li>
+          }
+        </ol>
+      </div>
+      <p class="total">{{ seen().requestTotal }}</p>
+    </div>
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }} on PostgreSQL. No times are shown:
+      what counts is which timer each query falls in.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.inside) {
+          Right: {{ result.inside }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.inside }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now return the other thing and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="serviceCode()" [mark]="mark()" />
+  <app-code-sample [code]="orderCode" mark="customer.getName();" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Start from the request</h3>
+    <p>
+      With Actuator, every request is already timed as <code>http.server.requests</code>, under the
+      pattern <code>/orders/&#123;id&#125;</code> and not each id. Look there first, then narrow
+      down.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Observed needs switching on</h3>
+    <p>
+      It does nothing until <code>management.observations.annotations.enabled=true</code>. It also
+      needs <code>spring-boot-starter-aspectj</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>The numbers are not on the web</h3>
+    <p>
+      <code>/actuator/metrics</code> answers 404 by default. Expose it with
+      <code>management.endpoints.web.exposure.include=metrics</code>, and protect it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Let Hibernate count</h3>
+    <p>
+      Set <code>spring.jpa.properties.hibernate.generate_statistics=true</code> and
+      <code>logging.level.org.hibernate.session.metrics=debug</code>: each session logs how many
+      statements it ran.
+    </p>
+  </section>
+
+  <section>
+    <h3>Why the late queries work at all</h3>
+    <p>
+      <code>spring.jpa.open-in-view</code>, on by default, keeps the persistence context open while
+      the answer is written. Turn it off and the lazy version answers 500.
+    </p>
+  </section>
+
+  <section>
+    <h3>Finding is not fixing</h3>
+    <p>
+      Both versions run six queries. “One query or a hundred” shows how to make them one. Measure
+      again after you do.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with JPA, <code>spring-boot-starter-actuator</code> and
+      <code>spring-boot-starter-aspectj</code>, list orders with each customer’s name, the customers
+      in a table of their own.
+    </p>
+    <p><b>Step 1:</b> set <code>spring.jpa.open-in-view=false</code> and ask for the list.</p>
+    <p><b>Step 2:</b> make it answer again, with that setting left in place.</p>
+  </ng-container>
+  <ng-container done-when>
+    <code>curl -i localhost:8080/orders</code> answers 200 with the names, and
+    <code>application.properties</code> still says <code>spring.jpa.open-in-view=false</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="customerCode" />
+    <app-code-sample [code]="orderCode" />
+    <app-code-sample [code]="repositoryCode" />
+    <app-code-sample [code]="interfaceCode" />
+    <app-code-sample [code]="recordsCode" mark="order.getCustomerName()" />
+    <app-code-sample [code]="controllerCode" />
+    <figure>
+      <figcaption>To time the service too, in application.properties</figcaption>
+      <app-code-sample [code]="propertiesCode" />
+    </figure>
+  </ng-container>
+</app-build-it>

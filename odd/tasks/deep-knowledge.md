@@ -68,9 +68,23 @@ The visitor ships Spring applications and wants to know why they do what they do
 - [x] D5 Transactions in depth (4): propagation, isolation, deadlocks, after the commit.
 - [ ] D6 Concurrency (4): threads and singletons, virtual threads, async, scheduled twice.
 - [ ] D7 Security in depth (4): the filter chain, tokens, other sign-ins, CSRF.
-- [ ] D8 Events and caches (4): events, caching, the same message twice, the outbox.
-- [ ] D9 Performance (4): find it first, the pool, tracing one request, startup.
+- [x] D8 Events and caches (4): events, caching, the same message twice, the outbox.
+- [x] D9 Performance (4): find it first, the pool, tracing one request, startup.
 - [ ] D10 Final project: one application that needs all nine topics. Propose its scope to the owner first.
+
+## Final project proposal
+
+A box office that sells the seats of one show, built in steps. Each step ends with a check the visitor runs.
+1. Beans and scopes: one seat map, a basket for each request. Check: two requests never see each other's basket.
+2. Auto-configuration: your own starter brings the payment client. Check: the conditions report lists it, and your bean replaces it.
+3. Proxies: an aspect records every sale. Check: a sale started inside the class is recorded too.
+4. Persistence context: the seats with their prices. Check: a test counts the queries.
+5. Transactions in depth: two buyers ask for the last seat. Check: ordered by latches, exactly one gets it.
+6. Concurrency: the receipt is made on another thread. Check: the buyer is answered while the receipt is held back.
+7. Security in depth: buyers see their own tickets, door staff scan them with a token. Check: tests get 401, 403 and 200.
+8. Events and caches: an outbox tells the printer, which drops repeats; the seat map is cached. Check: kill it after a sale's commit, restart, one ticket.
+9. Performance: a pool of two and a slow payment service. Check: the seat map still answers, and both logs share a trace id.
+Left out: a user interface, real payments and e-mail, a message broker, refunds, a second show, deployment and load tests.
 
 ## Log
 
@@ -80,3 +94,5 @@ The visitor ships Spring applications and wants to know why they do what they do
 - L4: D3 written: the four lessons of Proxies (module `proxies`, H2 and AspectJ). Results are read from what Spring itself logs about transactions and the cache. Checked against the installed 4.2.0: an `@annotation` pointcut does not match an annotation on an interface method, though `@Transactional` there works.
 - L5: D4 written: the four lessons of Persistence context (module `persistence-context`, PostgreSQL), and `testing/` (artifact `deep-knowledge-testing`) with the database and SQL log. Calls and batches are counted at the JDBC connection. Found on the installed 4.2.0: with open-in-view, a change made in a `readOnly` or unannotated method is written by the next commit of the same request.
 - L6: D5 written: the four lessons of Transactions in depth (module `transactions-in-depth`, PostgreSQL); `testing/` gained `JdbcWatch`. Found on the installed 4.2.0: a `save()` in an `AFTER_COMMIT` listener is lost without an error; `NESTED` does not work with JPA even when allowed; Hibernate's `PESSIMISTIC_WRITE` is `for no key update` on PostgreSQL.
+- L7: D8 written: the four lessons of Events and caches (module `events-and-caches`, PostgreSQL); `testing/` gained `Jvm`, a process the outbox kills. Found on the installed 4.2.0: an event published in `@PostConstruct` never reaches `@EventListener` methods; `save()` of a handled message id merges and fails nothing; `TransactionExecutionListener.afterCommit` runs after the after-commit listeners.
+- L8: D9 written: the four lessons of Performance (module `performance`, PostgreSQL, Brave with no exporter, `process-aot` for one application); `testing/` gained `OtherService`. Found on the installed 4.2.0: with open-in-view a request keeps its connection after its transaction; `spring.task.execution.propagate-context` is off by default. D10 proposed above, not built.

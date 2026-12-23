@@ -271,18 +271,32 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'tell-the-others',
               title: 'Tell the others',
+              load: () =>
+                import('../lessons/tell-the-others/tell-the-others').then((m) => m.TellTheOthers),
             },
             {
               slug: 'remember-the-answer',
               title: 'Remember the answer',
+              load: () =>
+                import('../lessons/remember-the-answer/remember-the-answer').then(
+                  (m) => m.RememberTheAnswer,
+                ),
             },
             {
               slug: 'the-same-message-twice',
               title: 'The same message twice',
+              load: () =>
+                import('../lessons/the-same-message-twice/the-same-message-twice').then(
+                  (m) => m.TheSameMessageTwice,
+                ),
             },
             {
               slug: 'save-and-send-together',
               title: 'Save and send together',
+              load: () =>
+                import('../lessons/save-and-send-together/save-and-send-together').then(
+                  (m) => m.SaveAndSendTogether,
+                ),
             },
           ],
         },
@@ -294,18 +308,31 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'find-what-is-slow-first',
               title: 'Find what is slow first',
+              load: () =>
+                import('../lessons/find-what-is-slow-first/find-what-is-slow-first').then(
+                  (m) => m.FindWhatIsSlowFirst,
+                ),
             },
             {
               slug: 'how-many-connections',
               title: 'How many connections?',
+              load: () =>
+                import('../lessons/how-many-connections/how-many-connections').then(
+                  (m) => m.HowManyConnections,
+                ),
             },
             {
               slug: 'follow-one-request',
               title: 'Follow one request',
+              load: () =>
+                import('../lessons/follow-one-request/follow-one-request').then(
+                  (m) => m.FollowOneRequest,
+                ),
             },
             {
               slug: 'start-faster',
               title: 'Start faster',
+              load: () => import('../lessons/start-faster/start-faster').then((m) => m.StartFaster),
             },
           ],
         },

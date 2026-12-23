@@ -1,0 +1,155 @@
+<app-experiment
+  question="The shop has 3 beans of its own. How many exist when it says it has started?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A shop starts too slowly. It has a controller, a service and <b>Mail</b>, which needs the
+      setting <code>mail.host</code>. A fourth bean, a reports page, exists only with
+      <code>app.reports=true</code>. Choose how to start it, then predict.
+    </p>
+    <app-setting
+      legend="Started with"
+      name="way"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="heading">When it says “Started”</p>
+    <ul class="beans">
+      @for (bean of beans(); track bean.name) {
+        <li [attr.data-built]="bean.built">
+          <code>{{ bean.name }}</code>
+          {{ ' ' }}
+          <span>{{ bean.built === null ? '?' : bean.built ? 'built' : 'not yet' }}</span>
+        </li>
+      }
+    </ul>
+    <p class="heading">What else is different</p>
+    <dl class="facts">
+      @for (fact of facts(); track fact.name) {
+        <div>
+          <dt>{{ fact.name }}</dt>
+          {{ ' ' }}
+          <dd>{{ fact.value ?? '?' }}</dd>
+        </div>
+      }
+    </dl>
+    <p class="note">
+      Recorded from real starts of Spring Boot {{ springBoot }} in JVMs of their own. No times are
+      shown: they depend on the machine and on your application.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.built) {
+          Right: {{ result.built }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.built }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now start it another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  @if (way() === 'aot') {
+    <figure>
+      <figcaption>pom.xml, so that the build runs Spring AOT</figcaption>
+      <app-code-sample [code]="pluginCode" mark="<goal>process-aot</goal>" />
+    </figure>
+    <figure>
+      <figcaption>An option for java -jar, to use it</figcaption>
+      <app-code-sample [code]="command()" />
+    </figure>
+  } @else if (way() === 'cache') {
+    <figure>
+      <figcaption>Options for java -jar: the training run, then every start</figcaption>
+      <app-code-sample [code]="command()" mark="-XX:AOTCache=app.aot" />
+    </figure>
+  } @else if (way() === 'lazy') {
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="command()" />
+    </figure>
+  }
+  <app-code-sample [code]="mailCode" mark="&#36;{mail.host}" />
+  <app-code-sample [code]="reportsCode" mark='@ConditionalOnProperty("app.reports")' />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What AOT fixes at the build</h3>
+    <p>
+      Which beans exist. Conditions such as <code>&#64;ConditionalOnProperty</code> are judged while
+      building, with the settings of the build, not those of the start.
+    </p>
+  </section>
+
+  <section>
+    <h3>The cache checks its jars</h3>
+    <p>
+      After a jar changes, the JVM does not use the classes of the old cache. The shop still starts,
+      loading them as usual, so a stale cache is easy to miss.
+    </p>
+  </section>
+
+  <section>
+    <h3>Keep one bean eager</h3>
+    <p>
+      <code>&#64;Lazy(false)</code> on a bean makes it at startup even when everything else waits,
+      and its missing settings stop the start again.
+    </p>
+  </section>
+
+  <section>
+    <h3>&#64;Scheduled still runs</h3>
+    <p>
+      With lazy initialization, Spring Boot still makes at startup the beans that have
+      <code>&#64;Scheduled</code> methods, so their schedules begin.
+    </p>
+  </section>
+
+  <section>
+    <h3>Which one</h3>
+    <p>
+      They save different work: AOT the reading of configuration, the cache the loading of classes,
+      lazy initialization the building of beans. Time your own application before and after.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give a bean a constructor that needs
+      <code>&#64;Value("&#36;&#123;mail.host&#125;")</code>, set
+      <code>spring.main.lazy-initialization=true</code> and leave <code>mail.host</code> out.
+    </p>
+    <p><b>Step 1:</b> start it and see that it starts.</p>
+    <p>
+      <b>Step 2:</b> make the missing setting stop the start, with lazy initialization still on.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With <code>mail.host</code> not set, the application does not start, and the log names
+    <code>mail.host</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>application.properties</figcaption>
+      <app-code-sample [code]="buildPropertiesCode" />
+    </figure>
+    <app-code-sample [code]="buildAppCode" />
+    <app-code-sample [code]="buildMailCode" mark="@Lazy(false)" />
+  </ng-container>
+</app-build-it>

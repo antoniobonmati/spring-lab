@@ -1,0 +1,34 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "openInView" : {
+      "size" : 2,
+      "held" : 2,
+      "stockAnsweredFirst" : false,
+      "waiting" : 1
+    },
+    "closed" : {
+      "size" : 2,
+      "held" : 0,
+      "stockAnsweredFirst" : true,
+      "waiting" : 0
+    },
+    "inside" : {
+      "size" : 2,
+      "held" : 2,
+      "stockAnsweredFirst" : false,
+      "waiting" : 1
+    }
+  },
+  "readThenAsk" : "@Service\npublic class ReadThenAsk implements Quotes {\n\n    private final Catalog catalog;\n    private final Courier courier;\n\n    ReadThenAsk(Catalog catalog, Courier courier) {\n        this.catalog = catalog;\n        this.courier = courier;\n    }\n\n    @Override\n    public Quote quote(String item) {\n        int price = catalog.price(item); // its transaction ends here\n        return new Quote(price, courier.days(item));\n    }\n}",
+  "askInTransaction" : "@Service\npublic class AskInTransaction implements Quotes {\n\n    private final Catalog catalog;\n    private final Courier courier;\n\n    AskInTransaction(Catalog catalog, Courier courier) {\n        this.catalog = catalog;\n        this.courier = courier;\n    }\n\n    @Transactional(readOnly = true)\n    @Override\n    public Quote quote(String item) {\n        int price = catalog.price(item);\n        return new Quote(price, courier.days(item)); // still inside\n    }\n}",
+  "catalog" : "@Service\npublic class Catalog {\n\n    private final ProductRepository products;\n\n    Catalog(ProductRepository products) {\n        this.products = products;\n    }\n\n    @Transactional(readOnly = true)\n    public int price(String item) {\n        return products.findById(item).orElseThrow().getPrice();\n    }\n\n    @Transactional(readOnly = true)\n    public int stock(String item) {\n        return products.findById(item).orElseThrow().getStock();\n    }\n}",
+  "courier" : "/** Another company's service, and today a slow one. */\n@Component\npublic class Courier {\n\n    private final RestClient http;\n\n    Courier(RestClient.Builder builder, @Value(\"${courier.url}\") String url) {\n        this.http = builder.baseUrl(url).build();\n    }\n\n    public int days(String item) {\n        return http.get().uri(\"/delivery/{item}\", item).retrieve().body(Integer.class);\n    }\n}",
+  "controller" : "@RestController\npublic class ShopController {\n\n    private final Quotes quotes;\n    private final Catalog catalog;\n\n    ShopController(Quotes quotes, Catalog catalog) {\n        this.quotes = quotes;\n        this.catalog = catalog;\n    }\n\n    @GetMapping(\"/quotes/{item}\")\n    public Quotes.Quote quote(@PathVariable String item) {\n        return quotes.quote(item);\n    }\n\n    @GetMapping(\"/stock/{item}\")\n    public int stock(@PathVariable String item) {\n        return catalog.stock(item); // one query\n    }\n}",
+  "quotes" : "public interface Quotes {\n\n    record Quote(int price, int days) {}\n\n    Quote quote(String item);\n}",
+  "product" : "@Entity\npublic class Product {\n\n    @Id\n    private String item;\n\n    private int price;\n    private int stock;\n\n    public int getPrice() {\n        return price;\n    }\n\n    public int getStock() {\n        return stock;\n    }\n}",
+  "repository" : "public interface ProductRepository extends JpaRepository<Product, String> {}",
+  "properties" : "spring.datasource.hikari.maximum-pool-size=2",
+  "offProperties" : "spring.datasource.hikari.maximum-pool-size=2\nspring.jpa.open-in-view=false",
+  "buildProperties" : "spring.datasource.hikari.maximum-pool-size=1\nspring.jpa.open-in-view=false\ncourier.url=http://localhost:8080"
+}

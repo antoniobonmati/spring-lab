@@ -1,0 +1,48 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "save" : {
+      "deliveries" : [ {
+        "statements" : [ "select id, customer, points from message where not done order by id limit 1", "select h1_0.id from handled h1_0 where h1_0.id=?", "update account set points = points + ? where customer = ?", "insert into handled (id) values (?)", "COMMIT" ],
+        "finished" : false,
+        "points" : 10
+      }, {
+        "statements" : [ "select id, customer, points from message where not done order by id limit 1", "select h1_0.id from handled h1_0 where h1_0.id=?", "update account set points = points + ? where customer = ?", "COMMIT", "update message set done = true where id = ?" ],
+        "finished" : true,
+        "points" : 20
+      } ]
+    },
+    "insert" : {
+      "deliveries" : [ {
+        "statements" : [ "select id, customer, points from message where not done order by id limit 1", "insert into handled (id) values (?) on conflict do nothing", "update account set points = points + ? where customer = ?", "COMMIT" ],
+        "finished" : false,
+        "points" : 10
+      }, {
+        "statements" : [ "select id, customer, points from message where not done order by id limit 1", "insert into handled (id) values (?) on conflict do nothing", "COMMIT", "update message set done = true where id = ?" ],
+        "finished" : true,
+        "points" : 10
+      } ]
+    },
+    "none" : {
+      "deliveries" : [ {
+        "statements" : [ "select id, customer, points from message where not done order by id limit 1", "update account set points = points + ? where customer = ?", "COMMIT" ],
+        "finished" : false,
+        "points" : 10
+      }, {
+        "statements" : [ "select id, customer, points from message where not done order by id limit 1", "update account set points = points + ? where customer = ?", "COMMIT", "update message set done = true where id = ?" ],
+        "finished" : true,
+        "points" : 20
+      } ]
+    }
+  },
+  "delivery" : "@Component\npublic class Delivery {\n\n    private final Mailbox mailbox;\n    private final Points points;\n\n    Delivery(Mailbox mailbox, Points points) {\n        this.mailbox = mailbox;\n        this.points = points;\n    }\n\n    public void deliverOne() {\n        mailbox.next().ifPresent(message -> {\n            points.add(message); // one transaction\n            mailbox.done(message); // the queue only hears of it now\n        });\n    }\n}",
+  "mailbox" : "/** A queue in a table. A message stays in it until somebody says it is done. */\n@Component\npublic class Mailbox {\n\n    private final JdbcClient sql;\n\n    Mailbox(JdbcClient sql) {\n        this.sql = sql;\n    }\n\n    public Optional<Message> next() {\n        return sql.sql(\"select id, customer, points from message where not done order by id limit 1\")\n                .query(Message.class)\n                .optional();\n    }\n\n    public void done(Message message) {\n        sql.sql(\"update message set done = true where id = ?\").param(message.id()).update();\n    }\n}",
+  "message" : "public record Message(String id, String customer, int points) {}",
+  "interface" : "/** Adds the points of a message to a customer's account. */\npublic interface Points {\n\n    void add(Message message);\n}",
+  "save" : "@Service\npublic class SaveFirst implements Points {\n\n    private final HandledRepository handled;\n    private final JdbcClient sql;\n\n    SaveFirst(HandledRepository handled, JdbcClient sql) {\n        this.handled = handled;\n        this.sql = sql;\n    }\n\n    @Transactional\n    @Override\n    public void add(Message message) {\n        // The id is the primary key, so a second time has to fail here. Or has it?\n        handled.save(new Handled(message.id()));\n        sql.sql(\"update account set points = points + ? where customer = ?\")\n                .params(message.points(), message.customer())\n                .update();\n    }\n}",
+  "insert" : "@Service\npublic class InsertFirst implements Points {\n\n    private final JdbcClient sql;\n\n    InsertFirst(JdbcClient sql) {\n        this.sql = sql;\n    }\n\n    @Transactional\n    @Override\n    public void add(Message message) {\n        int inserted = sql.sql(\"insert into handled (id) values (?) on conflict do nothing\")\n                .param(message.id())\n                .update();\n        if (inserted == 0) {\n            return; // handled before\n        }\n        sql.sql(\"update account set points = points + ? where customer = ?\")\n                .params(message.points(), message.customer())\n                .update();\n    }\n}",
+  "none" : "@Service\npublic class NoMemory implements Points {\n\n    private final JdbcClient sql;\n\n    NoMemory(JdbcClient sql) {\n        this.sql = sql;\n    }\n\n    @Transactional\n    @Override\n    public void add(Message message) {\n        sql.sql(\"update account set points = points + ? where customer = ?\")\n                .params(message.points(), message.customer())\n                .update();\n    }\n}",
+  "handled" : "/** The id of a message already handled. The id is the primary key. */\n@Entity\npublic class Handled {\n\n    @Id\n    private String id;\n\n    protected Handled() {}\n\n    public Handled(String id) {\n        this.id = id;\n    }\n}",
+  "runner" : "@Component\npublic class PointsRunner implements CommandLineRunner {\n\n    private final Points points;\n    private final JdbcClient sql;\n\n    PointsRunner(Points points, JdbcClient sql) {\n        this.points = points;\n        this.sql = sql;\n    }\n\n    @Override\n    public void run(String... args) {\n        var message = new Message(\"order-7\", \"ana\", 10);\n        points.add(message);\n        points.add(message); // delivered again\n        int total = sql.sql(\"select points from account where customer = 'ana'\")\n                .query(Integer.class)\n                .single();\n        LoggerFactory.getLogger(PointsRunner.class).info(\"points: {}\", total);\n    }\n}",
+  "schema" : "create table message (id varchar(40) primary key, customer varchar(40) not null, points int not null, done boolean not null default false);\ncreate table account (customer varchar(40) primary key, points int not null check (points >= 0));\ncreate table handled (id varchar(40) primary key);\ninsert into message (id, customer, points) values ('order-7', 'ana', 10);\ninsert into account (customer, points) values ('ana', 0);"
+}

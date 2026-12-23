@@ -1,0 +1,72 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "builder" : {
+      "spans" : [ {
+        "trace" : "trace A",
+        "depth" : 0,
+        "service" : "shop",
+        "kind" : "server",
+        "name" : "http get /offer"
+      }, {
+        "trace" : "trace A",
+        "depth" : 1,
+        "service" : "shop",
+        "kind" : "client",
+        "name" : "http get"
+      }, {
+        "trace" : "trace A",
+        "depth" : 2,
+        "service" : "stock",
+        "kind" : "server",
+        "name" : "http get /stock"
+      } ],
+      "header" : "trace A"
+    },
+    "create" : {
+      "spans" : [ {
+        "trace" : "trace A",
+        "depth" : 0,
+        "service" : "shop",
+        "kind" : "server",
+        "name" : "http get /offer"
+      }, {
+        "trace" : "trace B",
+        "depth" : 0,
+        "service" : "stock",
+        "kind" : "server",
+        "name" : "http get /stock"
+      } ],
+      "header" : "none"
+    },
+    "thread" : {
+      "spans" : [ {
+        "trace" : "trace A",
+        "depth" : 0,
+        "service" : "shop",
+        "kind" : "server",
+        "name" : "http get /offer"
+      }, {
+        "trace" : "trace B",
+        "depth" : 0,
+        "service" : "shop",
+        "kind" : "client",
+        "name" : "http get"
+      }, {
+        "trace" : "trace B",
+        "depth" : 1,
+        "service" : "stock",
+        "kind" : "server",
+        "name" : "http get /stock"
+      } ],
+      "header" : "trace B"
+    }
+  },
+  "controller" : "@RestController\npublic class OfferController {\n\n    private static final Logger log = LoggerFactory.getLogger(OfferController.class);\n\n    private final Stock stock;\n\n    OfferController(Stock stock) {\n        this.stock = stock;\n    }\n\n    @GetMapping(\"/offer\")\n    public int offer() {\n        log.info(\"offer asked\");\n        return stock.count();\n    }\n}",
+  "interface" : "/** The stock service, another application. */\npublic interface Stock {\n\n    int count();\n}",
+  "builder" : "@Component\npublic class BuilderStock implements Stock {\n\n    private final RestClient http;\n\n    BuilderStock(RestClient.Builder builder, @Value(\"${stock.url}\") String url) {\n        this.http = builder.baseUrl(url).build();\n    }\n\n    @Override\n    public int count() {\n        return http.get().uri(\"/stock\").retrieve().body(Integer.class);\n    }\n}",
+  "create" : "@Component\npublic class CreateStock implements Stock {\n\n    private final RestClient http;\n\n    CreateStock(@Value(\"${stock.url}\") String url) {\n        this.http = RestClient.create(url); // a client Spring Boot never saw\n    }\n\n    @Override\n    public int count() {\n        return http.get().uri(\"/stock\").retrieve().body(Integer.class);\n    }\n}",
+  "thread" : "@Component\npublic class ThreadStock implements Stock {\n\n    private final RestClient http;\n    private final AsyncTaskExecutor executor;\n\n    ThreadStock(RestClient.Builder builder, @Value(\"${stock.url}\") String url,\n            AsyncTaskExecutor applicationTaskExecutor) {\n        this.http = builder.baseUrl(url).build();\n        this.executor = applicationTaskExecutor;\n    }\n\n    @Override\n    public int count() {\n        return CompletableFuture.supplyAsync(\n                        () -> http.get().uri(\"/stock\").retrieve().body(Integer.class), executor)\n                .join();\n    }\n}",
+  "stock" : "@RestController\npublic class StockController {\n\n    private static final Logger log = LoggerFactory.getLogger(StockController.class);\n\n    @GetMapping(\"/stock\")\n    public int stock() {\n        log.info(\"stock asked\");\n        return 3;\n    }\n}",
+  "carry" : "spring.task.execution.propagate-context=true\nstock.url=http://localhost:8080"
+}

@@ -1,0 +1,84 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "send" : {
+      "afterTheCrash" : {
+        "orders" : [ {
+          "id" : 1,
+          "item" : "coffee"
+        } ],
+        "outbox" : [ ],
+        "warehouse" : [ ]
+      },
+      "afterTheRestart" : {
+        "orders" : [ {
+          "id" : 1,
+          "item" : "coffee"
+        } ],
+        "outbox" : [ ],
+        "warehouse" : [ ]
+      }
+    },
+    "beforeSend" : {
+      "afterTheCrash" : {
+        "orders" : [ {
+          "id" : 1,
+          "item" : "coffee"
+        } ],
+        "outbox" : [ {
+          "id" : 1,
+          "item" : "coffee",
+          "sent" : false
+        } ],
+        "warehouse" : [ ]
+      },
+      "afterTheRestart" : {
+        "orders" : [ {
+          "id" : 1,
+          "item" : "coffee"
+        } ],
+        "outbox" : [ {
+          "id" : 1,
+          "item" : "coffee",
+          "sent" : true
+        } ],
+        "warehouse" : [ "coffee" ]
+      }
+    },
+    "beforeMark" : {
+      "afterTheCrash" : {
+        "orders" : [ {
+          "id" : 1,
+          "item" : "coffee"
+        } ],
+        "outbox" : [ {
+          "id" : 1,
+          "item" : "coffee",
+          "sent" : false
+        } ],
+        "warehouse" : [ "coffee" ]
+      },
+      "afterTheRestart" : {
+        "orders" : [ {
+          "id" : 1,
+          "item" : "coffee"
+        } ],
+        "outbox" : [ {
+          "id" : 1,
+          "item" : "coffee",
+          "sent" : true
+        } ],
+        "warehouse" : [ "coffee", "coffee" ]
+      }
+    }
+  },
+  "send" : "@Service\npublic class SendAfterCommit implements Orders {\n\n    public record OrderPlaced(String item) {}\n\n    private final JdbcClient sql;\n    private final ApplicationEventPublisher events;\n    private final Warehouse warehouse;\n\n    SendAfterCommit(JdbcClient sql, ApplicationEventPublisher events, Warehouse warehouse) {\n        this.sql = sql;\n        this.events = events;\n        this.warehouse = warehouse;\n    }\n\n    @Transactional\n    @Override\n    public void place(String item) {\n        sql.sql(\"insert into orders (item) values (?)\").param(item).update();\n        events.publishEvent(new OrderPlaced(item));\n    }\n\n    @TransactionalEventListener // after the commit: the order is safe by now\n    public void send(OrderPlaced placed) {\n        warehouse.send(placed.item());\n    }\n}",
+  "outbox" : "@Service\npublic class SaveToOutbox implements Orders {\n\n    private final JdbcClient sql;\n\n    SaveToOutbox(JdbcClient sql) {\n        this.sql = sql;\n    }\n\n    @Transactional // the order and the message to send: both, or neither\n    @Override\n    public void place(String item) {\n        sql.sql(\"insert into orders (item) values (?)\").param(item).update();\n        sql.sql(\"insert into outbox (item) values (?)\").param(item).update();\n    }\n}",
+  "relay" : "/** Sends what the outbox holds, again and again. */\n@Component\npublic class Relay {\n\n    record Waiting(int id, String item) {}\n\n    private final JdbcClient sql;\n    private final Warehouse warehouse;\n\n    Relay(JdbcClient sql, Warehouse warehouse) {\n        this.sql = sql;\n        this.warehouse = warehouse;\n    }\n\n    @Scheduled(initialDelayString = \"${relay.delay:1s}\", fixedDelayString = \"${relay.delay:1s}\")\n    public void sendWaiting() {\n        var waiting = sql.sql(\"select id, item from outbox where not sent order by id\")\n                .query(Waiting.class)\n                .list();\n        for (var message : waiting) {\n            warehouse.send(message.item());\n            sql.sql(\"update outbox set sent = true where id = ?\").param(message.id()).update();\n        }\n    }\n}",
+  "warehouse" : "/** The warehouse's queue, another system: it takes no part in the shop's transactions. */\n@Component\npublic class Warehouse {\n\n    private final RestClient http;\n\n    Warehouse(RestClient.Builder builder, @Value(\"${warehouse.url}\") String url) {\n        this.http = builder.baseUrl(url).build();\n    }\n\n    public void send(String item) {\n        http.post().uri(\"/messages\").body(item).retrieve().toBodilessEntity();\n    }\n}",
+  "buildApp" : "@SpringBootConfiguration\n@EnableAutoConfiguration\n@EnableScheduling\npublic class App {}",
+  "buildShop" : "@Component\npublic class Shop implements ApplicationRunner {\n\n    private final JdbcClient sql;\n    private final TransactionTemplate transaction;\n\n    Shop(JdbcClient sql, TransactionTemplate transaction) {\n        this.sql = sql;\n        this.transaction = transaction;\n    }\n\n    @Override\n    public void run(ApplicationArguments args) {\n        if (args.containsOption(\"order\")) {\n            transaction.executeWithoutResult(status -> {\n                sql.sql(\"insert into orders (item) values ('coffee')\").update();\n                sql.sql(\"insert into outbox (item) values ('coffee')\").update();\n            });\n            Runtime.getRuntime().halt(1); // the crash, right after the commit\n        }\n    }\n}",
+  "buildRelay" : "@Component\npublic class Relay {\n\n    private static final Logger log = LoggerFactory.getLogger(Relay.class);\n\n    record Waiting(int id, String item) {}\n\n    private final JdbcClient sql;\n\n    Relay(JdbcClient sql) {\n        this.sql = sql;\n    }\n\n    @Scheduled(initialDelay = 1000, fixedDelay = 1000)\n    public void sendWaiting() {\n        var waiting = sql.sql(\"select id, item from outbox where not sent order by id\")\n                .query(Waiting.class)\n                .list();\n        for (var message : waiting) {\n            log.info(\"sent: {}\", message.item()); // your queue goes here\n            sql.sql(\"update outbox set sent = true where id = ?\").param(message.id()).update();\n        }\n    }\n}",
+  "buildSchema" : "create table if not exists orders (id int generated always as identity primary key, item varchar(40) not null);\ncreate table if not exists outbox (id int generated always as identity primary key, item varchar(40) not null, sent boolean default false not null);",
+  "buildProperties" : "# H2 writes a commit to disk a little later, unless told not to: a crash would lose the order.\nspring.datasource.url=jdbc:h2:file:./shop;WRITE_DELAY=0\nspring.sql.init.mode=always"
+}
