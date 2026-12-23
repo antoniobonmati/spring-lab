@@ -1,0 +1,43 @@
+{
+  "springBoot" : "4.2.0",
+  "sent" : "{\"title\":\"Dune\"}",
+  "runs" : [ {
+    "book" : "one",
+    "answers" : [ {
+      "request" : "POST /books",
+      "status" : 200,
+      "body" : "{\"title\":\"Dune\",\"id\":1}"
+    }, {
+      "request" : "GET /books/1",
+      "status" : 500,
+      "body" : ""
+    }, {
+      "request" : "GET /books/99",
+      "status" : 404,
+      "body" : ""
+    } ],
+    "problem" : "No default constructor for entity 'Book'"
+  }, {
+    "book" : "both",
+    "answers" : [ {
+      "request" : "POST /books",
+      "status" : 200,
+      "body" : "{\"title\":\"Dune\",\"id\":1}"
+    }, {
+      "request" : "GET /books/1",
+      "status" : 200,
+      "body" : "{\"title\":\"Dune\",\"id\":1}"
+    }, {
+      "request" : "GET /books/99",
+      "status" : 404,
+      "body" : ""
+    } ],
+    "problem" : ""
+  } ],
+  "one" : "@Entity\npublic class Book {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String title;\n\n    public Book(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n}",
+  "both" : "@Entity\npublic class Book {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String title;\n\n    protected Book() {} // the empty constructor\n\n    public Book(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n}",
+  "controller" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        return books.save(new Book(newBook.title()));\n    }\n\n    @GetMapping(\"/books/{id}\")\n    ResponseEntity<Book> one(@PathVariable long id) {\n        return ResponseEntity.of(books.findById(id));\n    }\n}",
+  "repository" : "public interface BookRepository extends JpaRepository<Book, Long> {}",
+  "solutionMember" : "@Entity\npublic class Member {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String name;\n\n    protected Member() {}\n\n    public Member(String name) {\n        this.name = name;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getName() {\n        return name;\n    }\n}",
+  "solutionController" : "@RestController\npublic class MemberController {\n\n    private final MemberRepository members;\n\n    MemberController(MemberRepository members) {\n        this.members = members;\n    }\n\n    @PostMapping(\"/members\")\n    Member add(@RequestBody NewMember newMember) {\n        return members.save(new Member(newMember.name()));\n    }\n\n    @GetMapping(\"/members/{id}\")\n    ResponseEntity<Member> one(@PathVariable long id) {\n        return ResponseEntity.of(members.findById(id));\n    }\n}"
+}

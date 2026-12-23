@@ -1,0 +1,60 @@
+{
+  "springBoot" : "4.2.0",
+  "late" : {
+    ">=" : [ 14, 15, 16, 17, 18, 19, 20 ],
+    ">" : [ 15, 16, 17, 18, 19, 20 ]
+  },
+  "runs" : [ {
+    "code" : ">=",
+    "tests" : 2,
+    "results" : [ {
+      "test" : "aFewDaysIsNotLate",
+      "failure" : ""
+    }, {
+      "test" : "manyDaysIsLate",
+      "failure" : ""
+    } ]
+  }, {
+    "code" : ">=",
+    "tests" : 3,
+    "results" : [ {
+      "test" : "aFewDaysIsNotLate",
+      "failure" : ""
+    }, {
+      "test" : "theFourteenthDayIsNotLate",
+      "failure" : "Expecting value to be false but was true"
+    }, {
+      "test" : "manyDaysIsLate",
+      "failure" : ""
+    } ]
+  }, {
+    "code" : ">",
+    "tests" : 2,
+    "results" : [ {
+      "test" : "aFewDaysIsNotLate",
+      "failure" : ""
+    }, {
+      "test" : "manyDaysIsLate",
+      "failure" : ""
+    } ]
+  }, {
+    "code" : ">",
+    "tests" : 3,
+    "results" : [ {
+      "test" : "aFewDaysIsNotLate",
+      "failure" : ""
+    }, {
+      "test" : "theFourteenthDayIsNotLate",
+      "failure" : ""
+    }, {
+      "test" : "manyDaysIsLate",
+      "failure" : ""
+    } ]
+  } ],
+  "inclusive" : "public class Loan {\n\n    /** A book is late after 14 days. */\n    public boolean isLate(int days) {\n        return days >= 14;\n    }\n}",
+  "exclusive" : "public class Loan {\n\n    /** A book is late after 14 days. */\n    public boolean isLate(int days) {\n        return days > 14;\n    }\n}",
+  "two" : "class LoanTest {\n\n    private final Loan loan = new Loan();\n\n    @Test\n    void aFewDaysIsNotLate() {\n        assertThat(loan.isLate(3)).isFalse();\n    }\n\n    @Test\n    void manyDaysIsLate() {\n        assertThat(loan.isLate(20)).isTrue();\n    }\n}",
+  "three" : "class LoanTest {\n\n    private final Loan loan = new Loan();\n\n    @Test\n    void aFewDaysIsNotLate() {\n        assertThat(loan.isLate(3)).isFalse();\n    }\n\n    @Test\n    void theFourteenthDayIsNotLate() {\n        assertThat(loan.isLate(14)).isFalse();\n    }\n\n    @Test\n    void manyDaysIsLate() {\n        assertThat(loan.isLate(20)).isTrue();\n    }\n}",
+  "solution" : "public class Renewal {\n\n    /** A loan can be renewed twice. */\n    public boolean allowed(int timesRenewed) {\n        return timesRenewed < 2;\n    }\n}",
+  "solutionTest" : "class RenewalTest {\n\n    private final Renewal renewal = new Renewal();\n\n    @Test\n    void aNewLoanCanBeRenewed() {\n        assertThat(renewal.allowed(0)).isTrue();\n    }\n\n    @Test\n    void theSecondRenewalIsAllowed() {\n        assertThat(renewal.allowed(1)).isTrue();\n    }\n\n    @Test\n    void aThirdIsNot() {\n        assertThat(renewal.allowed(2)).isFalse();\n    }\n}"
+}

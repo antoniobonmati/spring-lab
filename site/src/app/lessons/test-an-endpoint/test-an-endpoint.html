@@ -1,0 +1,151 @@
+<app-experiment
+  question="Your program is not running: nothing listens on port 8080. Your test asks for GET /books/1, and you run ./mvnw test. What happens?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A plain <code>new</code> is not enough to test an address: a request has to find your method.
+      So this test has two labels above it, <code>&#64;SpringBootTest</code> and
+      <code>&#64;AutoConfigureMockMvc</code>, and asks Spring for a <code>MockMvcTester</code>: an
+      object that sends requests from a test.
+    </p>
+    <p>
+      The assertion says the answer must have status 200. Until now, every request you sent needed
+      your program running.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="port">
+      <code>localhost:8080</code>
+      {{ ' ' }}
+      <b>nothing is running</b>
+    </p>
+    <div class="inside" [class.hidden-part]="!answered()">
+      <p class="label">Inside the test</p>
+      {{ ' ' }}
+      @if (answered()) {
+        <p><b>MockMvcTester → your application</b></p>
+        {{ ' ' }}
+        <p>no server, no port</p>
+      } @else {
+        <p>?</p>
+      }
+    </div>
+
+    <app-test-run [results]="results()" [ran]="answered() !== null" />
+
+    @if (answered()) {
+      <app-setting legend="Your method" name="method" [options]="methods" [(value)]="method" />
+      <app-setting
+        legend="The test checks"
+        name="checks"
+        [options]="checkOptions"
+        [(value)]="checks"
+      />
+    }
+    <p class="note">
+      Recorded from real runs of JUnit and Spring Boot {{ recording.springBoot }}, with no
+      application started by hand.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: it passes.
+        } @else {
+          Not quite: it passes.
+        }
+      </h2>
+      <p>
+        <code>&#64;SpringBootTest</code> started your application inside the test, with your
+        controller in it, and <code>MockMvcTester</code> handed it the request. No web server
+        started and no port was opened.
+      </p>
+      <p>
+        Now break the method. A test that only looks at the status still passes: a method that
+        returns
+        <code>null</code> answers 200 with nothing, as in <i>It is not there</i>. Check the title
+        too.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The test and the controller as chosen above. The library is a map with one book: this test needs
+    no database. <code>&#64;Autowired</code> above the field asks Spring for that bean.
+  </p>
+  <figure>
+    <figcaption>src/test/java, BookControllerTest.java</figcaption>
+    <app-code-sample
+      [code]="testClass()"
+      [mark]="checks() === 'title' ? '.bodyText().contains(&quot;Emma&quot;)' : '.hasStatusOk()'"
+    />
+  </figure>
+  <figure>
+    <figcaption>src/main/java, BookController.java</figcaption>
+    <app-code-sample
+      [code]="controller()"
+      [mark]="method() === 'broken' ? 'books.get(String.valueOf(id))' : 'books.get(id)'"
+    />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Check what the client came for</h3>
+    <p>
+      The status says the request got through. It does not say that the book is in the answer. An
+      assertion about the body is what caught the mistake.
+    </p>
+  </section>
+  <section>
+    <h3>Why did the mistake compile?</h3>
+    <p>
+      <code>get</code> of a <code>Map</code> accepts any object. The text <code>"1"</code> is not
+      the number 1, so the map has nothing for it.
+    </p>
+  </section>
+  <section>
+    <h3><code>&#64;Autowired</code> on a field</h3>
+    <p>
+      In your own classes, keep asking in the constructor. In a test this shorter form is usual,
+      since nothing else ever creates the test class with <code>new</code>.
+    </p>
+  </section>
+  <section>
+    <h3>The imports</h3>
+    <p>
+      Left out above. Your editor offers them; choose <code>MockMvcTester</code> and
+      <code>AutoConfigureMockMvc</code> from <code>org.springframework</code>, and the same
+      <code>assertThat</code> as before.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>GET /books/99</code> answer 404, and write two tests: book 1 comes
+      with its title, and book 99 is not found.
+    </p>
+    <p>
+      The test class needs
+      <code>org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc</code> and
+      <code>org.springframework.test.web.servlet.assertj.MockMvcTester</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>./mvnw test</code> passes both tests while your program is stopped.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solution" mark="ResponseEntity.of" />
+    <app-code-sample [code]="recording.solutionTest" mark="hasStatus(404)" />
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,31 @@
+.label {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* What the visitor's own terminal and browser would find: nobody. */
+.port {
+  padding: 10px 14px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  color: var(--soft);
+  text-align: center;
+}
+
+.port b {
+  display: block;
+}
+
+.inside {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 2px solid var(--one);
+  border-radius: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.inside.hidden-part {
+  border-color: var(--line);
+}

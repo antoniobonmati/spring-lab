@@ -42,11 +42,23 @@ public final class Web {
     /** A POST with a body, which says what kind of text the body is. */
     public static HttpResponse<String> post(
             ConfigurableApplicationContext app, String path, String contentType, String body) throws Exception {
+        return sendBody(app, "POST", path, contentType, body);
+    }
+
+    /** The same with PUT. */
+    public static HttpResponse<String> put(
+            ConfigurableApplicationContext app, String path, String contentType, String body) throws Exception {
+        return sendBody(app, "PUT", path, contentType, body);
+    }
+
+    private static HttpResponse<String> sendBody(
+            ConfigurableApplicationContext app, String method, String path, String contentType, String body)
+            throws Exception {
         return send(
                 app,
                 request(app, path)
                         .header("Content-Type", contentType)
-                        .POST(HttpRequest.BodyPublishers.ofString(body)));
+                        .method(method, HttpRequest.BodyPublishers.ofString(body)));
     }
 
     private static HttpRequest.Builder request(ConfigurableApplicationContext app, String path) {

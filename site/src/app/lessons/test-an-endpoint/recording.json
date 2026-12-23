@@ -1,0 +1,38 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : [ {
+    "method" : "works",
+    "checks" : "status",
+    "result" : {
+      "test" : "findsBookOne",
+      "failure" : ""
+    }
+  }, {
+    "method" : "works",
+    "checks" : "title",
+    "result" : {
+      "test" : "findsBookOne",
+      "failure" : ""
+    }
+  }, {
+    "method" : "broken",
+    "checks" : "status",
+    "result" : {
+      "test" : "findsBookOne",
+      "failure" : ""
+    }
+  }, {
+    "method" : "broken",
+    "checks" : "title",
+    "result" : {
+      "test" : "findsBookOne",
+      "failure" : "Expecting actual:\n  \"\"\nto contain:\n  \"Emma\""
+    }
+  } ],
+  "works" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = Map.of(1, new Book(1, \"Emma\"));\n\n    @GetMapping(\"/books/{id}\")\n    Book book(@PathVariable int id) {\n        return books.get(id);\n    }\n}",
+  "broken" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = Map.of(1, new Book(1, \"Emma\"));\n\n    @GetMapping(\"/books/{id}\")\n    Book book(@PathVariable int id) {\n        return books.get(String.valueOf(id));\n    }\n}",
+  "status" : "@SpringBootTest\n@AutoConfigureMockMvc\nclass BookControllerTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @Test\n    void findsBookOne() {\n        assertThat(mvc.get().uri(\"/books/1\"))\n                .hasStatusOk();\n    }\n}",
+  "title" : "@SpringBootTest\n@AutoConfigureMockMvc\nclass BookControllerTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @Test\n    void findsBookOne() {\n        assertThat(mvc.get().uri(\"/books/1\"))\n                .hasStatusOk()\n                .bodyText().contains(\"Emma\");\n    }\n}",
+  "solution" : "@RestController\npublic class BookController {\n\n    private final Map<Integer, Book> books = Map.of(1, new Book(1, \"Emma\"));\n\n    @GetMapping(\"/books/{id}\")\n    ResponseEntity<Book> book(@PathVariable int id) {\n        return ResponseEntity.of(Optional.ofNullable(books.get(id)));\n    }\n}",
+  "solutionTest" : "@SpringBootTest\n@AutoConfigureMockMvc\nclass BookControllerTest {\n\n    @Autowired\n    MockMvcTester mvc;\n\n    @Test\n    void findsBookOne() {\n        assertThat(mvc.get().uri(\"/books/1\"))\n                .hasStatusOk()\n                .bodyText().contains(\"Emma\");\n    }\n\n    @Test\n    void saysWhenThereIsNoBook() {\n        assertThat(mvc.get().uri(\"/books/99\")).hasStatus(404);\n    }\n}"
+}

@@ -1,0 +1,39 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Questions start on the left; each answer comes back from the right. */
+.talk {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.talk li {
+  display: grid;
+  gap: 4px;
+}
+
+.talk code,
+.talk b {
+  padding: 8px 12px;
+  border: 2px solid var(--control);
+  overflow-wrap: anywhere;
+}
+
+.talk code {
+  justify-self: start;
+  border-radius: 14px 14px 14px 2px;
+}
+
+.talk b {
+  justify-self: end;
+  border-color: var(--one);
+  border-radius: 14px 14px 2px;
+  background: var(--fog);
+}

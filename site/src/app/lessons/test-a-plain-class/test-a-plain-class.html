@@ -1,0 +1,136 @@
+<app-experiment
+  question="A book is late after 14 days. Your code says days >= 14, and your two tests try 3 days and 20 days. What does ./mvnw test say?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Until now you checked your program by hand, with a browser or <code>curl</code>. A
+      <b>test</b> is a method that does the checking: it uses your code and says what should come
+      out. That last part is the <b>assertion</b>:
+      <code>assertThat(loan.isLate(3)).isFalse()</code>.
+    </p>
+    <p>
+      <code>&#64;Test</code> marks such a method. A tool called <b>JUnit</b> runs them all when you
+      type <code>./mvnw test</code>, and counts the ones whose assertion was wrong as failures.
+    </p>
+  </div>
+
+  <div stage>
+    <p class="label">What your code says about each day</p>
+    <ol class="days">
+      @for (item of days(); track item.day) {
+        <li [class.late]="item.late" [class.asked]="item.asked">
+          <b>{{ item.day }}</b>
+          {{ ' ' }}
+          <span>{{ item.late ? 'late' : 'in time' }}</span>
+          {{ ' ' }}
+          <small>{{ item.asked ? 'asked' : 'not asked' }}</small>
+        </li>
+      }
+    </ol>
+    <p class="reading">A ringed day is one a test asks about. A filled day is late.</p>
+
+    <app-test-run [results]="results()" [ran]="answered() !== null" />
+
+    @if (answered()) {
+      <app-setting
+        legend="Your tests ask about"
+        name="tests"
+        [options]="testSets"
+        [(value)]="tests"
+      />
+      <app-setting legend="Your code says" name="code" [options]="codes" [(value)]="code" />
+    }
+    <p class="note">
+      Recorded from real runs of JUnit, for each code and each set of tests. No application was
+      started.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: both pass.
+        } @else {
+          Not quite: both pass.
+        }
+      </h2>
+      <p>
+        And the code is wrong: a book kept exactly 14 days is not late yet. Both tests asked about
+        days far from the line, where <code>&gt;=</code> and <code>&gt;</code> give the same answer.
+      </p>
+      <p>
+        A passing test says only that what you asked about is right. Ask about day 14, and see it
+        fail for the right reason. Then fix the code.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The class, and its test as chosen above. <code>new Loan()</code> is ordinary Java: testing this
+    class needs no Spring at all.
+  </p>
+  <figure>
+    <figcaption>src/main/java, Loan.java</figcaption>
+    <app-code-sample [code]="loan()" [mark]="'days ' + code() + ' 14'" />
+  </figure>
+  <figure>
+    <figcaption>src/test/java, LoanTest.java</figcaption>
+    <app-code-sample [code]="testClass()" mark="assertThat(loan.isLate(14)).isFalse();" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>Where to put it</h3>
+    <p>
+      A test goes under <code>src/test/java</code>, in the same folders as the class it tests. A
+      project from start.spring.io already has JUnit: it comes with the test starter.
+    </p>
+  </section>
+  <section>
+    <h3>The two lines on top</h3>
+    <p>
+      The imports are left out above. You need
+      <code>import org.junit.jupiter.api.Test;</code> and
+      <code>import static org.assertj.core.api.Assertions.assertThat;</code>
+    </p>
+  </section>
+  <section>
+    <h3>Ask at the edges</h3>
+    <p>
+      Where an answer changes, try the last value before and the first one after. Here that is 14
+      and 15 days: many mistakes of this kind live there.
+    </p>
+  </section>
+  <section>
+    <h3>A name that reads as a sentence</h3>
+    <p>
+      When a test fails, you read its name first. <code>theFourteenthDayIsNotLate</code> tells you
+      which rule broke before you open the file.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, a loan can be renewed twice. Write <code>Renewal</code> with
+      <code>allowed(int timesRenewed)</code>, and a <code>RenewalTest</code> that asks at the edge
+      of that rule.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>./mvnw test</code> ends with <code>BUILD SUCCESS</code> and counts your three tests of
+    <code>Renewal</code> among those it ran.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solution" mark="timesRenewed < 2" />
+    <app-code-sample [code]="recording.solutionTest" mark="renewal.allowed(2)" />
+  </ng-container>
+</app-build-it>

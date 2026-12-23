@@ -1,0 +1,61 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* The method name, cut where one word ends and the next begins. */
+.pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pieces li {
+  display: grid;
+  flex: 1 1 6rem;
+  align-content: start;
+  padding: 8px 10px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pieces b {
+  font:
+    700 1.05rem ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.pieces span {
+  color: var(--soft);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+/* The words say there is no such field; the dashes and colour draw the eye. */
+.pieces li.unknown {
+  border-color: var(--two);
+  border-style: dashed;
+  animation: rise 0.45s var(--ease);
+}
+
+.status {
+  margin-top: 14px;
+}
+
+.books {
+  margin-top: 14px;
+}
+
+.sql {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 0.85rem;
+}

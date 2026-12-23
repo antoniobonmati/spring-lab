@@ -17,6 +17,9 @@
 		<module>validation</module>
 		<module>status-codes</module>
 		<module>settings</module>
+		<module>first-database</module>
+		<module>layers</module>
+		<module>first-tests</module>
 	</modules>
 	<dependencies>
 		<dependency>

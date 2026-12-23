@@ -66,10 +66,25 @@ The visitor knows basic Java: classes, interfaces, collections and records (S4).
 - [x] F4 Check the input (3): reject what makes no sense and say why.
 - [x] F5 Status codes (3): created, missing, and one place for errors.
 - [x] F6 Settings (4): values outside the code, one profile for each place, no secrets.
-- [ ] F7 First database (4): save, find, query by method name, change and delete.
-- [ ] F8 Layers (3): controller, service, repository, and what the API shows.
-- [ ] F9 First tests (3): a plain class, an endpoint, a fake.
+- [x] F7 First database (4): save, find, query by method name, change and delete.
+- [x] F8 Layers (3): controller, service, repository, and what the API shows.
+- [x] F9 First tests (3): a plain class, an endpoint, a fake.
 - [ ] F10 Final project: a reading list API that needs all nine topics. Propose its scope to the owner first.
+
+## Final project proposal
+
+For the owner to decide; not built. A reading list API: the books you want to read, are reading and have finished.
+One project grown in nine steps, each ending with something the visitor sees.
+
+- Your first application and First beans: a new project; its controller asks a `ReadingList` bean in the constructor. `/books` answers.
+- First endpoints and Check the input: list, one, by author, add from JSON; title required, pages at least 1. `curl -i` shows 400.
+- Status codes: 201 with Location, 404, 204 on delete, one place for errors as ProblemDetail. `curl -i` shows each status.
+- Settings: `reading.max-open=3` in a record. The fourth open book answers 409; change the line, restart, and it is accepted.
+- First database: an entity and a repository on H2 in a file. The list is still there after a restart.
+- Layers: the limit lives in the service, answers are records, and a private note never appears in a GET.
+- First tests: the limit as a plain test, one endpoint test, one with a mock. `./mvnw test` fails if the limit is off by one.
+
+Left out: users and sign-in, authors in a table of their own, migrations, paging, a database server and deployment.
 
 ## Log
 
@@ -87,3 +102,10 @@ The visitor knows basic Java: classes, interfaces, collections and records (S4).
 - L7: F6 written, not committed: module `settings`, four lessons; `./mvnw test`, lint, unit and browser tests passed. A second
   full `./mvnw test` stopped in Consolidation with "Could not connect to Ryuk"; the three new First steps modules passed again
   with identical recordings. No shared site piece added or changed.
+- L8: F7 written, not committed: module `first-database`, four lessons; `./mvnw test`, lint, unit and browser tests passed. Shared piece
+  added: `site/src/app/lesson/db-table.ts`; `Web.put` added to `runs/first-steps/testing/`.
+- L9: F8 written, not committed: module `layers`, three lessons; `./mvnw test`, lint, unit and browser tests passed. No shared piece added
+  (`db-table.ts` of L8: its narrow first column now applies only when there is a second one).
+- L10: F9 written, not committed: module `first-tests`, three lessons; the shown tests live in its `src/main/java` and JUnit's launcher
+  runs them. `./mvnw test`, lint, unit and browser tests passed; the same files were also run with `./mvnw test` in a scratch project.
+  Shared piece added: `site/src/app/lesson/test-run.ts`. F10 proposed above; README's list of pieces does not name the two new ones.

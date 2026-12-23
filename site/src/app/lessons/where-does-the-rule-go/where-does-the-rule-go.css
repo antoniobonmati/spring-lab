@@ -1,0 +1,43 @@
+/* The two ways into the library, side by side. */
+.doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.doors li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 2px solid var(--control);
+  border-radius: 14px 14px 4px 4px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Under both doors: nothing reaches the table without passing it. */
+.guard {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 3px solid var(--one);
+  border-radius: 10px;
+  text-align: center;
+  animation: rise 0.45s var(--ease);
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.reply {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.reply output {
+  margin-left: 6px;
+  font-weight: 700;
+}

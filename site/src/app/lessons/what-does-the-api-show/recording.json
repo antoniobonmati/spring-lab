@@ -1,0 +1,26 @@
+{
+  "springBoot" : "4.2.0",
+  "borrower" : "Ana",
+  "runs" : [ {
+    "version" : "before",
+    "status" : 200,
+    "body" : "{\"title\":\"Emma\",\"id\":1}"
+  }, {
+    "version" : "after",
+    "status" : 200,
+    "body" : "{\"title\":\"Emma\",\"id\":1,\"lentTo\":\"Ana\"}"
+  }, {
+    "version" : "view",
+    "status" : 200,
+    "body" : "{\"id\":1,\"title\":\"Emma\"}"
+  } ],
+  "bookBefore" : "@Entity\npublic class Book {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String title;\n\n    protected Book() {}\n\n    public Book(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n}",
+  "book" : "@Entity\npublic class Book {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String title;\n\n    private String lentTo; // the new field\n\n    protected Book() {}\n\n    public Book(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n\n    public String getLentTo() {\n        return lentTo;\n    }\n\n    public void lendTo(String name) {\n        lentTo = name;\n    }\n}",
+  "controller" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books/{id}\")\n    ResponseEntity<Book> one(@PathVariable long id) {\n        return ResponseEntity.of(books.findById(id));\n    }\n}",
+  "bookView" : "public record BookView(Long id, String title) {}",
+  "viewController" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @GetMapping(\"/books/{id}\")\n    ResponseEntity<BookView> one(@PathVariable long id) {\n        return ResponseEntity.of(books.findById(id)\n                .map(book -> new BookView(book.getId(), book.getTitle())));\n    }\n}",
+  "solutionMember" : "@Entity\npublic class Member {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String name;\n\n    private String email;\n\n    protected Member() {}\n\n    public Member(String name, String email) {\n        this.name = name;\n        this.email = email;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getName() {\n        return name;\n    }\n\n    public String getEmail() {\n        return email;\n    }\n}",
+  "solutionNewMember" : "public record NewMember(String name, String email) {}",
+  "solutionView" : "public record MemberView(Long id, String name) {}",
+  "solutionController" : "@RestController\npublic class MemberController {\n\n    private final MemberRepository members;\n\n    MemberController(MemberRepository members) {\n        this.members = members;\n    }\n\n    @PostMapping(\"/members\")\n    MemberView add(@RequestBody NewMember newMember) {\n        return view(members.save(new Member(newMember.name(), newMember.email())));\n    }\n\n    @GetMapping(\"/members/{id}\")\n    ResponseEntity<MemberView> one(@PathVariable long id) {\n        return ResponseEntity.of(members.findById(id).map(this::view));\n    }\n\n    private MemberView view(Member member) {\n        return new MemberView(member.getId(), member.getName());\n    }\n}"
+}

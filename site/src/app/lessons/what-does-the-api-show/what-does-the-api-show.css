@@ -1,0 +1,63 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.arrow {
+  color: var(--soft);
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.object,
+.response {
+  padding: 12px 14px;
+  border: 2px solid var(--control);
+  border-radius: 14px;
+}
+
+.object ul,
+.today {
+  display: grid;
+  gap: 8px;
+}
+
+.object li,
+.today li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* The words "new" and "lentTo" say which one it is; dashes and colour draw the eye. */
+.object li.new {
+  border-style: dashed;
+}
+
+.object small {
+  margin-left: auto;
+  color: var(--soft);
+  font-weight: 700;
+}
+
+.today li.leaked {
+  border-color: var(--two);
+  animation: rise 0.45s var(--ease);
+}
+
+.yesterday {
+  margin-bottom: 14px;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.yesterday code {
+  display: block;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,54 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : [ {
+    "rule" : "controller",
+    "steps" : [ {
+      "request" : "POST /books",
+      "sent" : "{\"title\":\"Emma\"}",
+      "status" : 201,
+      "body" : "",
+      "titles" : [ "Emma" ]
+    }, {
+      "request" : "POST /books",
+      "sent" : "{\"title\":\"Emma\"}",
+      "status" : 409,
+      "body" : "",
+      "titles" : [ "Emma" ]
+    }, {
+      "request" : "POST /imports",
+      "sent" : "[\"Emma\",\"Dune\"]",
+      "status" : 200,
+      "body" : "{\"added\":2}",
+      "titles" : [ "Emma", "Emma", "Dune" ]
+    } ]
+  }, {
+    "rule" : "service",
+    "steps" : [ {
+      "request" : "POST /books",
+      "sent" : "{\"title\":\"Emma\"}",
+      "status" : 201,
+      "body" : "",
+      "titles" : [ "Emma" ]
+    }, {
+      "request" : "POST /books",
+      "sent" : "{\"title\":\"Emma\"}",
+      "status" : 409,
+      "body" : "",
+      "titles" : [ "Emma" ]
+    }, {
+      "request" : "POST /imports",
+      "sent" : "[\"Emma\",\"Dune\"]",
+      "status" : 200,
+      "body" : "{\"added\":1}",
+      "titles" : [ "Emma", "Dune" ]
+    } ]
+  } ],
+  "ruleInController" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    @ResponseStatus(HttpStatus.CREATED)\n    void add(@RequestBody NewBook newBook) {\n        if (books.existsByTitle(newBook.title())) { // the rule\n            throw new ResponseStatusException(HttpStatus.CONFLICT);\n        }\n        books.save(new Book(newBook.title()));\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> all() {\n        return books.findAll();\n    }\n}",
+  "plainImport" : "@RestController\npublic class ImportController {\n\n    private final BookRepository books;\n\n    ImportController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/imports\")\n    Imported add(@RequestBody List<String> titles) {\n        for (String title : titles) {\n            books.save(new Book(title));\n        }\n        return new Imported(titles.size());\n    }\n}",
+  "service" : "@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    /** False when the library already has the title. */\n    public boolean add(String title) {\n        if (books.existsByTitle(title)) { // the rule\n            return false;\n        }\n        books.save(new Book(title));\n        return true;\n    }\n\n    public List<Book> all() {\n        return books.findAll();\n    }\n}",
+  "askingController" : "@RestController\npublic class BookController {\n\n    private final BookService books;\n\n    BookController(BookService books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    @ResponseStatus(HttpStatus.CREATED)\n    void add(@RequestBody NewBook newBook) {\n        if (!books.add(newBook.title())) {\n            throw new ResponseStatusException(HttpStatus.CONFLICT);\n        }\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> all() {\n        return books.all();\n    }\n}",
+  "askingImport" : "@RestController\npublic class ImportController {\n\n    private final BookService books;\n\n    ImportController(BookService books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/imports\")\n    Imported add(@RequestBody List<String> titles) {\n        int added = 0;\n        for (String title : titles) {\n            if (books.add(title)) {\n                added++;\n            }\n        }\n        return new Imported(added);\n    }\n}",
+  "repository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    boolean existsByTitle(String title);\n}",
+  "solutionService" : "@Service\npublic class BookService {\n\n    private final BookRepository books;\n\n    BookService(BookRepository books) {\n        this.books = books;\n    }\n\n    /** False when the library already has the title. */\n    public boolean add(String title) {\n        if (books.existsByTitleIgnoreCase(title)) { // the rule\n            return false;\n        }\n        books.save(new Book(title));\n        return true;\n    }\n\n    public List<Book> all() {\n        return books.findAll();\n    }\n}",
+  "solutionRepository" : "public interface BookRepository extends JpaRepository<Book, Long> {\n\n    boolean existsByTitleIgnoreCase(String title);\n}"
+}

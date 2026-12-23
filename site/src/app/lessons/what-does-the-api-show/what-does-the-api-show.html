@@ -1,0 +1,164 @@
+<app-experiment
+  question="You add the field lentTo to the Book entity, with a getter, and lend Emma to Ana. You change no other file. What does a stranger who asks GET /books/1 see?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      Your library’s <code>GET /books/&#123;id&#125;</code> finds a book and returns it: the entity
+      itself. Anybody may ask it.
+    </p>
+    <p>
+      The librarian wants to know who has each book, so <code>Book</code> gets one more field. Who
+      borrowed what is nobody else’s business.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="object" aria-label="The Book object">
+      <p class="label">Book, in your program</p>
+      <ul>
+        <li>
+          <code>id</code>
+          {{ ' ' }}
+          <b>1</b>
+        </li>
+        <li>
+          <code>title</code>
+          {{ ' ' }}
+          <b>Emma</b>
+        </li>
+        <li class="new">
+          <code>lentTo</code>
+          {{ ' ' }}
+          <b>{{ recording.borrower }}</b>
+          {{ ' ' }}
+          <small>new</small>
+        </li>
+      </ul>
+    </section>
+    <p class="arrow" aria-hidden="true">↓</p>
+    <section class="response" aria-label="What a stranger gets">
+      <p class="yesterday">
+        Before the new field
+        <code>{{ yesterday }}</code>
+      </p>
+      <p class="label">Now</p>
+      <ul class="today">
+        @for (field of today(); track field.name) {
+          <li [class.leaked]="field.name === 'lentTo'">
+            <code>{{ field.name }}</code>
+            {{ ' ' }}
+            <b>{{ field.value }}</b>
+          </li>
+        } @empty {
+          <li>?</li>
+        }
+      </ul>
+    </section>
+
+    @if (answered()) {
+      <app-setting
+        legend="Your method returns"
+        name="returns"
+        [options]="options"
+        [(value)]="returns"
+      />
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ recording.springBoot }}, one application before
+      the field, one after it and one with the record.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: Ana’s name too.
+        } @else {
+          Not quite: they see Ana’s name too.
+        }
+      </h2>
+      <p>
+        Your method returns the entity, so the JSON is whatever the entity has. A field you added
+        for the database went straight to everybody, although you never touched the controller.
+      </p>
+      <p>
+        Choose <b>A BookView</b>: a record with only what a stranger may see. A record made to be
+        sent is called a <b>DTO</b>, a data transfer object.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The entity with its new field, and the controller chosen above. With the record, the controller
+    copies the two parts it wants from the book it found.
+  </p>
+  <app-code-sample [code]="recording.book" mark="private String lentTo;" />
+  <app-code-sample
+    [code]="controller()"
+    [mark]="
+      returns() === 'view' ? 'new BookView(book.getId(), book.getTitle())' : 'ResponseEntity<Book>'
+    "
+  />
+  @if (returns() === 'view') {
+    <app-code-sample [code]="recording.bookView" />
+  }
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>But the field is private</h3>
+    <p>
+      <code>private</code> stops other Java code from reading the field. <code>getLentTo()</code> is
+      public, and every getter becomes a part of the JSON, as in <i>Object in, JSON out</i>.
+    </p>
+  </section>
+  <section>
+    <h3>The same on the way in</h3>
+    <p>
+      A method that received a <code>Book</code> as its <code>&#64;RequestBody</code> let the client
+      fill any field. One request set <code>lentTo</code>. Another sent the id 1 and Emma’s row was
+      overwritten. Receive a record with only what a client may choose, such as
+      <code>NewBook</code>.
+    </p>
+  </section>
+  <section>
+    <h3>One record for each answer</h3>
+    <p>
+      A page for the librarian can have its own record, with <code>lentTo</code>. The entity says
+      what is kept; each record says what one answer shows.
+    </p>
+  </section>
+  <section>
+    <h3>More to write, less to worry about</h3>
+    <p>
+      A new field in the entity now shows nowhere until you add it to a record. That is a few lines,
+      and they are the moment to decide who may see it.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give members an email, sent in with the name. No answer may show it: return a
+      record <code>MemberView</code> from <code>POST /members</code> and from
+      <code>GET /members/&#123;id&#125;</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After sending Ana with her email, <code>localhost:8080/members/1</code> shows her id and name,
+    and no email.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionMember" mark="private String email;" />
+    <app-code-sample [code]="recording.solutionNewMember" />
+    <app-code-sample [code]="recording.solutionView" />
+    <app-code-sample [code]="recording.solutionController" mark="private MemberView view" />
+  </ng-container>
+</app-build-it>

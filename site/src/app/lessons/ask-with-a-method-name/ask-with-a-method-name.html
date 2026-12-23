@@ -1,0 +1,155 @@
+<app-experiment
+  question="Your repository declares List<Book> findByTitel(String title), with a typing mistake. What happens?"
+  [choices]="guesses"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <code>findById</code> and <code>findAll</code> come with the repository. For other questions
+      you declare a method yourself, only its first line, and <b>Spring Data reads its name</b>:
+      <code>findByTitle(String title)</code> asks for the books whose title is the one you pass.
+    </p>
+    <p>
+      You meant to write that. The table holds Dune, Dune Messiah and Emma, and
+      <code>GET /books?title=Dune</code> calls your method.
+    </p>
+  </div>
+
+  <div stage>
+    <section class="name" aria-label="The method name">
+      <p class="label">The name, piece by piece</p>
+      <ul class="pieces">
+        @for (piece of pieces(); track piece.word) {
+          <li [class.unknown]="piece.unknown">
+            <b>{{ piece.word }}</b>
+            {{ ' ' }}
+            <span>{{ piece.means }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (result(); as run) {
+      @if (run.started) {
+        <p class="status" data-state="ok">
+          <b>Started</b>
+          {{ ' ' }}
+          <code
+            >GET /books?title={{ title() }} answers:
+            {{ found().length ? found().join(', ') : 'an empty list' }}</code
+          >
+        </p>
+      } @else {
+        <p class="status" data-state="failed">
+          <b>Did not start</b>
+          {{ ' ' }}
+          <code>{{ run.problem }}</code>
+        </p>
+      }
+    } @else {
+      <p class="status"><b>Not started yet</b></p>
+    }
+    <app-db-table class="books" name="book" [columns]="columns" [rows]="rows()" />
+
+    @if (answered()) {
+      <app-setting legend="The method" name="method" [options]="methods" [(value)]="method" />
+      <app-setting legend="The request" name="title" [options]="titles" [(value)]="title" />
+    }
+    <p class="note">
+      Recorded from real runs of Spring Boot {{ recording.springBoot }}, one application for each
+      method name.
+    </p>
+  </div>
+
+  @if (answered(); as answered) {
+    <div class="answer">
+      <h2>
+        @if (answered === right) {
+          Right: it does not start.
+        } @else {
+          Not quite: it does not start.
+        }
+      </h2>
+      <p>
+        The name <i>is</i> the question. While the application starts, Spring reads every such name
+        and looks for the fields it mentions. <code>Book</code> has no field <code>titel</code>, so
+        Spring stops, and even suggests <code>title</code>.
+      </p>
+      <p>
+        That is good news: a mistake that stops the start cannot surprise a visitor later. Now try
+        the names that work.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <p intro>
+    The repository and the controller for the method chosen above. There is no method body anywhere:
+    Spring makes it from the name.
+  </p>
+  <app-code-sample [code]="code().repository" [mark]="method()" />
+  <app-code-sample [code]="code().controller" [mark]="'books.' + method() + '(title)'" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>What it asked the database</h3>
+    <p>
+      <code>findByTitle</code> became: “give me the id and title of the books whose title is
+      <code>?</code>”.
+    </p>
+    <p class="sql">
+      <code>{{ exactSql }}</code>
+    </p>
+    <p>
+      With <code>Containing</code> the end is <code>like ?</code>: the title only has to have your
+      text somewhere inside.
+    </p>
+    <p class="sql">
+      <code>{{ partSql }}</code>
+    </p>
+  </section>
+  <section>
+    <h3>Capital letters count</h3>
+    <p>
+      <code>title=dune</code> found nothing, with both names that worked. A method named
+      <code>findByTitleIgnoreCase</code> found Dune for it.
+    </p>
+  </section>
+  <section>
+    <h3>Other first words</h3>
+    <p>
+      <code>boolean existsByTitle(String title)</code> answers whether such a book is there, and
+      <code>long countByTitleStartingWith(String start)</code> how many titles begin that way.
+    </p>
+  </section>
+  <section>
+    <h3>The name, not the body</h3>
+    <p>
+      Renaming a field of <code>Book</code> means renaming these methods too. If you forget one, the
+      program does not start, and tells you which name it could not read.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, let <code>GET /members?start=A</code> answer the members whose name starts
+      with A. Declare one method in <code>MemberRepository</code> and write no body.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After sending Ana, Ben and Alba with <code>POST /members</code>,
+    <code>localhost:8080/members?start=A</code> shows Ana and Alba.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recording.solutionRepository" mark="findByNameStartingWith" />
+    <app-code-sample
+      [code]="recording.solutionController"
+      mark="members.findByNameStartingWith(start)"
+    />
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,56 @@
+.label {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* The first twenty days of a loan, five to a row. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.days li {
+  display: grid;
+  justify-items: center;
+  padding: 4px 2px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  line-height: 1.3;
+}
+
+.days span {
+  font-size: 0.75rem;
+}
+
+/* The word "late" says it; the fill only draws the eye. */
+.days li.late {
+  border-color: var(--two);
+  background: var(--fog);
+}
+
+.days li.asked {
+  outline: 3px solid var(--one);
+  outline-offset: 1px;
+}
+
+/* Shown by the ring; kept in words for those who cannot see it. */
+.days small {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reading {
+  margin: 8px 0 14px;
+  color: var(--soft);
+  font-size: 0.85rem;
+}

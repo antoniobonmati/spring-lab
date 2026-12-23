@@ -1,0 +1,66 @@
+{
+  "springBoot" : "4.2.0",
+  "sent" : "{\"title\":\"Emma, revised\"}",
+  "before" : [ {
+    "id" : 1,
+    "title" : "Emma"
+  } ],
+  "runs" : [ {
+    "saves" : "new",
+    "steps" : [ {
+      "request" : "PUT /books/1",
+      "status" : 200,
+      "rows" : [ {
+        "id" : 1,
+        "title" : "Emma"
+      }, {
+        "id" : 2,
+        "title" : "Emma, revised"
+      } ]
+    }, {
+      "request" : "DELETE /books/99",
+      "status" : 204,
+      "rows" : [ {
+        "id" : 1,
+        "title" : "Emma"
+      }, {
+        "id" : 2,
+        "title" : "Emma, revised"
+      } ]
+    }, {
+      "request" : "DELETE /books/1",
+      "status" : 204,
+      "rows" : [ {
+        "id" : 2,
+        "title" : "Emma, revised"
+      } ]
+    } ]
+  }, {
+    "saves" : "found",
+    "steps" : [ {
+      "request" : "PUT /books/1",
+      "status" : 200,
+      "rows" : [ {
+        "id" : 1,
+        "title" : "Emma, revised"
+      } ]
+    }, {
+      "request" : "DELETE /books/99",
+      "status" : 204,
+      "rows" : [ {
+        "id" : 1,
+        "title" : "Emma, revised"
+      } ]
+    }, {
+      "request" : "DELETE /books/1",
+      "status" : 204,
+      "rows" : [ ]
+    } ]
+  } ],
+  "update" : "update book set title=? where id=?",
+  "delete" : "delete from book where id=?",
+  "new" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        return books.save(new Book(newBook.title()));\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> all() {\n        return books.findAll();\n    }\n\n    @PutMapping(\"/books/{id}\")\n    Book rename(@PathVariable long id, @RequestBody NewBook change) {\n        return books.save(new Book(change.title()));\n    }\n\n    @DeleteMapping(\"/books/{id}\")\n    @ResponseStatus(HttpStatus.NO_CONTENT)\n    void delete(@PathVariable long id) {\n        books.deleteById(id);\n    }\n}",
+  "found" : "@RestController\npublic class BookController {\n\n    private final BookRepository books;\n\n    BookController(BookRepository books) {\n        this.books = books;\n    }\n\n    @PostMapping(\"/books\")\n    Book add(@RequestBody NewBook newBook) {\n        return books.save(new Book(newBook.title()));\n    }\n\n    @GetMapping(\"/books\")\n    List<Book> all() {\n        return books.findAll();\n    }\n\n    @PutMapping(\"/books/{id}\")\n    Book rename(@PathVariable long id, @RequestBody NewBook change) {\n        Book book = books.findById(id)\n                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));\n        book.setTitle(change.title());\n        return books.save(book);\n    }\n\n    @DeleteMapping(\"/books/{id}\")\n    @ResponseStatus(HttpStatus.NO_CONTENT)\n    void delete(@PathVariable long id) {\n        books.deleteById(id);\n    }\n}",
+  "book" : "@Entity\npublic class Book {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    private String title;\n\n    protected Book() {}\n\n    public Book(String title) {\n        this.title = title;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n\n    public void setTitle(String title) {\n        this.title = title;\n    }\n}",
+  "solution" : "@RestController\npublic class MemberController {\n\n    private final MemberRepository members;\n\n    MemberController(MemberRepository members) {\n        this.members = members;\n    }\n\n    @PostMapping(\"/members\")\n    Member add(@RequestBody NewMember newMember) {\n        return members.save(new Member(newMember.name()));\n    }\n\n    @GetMapping(\"/members\")\n    List<Member> all() {\n        return members.findAll();\n    }\n\n    @PutMapping(\"/members/{id}\")\n    Member rename(@PathVariable long id, @RequestBody NewMember change) {\n        Member member = members.findById(id)\n                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));\n        member.setName(change.name());\n        return members.save(member);\n    }\n\n    @DeleteMapping(\"/members/{id}\")\n    ResponseEntity<Void> delete(@PathVariable long id) {\n        if (!members.existsById(id)) {\n            return ResponseEntity.notFound().build();\n        }\n        members.deleteById(id);\n        return ResponseEntity.noContent().build();\n    }\n}"
+}
