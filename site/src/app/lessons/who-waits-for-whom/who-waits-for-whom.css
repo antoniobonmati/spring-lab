@@ -1,0 +1,75 @@
+/* Three ways to hold the row by three things the second does; each run fills one cell. */
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 0.8rem;
+}
+
+caption {
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+th {
+  padding: 4px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+
+thead th {
+  color: var(--soft);
+  text-align: center;
+  vertical-align: bottom;
+}
+
+td {
+  padding: 10px 4px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+td[data-outcome] {
+  border-style: solid;
+  animation: rise 0.45s var(--ease);
+}
+
+td[data-outcome='it waits'] {
+  border-color: var(--two);
+}
+
+td[data-outcome='it goes on'] {
+  border-color: var(--three);
+}
+
+td.chosen {
+  background: var(--fog);
+  outline: 3px solid var(--one);
+}
+
+.lock,
+.waited {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.lock code {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--fog);
+  font-size: 0.85rem;
+}
+
+.waited {
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}

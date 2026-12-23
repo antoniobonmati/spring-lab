@@ -1,0 +1,64 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "UPDATE" : {
+      "READ" : {
+        "rowLock" : "No Key Update",
+        "statement" : "update author set name = 'Ann' where id = 1",
+        "waitsFor" : ""
+      },
+      "UPDATE" : {
+        "rowLock" : "No Key Update",
+        "statement" : "update author set name = 'Ann' where id = 1",
+        "waitsFor" : "ShareLock on transactionid"
+      },
+      "INSERT_BOOK" : {
+        "rowLock" : "No Key Update",
+        "statement" : "update author set name = 'Ann' where id = 1",
+        "waitsFor" : ""
+      }
+    },
+    "FOR_UPDATE" : {
+      "READ" : {
+        "rowLock" : "For Update",
+        "statement" : "select name from author where id = 1 for update",
+        "waitsFor" : ""
+      },
+      "UPDATE" : {
+        "rowLock" : "For Update",
+        "statement" : "select name from author where id = 1 for update",
+        "waitsFor" : "ShareLock on transactionid"
+      },
+      "INSERT_BOOK" : {
+        "rowLock" : "For Update",
+        "statement" : "select name from author where id = 1 for update",
+        "waitsFor" : "ShareLock on transactionid"
+      }
+    },
+    "PESSIMISTIC_WRITE" : {
+      "READ" : {
+        "rowLock" : "For No Key Update",
+        "statement" : "select a1_0.id,a1_0.email,a1_0.name from author a1_0 where a1_0.id=$1 for no key update of a1_0",
+        "waitsFor" : ""
+      },
+      "UPDATE" : {
+        "rowLock" : "For No Key Update",
+        "statement" : "select a1_0.id,a1_0.email,a1_0.name from author a1_0 where a1_0.id=$1 for no key update of a1_0",
+        "waitsFor" : "ShareLock on transactionid"
+      },
+      "INSERT_BOOK" : {
+        "rowLock" : "For No Key Update",
+        "statement" : "select a1_0.id,a1_0.email,a1_0.name from author a1_0 where a1_0.id=$1 for no key update of a1_0",
+        "waitsFor" : ""
+      }
+    }
+  },
+  "first" : "@Service\npublic class First {\n\n    private final JdbcClient jdbc;\n    private final AuthorRepository authors;\n\n    First(JdbcClient jdbc, AuthorRepository authors) {\n        this.jdbc = jdbc;\n        this.authors = authors;\n    }\n\n    @Transactional\n    public void lockAndKeep(Hold hold, Runnable meanwhile) {\n        switch (hold) {\n            case UPDATE -> jdbc.sql(\"update author set name = 'Ann' where id = 1\").update();\n            case FOR_UPDATE -> jdbc.sql(\"select name from author where id = 1 for update\")\n                    .query(String.class)\n                    .single();\n            case PESSIMISTIC_WRITE -> authors.findWithLockById(1).orElseThrow();\n        }\n        meanwhile.run(); // still not committed\n    }\n}",
+  "second" : "@Service\npublic class Second {\n\n    private final JdbcClient jdbc;\n\n    Second(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Transactional\n    public void tries(Act act) {\n        switch (act) {\n            case READ -> jdbc.sql(\"select name from author where id = 1\").query(String.class).single();\n            case UPDATE -> jdbc.sql(\"update author set name = 'Bea' where id = 1\").update();\n            case INSERT_BOOK -> jdbc.sql(\"insert into book (id, author_id, title) values (1, 1, 'Dune')\")\n                    .update();\n        }\n    }\n}",
+  "repository" : "public interface AuthorRepository extends JpaRepository<Author, Integer> {\n\n    @Lock(LockModeType.PESSIMISTIC_WRITE)\n    Optional<Author> findWithLockById(int id);\n}",
+  "schema" : "create table author (\n    id int primary key,\n    name varchar(40),\n    email varchar(60) unique\n);\ncreate table book (\n    id int primary key,\n    author_id int not null references author (id),\n    title varchar(40)\n);\ninsert into author (id, name, email)\nvalues (1, 'Anna', 'anna@example.com');",
+  "author" : "@Entity\npublic class Author {\n\n    @Id\n    private Integer id;\n\n    private String name;\n\n    private String email;\n\n    public String getName() {\n        return name;\n    }\n}",
+  "lockedAuthor" : "@Service\npublic class LockedAuthor {\n\n    private final AuthorRepository authors;\n\n    LockedAuthor(AuthorRepository authors) {\n        this.authors = authors;\n    }\n\n    @Transactional\n    public void whileLocked(Runnable work) {\n        // FOR NO KEY UPDATE on PostgreSQL: other writers wait, new books do not.\n        authors.findWithLockById(1).orElseThrow();\n        work.run();\n    }\n}",
+  "newBook" : "@Service\npublic class NewBook {\n\n    private final JdbcClient jdbc;\n\n    NewBook(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Transactional(propagation = Propagation.REQUIRES_NEW) // another transaction, on another connection\n    public void add(String title) {\n        // If it has to wait, fail after two seconds instead of waiting forever.\n        jdbc.sql(\"set local lock_timeout = '2s'\").update();\n        jdbc.sql(\"insert into book (id, author_id, title) values (2, 1, ?)\").param(title).update();\n    }\n}",
+  "runner" : "@Component\npublic class BookRunner implements CommandLineRunner {\n\n    private final LockedAuthor authors;\n    private final NewBook books;\n\n    BookRunner(LockedAuthor authors, NewBook books) {\n        this.authors = authors;\n        this.books = books;\n    }\n\n    @Override\n    public void run(String... args) {\n        authors.whileLocked(() -> {\n            books.add(\"Emma\");\n            LoggerFactory.getLogger(BookRunner.class).info(\"book added while the author is locked\");\n        });\n    }\n}"
+}

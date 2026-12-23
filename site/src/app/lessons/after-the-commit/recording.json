@@ -1,0 +1,98 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "save" : {
+      "steps" : [ {
+        "kind" : "execute",
+        "text" : "select nextval('purchase_seq')",
+        "autoCommit" : false
+      }, {
+        "kind" : "execute",
+        "text" : "insert into purchase (item,id) values (?,?)",
+        "autoCommit" : false
+      }, {
+        "kind" : "commit",
+        "text" : "",
+        "autoCommit" : false
+      }, {
+        "kind" : "execute",
+        "text" : "select nextval('notification_seq')",
+        "autoCommit" : true
+      }, {
+        "kind" : "listener",
+        "text" : "save() returned",
+        "autoCommit" : false
+      } ],
+      "orders" : 1,
+      "notifications" : 0
+    },
+    "jdbc" : {
+      "steps" : [ {
+        "kind" : "execute",
+        "text" : "select nextval('purchase_seq')",
+        "autoCommit" : false
+      }, {
+        "kind" : "execute",
+        "text" : "insert into purchase (item,id) values (?,?)",
+        "autoCommit" : false
+      }, {
+        "kind" : "commit",
+        "text" : "",
+        "autoCommit" : false
+      }, {
+        "kind" : "execute",
+        "text" : "insert into notification (id, text) values (nextval('notification_seq'), ?)",
+        "autoCommit" : true
+      }, {
+        "kind" : "listener",
+        "text" : "update() returned",
+        "autoCommit" : false
+      } ],
+      "orders" : 1,
+      "notifications" : 1
+    },
+    "newTransaction" : {
+      "steps" : [ {
+        "kind" : "execute",
+        "text" : "select nextval('purchase_seq')",
+        "autoCommit" : false
+      }, {
+        "kind" : "execute",
+        "text" : "insert into purchase (item,id) values (?,?)",
+        "autoCommit" : false
+      }, {
+        "kind" : "commit",
+        "text" : "",
+        "autoCommit" : false
+      }, {
+        "kind" : "execute",
+        "text" : "select nextval('notification_seq')",
+        "autoCommit" : false
+      }, {
+        "kind" : "listener",
+        "text" : "save() returned",
+        "autoCommit" : false
+      }, {
+        "kind" : "execute",
+        "text" : "insert into notification (text,id) values (?,?)",
+        "autoCommit" : false
+      }, {
+        "kind" : "commit",
+        "text" : "",
+        "autoCommit" : false
+      } ],
+      "orders" : 1,
+      "notifications" : 1
+    }
+  },
+  "orders" : "@Service\npublic class Orders {\n\n    private final PurchaseRepository purchases;\n    private final ApplicationEventPublisher events;\n\n    Orders(PurchaseRepository purchases, ApplicationEventPublisher events) {\n        this.purchases = purchases;\n        this.events = events;\n    }\n\n    @Transactional\n    public void place(String item) {\n        purchases.save(new Purchase(item));\n        events.publishEvent(new OrderPlaced(item));\n    }\n}",
+  "save" : "@Component\npublic class SaveListener {\n\n    private final NotificationRepository notifications;\n\n    SaveListener(NotificationRepository notifications) {\n        this.notifications = notifications;\n    }\n\n    @TransactionalEventListener // AFTER_COMMIT unless you say otherwise\n    public void on(OrderPlaced placed) {\n        notifications.save(new Notification(placed.item() + \" is on its way\"));\n        LoggerFactory.getLogger(SaveListener.class).info(\"save() returned\");\n    }\n}",
+  "jdbc" : "@Component\npublic class JdbcListener {\n\n    private final JdbcClient jdbc;\n\n    JdbcListener(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @TransactionalEventListener\n    public void on(OrderPlaced placed) {\n        jdbc.sql(\"insert into notification (id, text) values (nextval('notification_seq'), ?)\")\n                .param(placed.item() + \" is on its way\")\n                .update();\n        LoggerFactory.getLogger(JdbcListener.class).info(\"update() returned\");\n    }\n}",
+  "newTransaction" : "@Component\npublic class NewTransactionListener {\n\n    private final NotificationRepository notifications;\n\n    NewTransactionListener(NotificationRepository notifications) {\n        this.notifications = notifications;\n    }\n\n    @TransactionalEventListener\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void on(OrderPlaced placed) {\n        notifications.save(new Notification(placed.item() + \" is on its way\"));\n        LoggerFactory.getLogger(NewTransactionListener.class).info(\"save() returned\");\n    }\n}",
+  "placed" : "/** Published inside the transaction; the listener gets it after the commit. */\npublic record OrderPlaced(String item) {}",
+  "purchase" : "@Entity\npublic class Purchase {\n\n    @Id\n    @GeneratedValue // a sequence: the id comes first, the insert waits for a flush\n    private Long id;\n\n    private String item;\n\n    protected Purchase() {}\n\n    public Purchase(String item) {\n        this.item = item;\n    }\n}",
+  "notification" : "@Entity\npublic class Notification {\n\n    @Id\n    @GeneratedValue // a sequence: the id comes first, the insert waits for a flush\n    private Long id;\n\n    private String text;\n\n    protected Notification() {}\n\n    public Notification(String text) {\n        this.text = text;\n    }\n}",
+  "purchases" : "public interface PurchaseRepository extends JpaRepository<Purchase, Long> {}",
+  "notifications" : "public interface NotificationRepository extends JpaRepository<Notification, Long> {}",
+  "runner" : "@Component\npublic class OrderRunner implements CommandLineRunner {\n\n    private final Orders orders;\n    private final NotificationRepository notifications;\n\n    OrderRunner(Orders orders, NotificationRepository notifications) {\n        this.orders = orders;\n        this.notifications = notifications;\n    }\n\n    @Override\n    public void run(String... args) {\n        orders.place(\"coffee\");\n        LoggerFactory.getLogger(OrderRunner.class).info(\"notifications: {}\", notifications.count());\n    }\n}"
+}

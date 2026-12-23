@@ -1,0 +1,143 @@
+<app-experiment
+  question="The order is committed. How many notifications are in the table?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>place()</b> is <code>&#64;Transactional</code>. It saves an order and publishes an event. A
+      <b>&#64;TransactionalEventListener</b> gets it after the commit and saves a notification.
+      Choose how it saves it, then predict.
+    </p>
+    <app-setting
+      legend="The listener saves it with"
+      name="way"
+      [options]="ways"
+      [value]="way()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <p class="heading">What the database got, in order</p>
+    <ol class="steps">
+      @for (step of steps(); track $index) {
+        <li [attr.data-kind]="step.kind" [style.--step]="$index">
+          <span>{{ step.text }}</span>
+          @if (step.autoCommit) {
+            &ngsp;<small>auto-commit</small>
+          }
+        </li>
+      }
+      @if (neverSent()) {
+        <li class="never" [style.--step]="steps().length">
+          <span>No insert into notification was ever sent.</span>
+        </li>
+      }
+    </ol>
+    @if (!result()) {
+      <p class="unknown">?</p>
+    }
+    <dl class="rows">
+      <div>
+        <dt>orders</dt>
+        <dd class="orders">{{ seen()?.orders ?? '?' }}</dd>
+      </div>
+      <div>
+        <dt>notifications</dt>
+        <dd class="notifications">{{ seen()?.notifications ?? '?' }}</dd>
+      </div>
+    </dl>
+    <p class="note">
+      Recorded at the JDBC connection from real calls in Spring Boot {{ springBoot }} on PostgreSQL.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.rows) {
+          Right: {{ result.rows }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.rows }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now save it another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="ordersCode" mark="events.publishEvent(new OrderPlaced(item));" />
+  <app-code-sample [code]="listenerCode()" [mark]="mark()" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A transactional service does not help</h3>
+    <p>
+      A <code>&#64;Transactional</code> method called from the listener joins the finished
+      transaction, and its row is lost the same way. On the listener method itself Spring refuses a
+      plain <code>&#64;Transactional</code> at startup: only <code>REQUIRES_NEW</code> or
+      <code>NOT_SUPPORTED</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>An identity column does not save it</h3>
+    <p>
+      Even when the database numbers the row on insert, a <code>persist</code> in the listener sends
+      nothing.
+    </p>
+  </section>
+
+  <section>
+    <h3>The first connection is still held</h3>
+    <p>
+      The listener runs before <code>place()</code> returns, and <code>REQUIRES_NEW</code> needs a
+      second connection. If the pool has none, the listener fails, and the notification is lost.
+    </p>
+  </section>
+
+  <section>
+    <h3>Nobody hears it fail</h3>
+    <p>
+      What an after-commit listener throws is logged and goes no further: the caller of
+      <code>place()</code> sees success, and the order stays.
+    </p>
+  </section>
+
+  <section>
+    <h3>Only after a commit</h3>
+    <p>
+      If the transaction rolls back, the listener is not called. It is not called either when there
+      is no transaction, unless <code>fallbackExecution</code> is <code>true</code>; by default it
+      is <code>false</code>.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-data-jpa</code>, publish an event when an
+      order is saved, and save a notification from a <code>&#64;TransactionalEventListener</code>. A
+      runner places an order and logs how many notifications there are.
+    </p>
+    <p><b>Step 1:</b> call <code>save()</code> in the listener and run it.</p>
+    <p><b>Step 2:</b> make the row really be saved.</p>
+  </ng-container>
+  <ng-container done-when>The log shows <code>notifications: 1</code>.</ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="placedCode" />
+    <app-code-sample [code]="purchaseCode" />
+    <app-code-sample [code]="notificationCode" />
+    <app-code-sample [code]="purchasesCode" />
+    <app-code-sample [code]="notificationsCode" />
+    <app-code-sample [code]="ordersCode" />
+    <app-code-sample [code]="newTransactionCode" mark="Propagation.REQUIRES_NEW" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

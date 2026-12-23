@@ -1,0 +1,180 @@
+<app-experiment
+  question="The request answers 8. What does the table say afterwards?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A mug costs <b>10</b>. <b>salePrice()</b> loads it, takes 2 off on the object to show today’s
+      price, and never calls <code>save()</code>. Then the request counts the visit, in a
+      transaction of its own. Choose the annotation and the setting, then predict.
+    </p>
+    <app-setting
+      legend="salePrice() is"
+      name="method"
+      [options]="methods"
+      [value]="method()"
+      (valueChange)="chooseMethod($event)"
+    />
+    <app-setting
+      legend="spring.jpa.open-in-view"
+      name="view"
+      [options]="views"
+      [value]="view()"
+      (valueChange)="chooseView($event)"
+    />
+  </div>
+
+  <div stage>
+    <dl class="values">
+      <div>
+        <dt>the request answers</dt>
+        <dd>{{ seen()?.answered ?? '?' }}</dd>
+      </div>
+      <div class="price">
+        <dt>the table says</dt>
+        <dd>
+          <output>{{ seen()?.stored ?? '?' }}</output>
+        </dd>
+      </div>
+    </dl>
+    <p class="heading">The transactions of <code>GET /products/1/sale-price</code></p>
+    <ol class="transactions">
+      @for (transaction of transactions(); track $index) {
+        <li [style.--step]="$index">
+          <p class="name">
+            Transaction of <code>{{ transaction.name }}</code>
+          </p>
+          <ul class="during">
+            @for (sql of transaction.during; track $index) {
+              <li>
+                <code>{{ sql }}</code>
+              </li>
+            }
+          </ul>
+          <p class="commit">
+            commit is called{{ transaction.flushed.length ? '' : ': nothing to send' }}
+          </p>
+          @if (transaction.flushed.length) {
+            <ul class="flushed">
+              @for (sql of transaction.flushed; track $index) {
+                <li>
+                  <small>sent by this commit</small>
+                  <code>{{ sql }}</code>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ol>
+    @if (!result()) {
+      <p class="unknown">?</p>
+    }
+    <p class="note">
+      Recorded from real requests to Spring Boot {{ springBoot }} on PostgreSQL. The SQL is what
+      Hibernate sent.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.stored) {
+          Right: {{ result.stored }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.stored }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now change the annotation or the setting and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="code()" mark="product.setPrice(product.getPrice() - 2);" />
+  <app-code-sample [code]="controllerCode" mark="visits.count(" />
+  <app-code-sample [code]="visitsCode" />
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A loaded entity is watched</h3>
+    <p>
+      Hibernate keeps the values it read. When it flushes, it compares them with the object and
+      writes an <code>UPDATE</code> for what differs. Calling <code>save()</code> on such an entity
+      gives you the same object back and sends nothing more.
+    </p>
+  </section>
+
+  <section>
+    <h3>Flush is not commit</h3>
+    <p>
+      By default Hibernate flushes before a commit, and also before a query that reads the same
+      table. The <code>UPDATE</code> can leave in the middle of your method. Others see it only
+      after the commit.
+    </p>
+  </section>
+
+  <section>
+    <h3>Your own SQL does not ask for it</h3>
+    <p>
+      SQL you send with <code>JdbcClient</code> does not make Hibernate flush. In the same
+      transaction, it still reads 10 while your object says 8.
+    </p>
+  </section>
+
+  <section>
+    <h3>What readOnly does</h3>
+    <p>
+      It sets the flush mode to manual. When the persistence context is made for that transaction,
+      its entities are also loaded read-only. With open-in-view the context belongs to the request,
+      so only the first part happens.
+    </p>
+  </section>
+
+  <section>
+    <h3>Any commit will do</h3>
+    <p>
+      The method that writes your change need not use JPA at all. A
+      <code>&#64;Transactional</code> counter written with <code>JdbcClient</code> commits through
+      the same transaction manager, and flushes the request’s context too.
+    </p>
+  </section>
+
+  <section>
+    <h3>To change it only for show</h3>
+    <p>
+      Do not change the entity: work out the value, or copy it into a record.
+      <code>EntityManager.detach</code> also stops Hibernate from watching one object. And
+      <code>spring.jpa.open-in-view</code> is <code>true</code> unless you say otherwise.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-data-jpa</code>, make
+      <code>GET /products/1/sale-price</code> answer 2 less than the price, then count the visit in
+      another <code>&#64;Transactional</code> method. Set <code>spring.jpa.show-sql=true</code>.
+    </p>
+    <p>
+      <b>Step 1:</b> set the new price on the entity in a read-only method, and look at the table
+      after one request.
+    </p>
+    <p><b>Step 2:</b> answer the same without changing the row, with open-in-view left as it is.</p>
+  </ng-container>
+  <ng-container done-when>
+    The request answers 8, the table still says 10, and the log shows no <code>update</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="untouchedCode" mark="getPrice() - 2" />
+    <app-code-sample [code]="controllerCode" />
+    <app-code-sample [code]="visitsCode" />
+    <app-code-sample [code]="productCode" />
+    <app-code-sample [code]="repositoryCode" />
+  </ng-container>
+</app-build-it>

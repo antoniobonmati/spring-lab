@@ -1,0 +1,164 @@
+<app-experiment
+  question="place() catches the failure of add(). What is saved?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>place()</b> is <code>&#64;Transactional</code>. It inserts an order, then calls
+      <b>add()</b> on another bean, which inserts a points row and throws.
+      <code>place()</code> catches the exception and returns. Choose how <code>add()</code> is
+      declared, then predict.
+    </p>
+    <app-setting
+      legend="add() is"
+      name="add"
+      [options]="adds"
+      [value]="add()"
+      (valueChange)="choose($event)"
+    />
+  </div>
+
+  <div stage>
+    <div class="lanes" aria-hidden="true">
+      <span>connection 1</span>
+      <span>connection 2</span>
+    </div>
+    <ol class="steps" aria-label="What happened, step by step">
+      @for (step of steps(); track $index) {
+        <li
+          [attr.data-connection]="step.connection"
+          [attr.data-kind]="step.kind"
+          [style.grid-column]="step.connection"
+          [style.grid-row]="$index + 1"
+          [style.--step]="$index"
+        >
+          {{ step.text }}
+        </li>
+      }
+    </ol>
+    @if (!result()) {
+      <p class="unknown">?</p>
+    }
+    <dl class="rows">
+      <div>
+        <dt>orders</dt>
+        <dd class="orders">{{ seen()?.orders ?? '?' }}</dd>
+      </div>
+      <div>
+        <dt>points</dt>
+        <dd class="points">{{ seen()?.points ?? '?' }}</dd>
+      </div>
+    </dl>
+    @if (seen(); as run) {
+      <p class="caller" [class.failed]="run.thrown">
+        @if (run.thrown) {
+          The caller of place() got <code>{{ run.thrown }}</code>.
+        } @else {
+          place() returned normally.
+        }
+      </p>
+    }
+    <p class="note">
+      Recorded from real calls in Spring Boot {{ springBoot }} on PostgreSQL, from what
+      <code>JdbcTransactionManager</code> and <code>JdbcTemplate</code> log at debug level.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.saved) {
+          Right: {{ result.saved }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.saved }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now declare add() another way and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="ordersCode" mark="catch (IllegalStateException failure)" />
+  <app-code-sample [code]="addCode()" [mark]="addMark()" />
+  @if (log(); as log) {
+    <figure>
+      <figcaption>What Spring logged</figcaption>
+      <app-code-sample [code]="log" />
+    </figure>
+  }
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>The mark, not the exception</h3>
+    <p>
+      The mark is set while the exception passes out of <code>add()</code>, whatever catches it
+      later. It follows the rollback rules: a checked exception leaves no mark, by default.
+    </p>
+  </section>
+
+  <section>
+    <h3>Who decides can be changed</h3>
+    <p>
+      With the transaction manager’s <code>globalRollbackOnParticipationFailure</code> set to
+      <code>false</code> (it is <code>true</code> by default), a failed participant marks nothing.
+      Then the half-done <code>add()</code> is committed with the order.
+    </p>
+  </section>
+
+  <section>
+    <h3>The second connection is not free</h3>
+    <p>
+      <code>REQUIRES_NEW</code> keeps the first connection while it asks for another. When the pool
+      has none left, it waits <code>spring.datasource.hikari.connection-timeout</code>, 30 seconds
+      by default, and fails.
+    </p>
+  </section>
+
+  <section>
+    <h3>NESTED does not work with JPA</h3>
+    <p>
+      With Spring Data JPA the manager is <code>JpaTransactionManager</code>, which refuses
+      <code>NESTED</code> by default. Set <code>nestedTransactionAllowed</code> and it still fails:
+      Hibernate’s dialect offers no savepoints.
+    </p>
+  </section>
+
+  <section>
+    <h3>A savepoint also saves you from the database</h3>
+    <p>
+      After a statement PostgreSQL refuses, the transaction can do nothing more. Rolling back to a
+      savepoint set before the statement lets it go on.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project with <code>spring-boot-starter-jdbc</code> and PostgreSQL, write
+      <code>place()</code> and <code>add()</code> in two beans. Set
+      <code>logging.level.org.springframework.jdbc.support.JdbcTransactionManager=debug</code> and
+      <code>spring.sql.init.mode=always</code>.
+    </p>
+    <p><b>Step 1:</b> make both <code>&#64;Transactional</code> and see what the caller gets.</p>
+    <p><b>Step 2:</b> keep the order, without using a second connection.</p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows <code>orders 1, points 0</code> and one line <code>Acquired Connection</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>schema.sql</figcaption>
+      <app-code-sample [code]="schema" />
+    </figure>
+    <app-code-sample [code]="pointsCode" />
+    <app-code-sample [code]="nestedCode" mark="Propagation.NESTED" />
+    <app-code-sample [code]="ordersCode" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

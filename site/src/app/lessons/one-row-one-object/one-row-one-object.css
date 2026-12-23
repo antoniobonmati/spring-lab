@@ -1,0 +1,76 @@
+/* The row above, the SQL between, and below them the one object with the variables that hold it. */
+[stage] > div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+[stage] > div + div {
+  margin-top: 14px;
+}
+
+.table b,
+output {
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  background: var(--fog);
+}
+
+[stage] > .sent {
+  border-style: dashed;
+}
+
+.sent code {
+  justify-self: stretch;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--fog);
+  font-size: 0.85rem;
+  animation: rise 0.45s var(--ease) both;
+}
+
+[stage] > .object {
+  border-color: var(--one);
+}
+
+.card {
+  font-weight: 700;
+}
+
+output {
+  font-weight: 700;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 2px 12px;
+  border: 2px solid var(--one);
+  border-radius: 8px;
+  font:
+    600 0.85rem ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  animation: rise 0.45s var(--ease) 0.3s both;
+}
+
+li::before {
+  content: '↑ ';
+}

@@ -1,0 +1,162 @@
+<app-experiment
+  question="The first has not committed. Does the second have to wait?"
+  [choices]="choices"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      There is one author, and books point at it with a foreign key. A first transaction holds the
+      author and stays open. Then a second one comes. Choose what each does, then predict.
+    </p>
+    <app-setting
+      legend="The first transaction"
+      name="hold"
+      [options]="holds"
+      [value]="hold()"
+      (valueChange)="chooseHold($event)"
+    />
+    <app-setting
+      legend="The second one"
+      name="act"
+      [options]="acts"
+      [value]="act()"
+      (valueChange)="chooseAct($event)"
+    />
+  </div>
+
+  <div stage>
+    <table>
+      <caption>
+        What the second does while the first is open
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">The first has</th>
+          <th scope="col">reads</th>
+          <th scope="col">renames</th>
+          <th scope="col">adds a book</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table(); track row.hold.value) {
+          <tr>
+            <th scope="row">{{ row.title }}</th>
+            @for (cell of row.cells; track cell.act) {
+              <td [class.chosen]="cell.chosen" [attr.data-outcome]="cell.outcome">
+                {{ cell.outcome ?? '?' }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (seen(); as run) {
+      <div class="lock">
+        <p>
+          The first holds the row <b>{{ run.rowLock }}</b>, taken by
+        </p>
+        <code>{{ run.statement }}</code>
+      </div>
+      <p class="waited">
+        @if (run.waitsFor) {
+          The second waited for a <b>{{ run.waitsFor }}</b>: until the first had ended.
+        } @else {
+          The second finished while the first was still open.
+        }
+      </p>
+    }
+    <p class="note">
+      Recorded from real transactions in Spring Boot {{ springBoot }}, as PostgreSQL saw them in
+      <code>pgrowlocks</code>, <code>pg_locks</code> and <code>pg_stat_activity</code>.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.outcome) {
+          Right: {{ result.outcome }}.
+        } @else {
+          You said {{ result.guess }}. In fact {{ result.outcome }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>Now try another pair and fill the table.</p>
+    </div>
+  }
+</app-experiment>
+
+<app-code-behind>
+  <app-code-sample [code]="firstCode" [mark]="holdMark()" />
+  <app-code-sample [code]="secondCode" [mark]="actMark()" />
+  <app-code-sample [code]="repositoryCode" mark="@Lock(LockModeType.PESSIMISTIC_WRITE)" />
+  <figure>
+    <figcaption>The tables</figcaption>
+    <app-code-sample [code]="schema" mark="references author (id)" />
+  </figure>
+</app-code-behind>
+
+<app-deep-dive>
+  <section>
+    <h3>A unique column is a key too</h3>
+    <p>
+      Change the author’s <code>email</code>, which is <code>unique</code>, and PostgreSQL takes the
+      stronger lock, because a foreign key could point at that column. Now adding a book waits.
+    </p>
+  </section>
+
+  <section>
+    <h3>When each waits for the other</h3>
+    <p>
+      Two transactions lock two rows in opposite order. After <code>deadlock_timeout</code>, one
+      second by default, PostgreSQL aborts one of them, and Spring throws
+      <code>PessimisticLockingFailureException</code>. You do not choose which. Lock rows in one
+      order.
+    </p>
+  </section>
+
+  <section>
+    <h3>A wait has no limit by default</h3>
+    <p>
+      PostgreSQL’s <code>lock_timeout</code> is 0: wait for ever. With
+      <code>set local lock_timeout</code> the statement gives up, and through
+      <code>JdbcClient</code> you get <code>UncategorizedSQLException</code>.
+    </p>
+  </section>
+
+  <section>
+    <h3>You wait for a transaction</h3>
+    <p>
+      The waiter does not wait for the statement that took the lock but for the whole transaction
+      that ran it. Everything you do after locking a row is time others spend waiting.
+    </p>
+  </section>
+</app-deep-dive>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, lock an author in one transaction, and from a
+      <code>REQUIRES_NEW</code> method on another bean add a book by them, with
+      <code>set local lock_timeout = '2s'</code> first.
+    </p>
+    <p><b>Step 1:</b> lock the author with <code>select … for update</code>.</p>
+    <p><b>Step 2:</b> let books be added while others still cannot change the author.</p>
+  </ng-container>
+  <ng-container done-when>
+    The log shows <code>book added while the author is locked</code>.
+  </ng-container>
+  <ng-container solution>
+    <figure>
+      <figcaption>schema.sql, with spring.sql.init.mode=always</figcaption>
+      <app-code-sample [code]="schema" />
+    </figure>
+    <app-code-sample [code]="authorCode" />
+    <app-code-sample [code]="repositoryCode" mark="@Lock(LockModeType.PESSIMISTIC_WRITE)" />
+    <app-code-sample [code]="lockedAuthorCode" />
+    <app-code-sample [code]="newBookCode" />
+    <app-code-sample [code]="runnerCode" />
+  </ng-container>
+</app-build-it>

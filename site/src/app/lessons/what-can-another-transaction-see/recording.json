@@ -1,0 +1,253 @@
+{
+  "springBoot" : "4.2.0",
+  "runs" : {
+    "readUncommitted" : {
+      "BEFORE_FIRST_READ" : {
+        "reads" : {
+          "first" : 12,
+          "second" : 12
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_READ_UNCOMMITTED"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      },
+      "BETWEEN_READS" : {
+        "reads" : {
+          "first" : 10,
+          "second" : 12
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_READ_UNCOMMITTED"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      },
+      "NOT_COMMITTED" : {
+        "reads" : {
+          "first" : 10,
+          "second" : 10
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_READ_UNCOMMITTED"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      }
+    },
+    "byDefault" : {
+      "BEFORE_FIRST_READ" : {
+        "reads" : {
+          "first" : 12,
+          "second" : 12
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_DEFAULT"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      },
+      "BETWEEN_READS" : {
+        "reads" : {
+          "first" : 10,
+          "second" : 12
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_DEFAULT"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      },
+      "NOT_COMMITTED" : {
+        "reads" : {
+          "first" : 10,
+          "second" : 10
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_DEFAULT"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      }
+    },
+    "repeatableRead" : {
+      "BEFORE_FIRST_READ" : {
+        "reads" : {
+          "first" : 12,
+          "second" : 12
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_REPEATABLE_READ"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      },
+      "BETWEEN_READS" : {
+        "reads" : {
+          "first" : 10,
+          "second" : 10
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_REPEATABLE_READ"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      },
+      "NOT_COMMITTED" : {
+        "reads" : {
+          "first" : 10,
+          "second" : 10
+        },
+        "steps" : [ {
+          "who" : "you",
+          "text" : "begin, ISOLATION_REPEATABLE_READ"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "other",
+          "text" : "update product set price = 12 where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "select price from product where id = 1"
+        }, {
+          "who" : "you",
+          "text" : "commit"
+        }, {
+          "who" : "other",
+          "text" : "commit"
+        } ],
+        "stored" : 12
+      }
+    }
+  },
+  "readUncommitted" : "@Service\npublic class ReadUncommitted implements PriceReading {\n\n    private final JdbcClient jdbc;\n\n    ReadUncommitted(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional(isolation = Isolation.READ_UNCOMMITTED)\n    public Reads twice(Runnable beforeFirstRead, Runnable betweenReads) {\n        beforeFirstRead.run();\n        int first = price();\n        betweenReads.run();\n        return new Reads(first, price());\n    }\n\n    private int price() {\n        return jdbc.sql(\"select price from product where id = 1\").query(Integer.class).single();\n    }\n}",
+  "byDefault" : "@Service\npublic class ByDefault implements PriceReading {\n\n    private final JdbcClient jdbc;\n\n    ByDefault(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional // isolation = DEFAULT: whatever the database does\n    public Reads twice(Runnable beforeFirstRead, Runnable betweenReads) {\n        beforeFirstRead.run();\n        int first = price();\n        betweenReads.run();\n        return new Reads(first, price());\n    }\n\n    private int price() {\n        return jdbc.sql(\"select price from product where id = 1\").query(Integer.class).single();\n    }\n}",
+  "repeatableRead" : "@Service\npublic class RepeatableRead implements PriceReading {\n\n    private final JdbcClient jdbc;\n\n    RepeatableRead(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    @Override\n    @Transactional(isolation = Isolation.REPEATABLE_READ)\n    public Reads twice(Runnable beforeFirstRead, Runnable betweenReads) {\n        beforeFirstRead.run();\n        int first = price();\n        betweenReads.run();\n        return new Reads(first, price());\n    }\n\n    private int price() {\n        return jdbc.sql(\"select price from product where id = 1\").query(Integer.class).single();\n    }\n}",
+  "other" : "/** Another transaction, on a connection of its own, that commits when it is told to. */\npublic class SomebodyElse implements AutoCloseable {\n\n    private Connection connection;\n\n    SomebodyElse(DataSource dataSource) {\n        run(() -> {\n            connection = dataSource.getConnection();\n            connection.setAutoCommit(false); // nothing is committed until commits()\n        });\n    }\n\n    void changesThePrice() {\n        run(() -> connection.createStatement().executeUpdate(\"update product set price = 12 where id = 1\"));\n    }\n\n    void commits() {\n        run(() -> connection.commit());\n    }\n\n    @Override\n    public void close() {\n        run(() -> connection.close()); // and its statements with it\n    }\n\n    private interface Jdbc {\n        void run() throws SQLException;\n    }\n\n    private static void run(Jdbc work) {\n        try {\n            work.run();\n        } catch (SQLException failure) {\n            throw new IllegalStateException(failure);\n        }\n    }\n}",
+  "schema" : "create table sale (amount int not null);\ninsert into sale (amount) values (10);",
+  "report" : "@Service\npublic class SalesReport {\n\n    private final JdbcClient jdbc;\n    private final Till till;\n\n    SalesReport(JdbcClient jdbc, Till till) {\n        this.jdbc = jdbc;\n        this.till = till;\n    }\n\n    @Transactional(isolation = Isolation.REPEATABLE_READ, readOnly = true)\n    public String totalTwice() {\n        int first = total();\n        till.sell(5); // somebody sells while the report runs\n        return \"total \" + first + \", then \" + total();\n    }\n\n    public int total() {\n        return jdbc.sql(\"select sum(amount) from sale\").query(Integer.class).single();\n    }\n}",
+  "till" : "@Service\npublic class Till {\n\n    private final JdbcClient jdbc;\n\n    Till(JdbcClient jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    // A transaction of its own: committed when the method returns.\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void sell(int amount) {\n        jdbc.sql(\"insert into sale (amount) values (?)\").param(amount).update();\n    }\n}",
+  "runner" : "@Component\npublic class ReportRunner implements CommandLineRunner {\n\n    private static final Logger log = LoggerFactory.getLogger(ReportRunner.class);\n\n    private final SalesReport report;\n\n    ReportRunner(SalesReport report) {\n        this.report = report;\n    }\n\n    @Override\n    public void run(String... args) {\n        log.info(report.totalTwice());\n        log.info(\"after the report: {}\", report.total());\n    }\n}"
+}
