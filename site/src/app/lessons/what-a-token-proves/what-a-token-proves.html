@@ -89,9 +89,9 @@
   <section>
     <h3>Nobody is asked</h3>
     <p>
-      The API fetches the keys once and keeps them, and asks for them again only when a token names
-      a key it does not have. It asks nobody about a token, so a token of somebody who signed out,
-      or was removed, works until it expires. Keep lifetimes short.
+      The API keeps the keys for five minutes by default, and asks for them sooner when a token
+      names a key it does not have. It asks nobody about a token, so a token of somebody who signed
+      out, or was removed, works until it expires. Keep lifetimes short.
     </p>
   </section>
 
@@ -108,8 +108,9 @@
     <p>
       The <code>scope</code> claim becomes authorities such as <code>SCOPE_orders.read</code>. A
       <code>roles</code> claim is ignored until
-      <code>spring.security.oauth2.resourceserver.jwt.authorities-claim-name</code> names it, and
-      then <code>scope</code> is no longer read.
+      <code>spring.security.oauth2.resourceserver.jwt.authorities-claim-name</code> names it. Then
+      <code>scope</code> is no longer read, and <code>admin</code> becomes <code>SCOPE_admin</code>:
+      add <code>authority-prefix=ROLE_</code> beside it for <code>ROLE_admin</code>.
     </p>
   </section>
 

@@ -8,5 +8,5 @@ import org.springframework.resilience.annotation.EnableResilientMethods;
 @SpringBootConfiguration
 @EnableAutoConfiguration
 @EnableResilientMethods
-@Import({BookOrders.class, SupplierController.class})
+@Import({BookOrders.class, Supplier.class, SupplierController.class})
 public class BookApp {}

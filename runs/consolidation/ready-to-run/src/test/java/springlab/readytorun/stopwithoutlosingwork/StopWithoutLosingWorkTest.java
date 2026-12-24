@@ -59,13 +59,18 @@ class StopWithoutLosingWorkTest {
                 springlab.readytorun.stopwithoutlosingwork.buildit.OrderController.class));
         recording.put("solutionApp", Recording.source(
                 springlab.readytorun.stopwithoutlosingwork.buildit.ShopApp.class));
+        // What the visitor copies must not switch off their database.
+        assertThat((String) recording.get("solutionApp")).doesNotContain("DataSource");
         Recording.save("stop-without-losing-work", recording);
     }
 
     /** "Now build it": stopped while the slow work runs, the application still finishes it. */
     @Test
     void theSolutionFinishesItsWorkBeforeItEnds() throws Exception {
-        try (var shop = new Shop(folder, "buildit", "--slow.url=${printer.url}/print")) {
+        // This module has a database for another lesson; the visitor's code says nothing of it.
+        try (var shop = new Shop(folder, "buildit", "--slow.url=${printer.url}/print",
+                "--spring.autoconfigure.exclude="
+                        + "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")) {
             shop.order();
             assertThat(shop.answer()).isEqualTo(202);
             shop.stop();

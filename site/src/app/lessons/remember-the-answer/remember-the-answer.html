@@ -89,7 +89,8 @@
     <h3>The window is smaller, not gone</h3>
     <p>
       A reader that got 10 from the database before the commit, and stores it after the eviction,
-      leaves 10 in the cache all the same. Evicting after the commit cannot stop that.
+      leaves 10 in the cache all the same. Evicting after the commit cannot stop that. And until
+      then the sale itself still reads 10 from the cache, after its own change.
     </p>
   </section>
 

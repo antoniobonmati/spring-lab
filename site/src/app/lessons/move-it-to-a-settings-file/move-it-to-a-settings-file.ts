@@ -8,8 +8,9 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = 'Hello!';
-const GUESSES = [RIGHT, 'Good morning!', 'An error'] as const;
+const GUESSES = ['Hello!', 'Good morning!', 'An error'] as const;
+/** What /hello answered after the file was saved. */
+const RIGHT = recording.saved;
 type Guess = (typeof GUESSES)[number];
 
 type Restart = 'again' | 'argument' | 'deleted';

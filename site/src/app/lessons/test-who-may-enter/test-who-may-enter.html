@@ -30,7 +30,7 @@
           <tr>
             <th scope="row">{{ row.gate }}</th>
             @for (cell of row.cells; track $index) {
-              <td [attr.data-stop]="cell.endsWith('403') || null">{{ cell }}</td>
+              <td [attr.data-stop]="cell.startsWith('no:') || null">{{ cell }}</td>
             }
           </tr>
         }
@@ -96,8 +96,8 @@
     <h3>Real programs meet the token too</h3>
     <p>
       A program that sends an admin’s name and password with its <code>DELETE</code>, but no token,
-      gets 401: the token is checked first. How CSRF works, and when to turn the check off, belongs
-      to Deep knowledge.
+      gets 401. The refusal is a 403, for the missing token, but these rules close
+      <code>/error</code> too, and that turns it into 401. How CSRF works belongs to Deep knowledge.
     </p>
   </section>
 

@@ -128,9 +128,9 @@
     </p>
   </ng-container>
   <ng-container done-when>
-    Start with <code>--spring.security.user.password=</code> and a password of your own, then sign
-    in as <code>user</code>. Reloading <code>/visits</code> counts 1, 2, 3; after
-    <code>/logout</code> it starts at 1 again.
+    Start with <code>SPRING_SECURITY_USER_PASSWORD</code>, a password of your own, in the
+    environment, then sign in as <code>user</code>. Reloading <code>/visits</code> counts 1, 2, 3;
+    after <code>/logout</code> it starts at 1 again.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="recording.rules" />

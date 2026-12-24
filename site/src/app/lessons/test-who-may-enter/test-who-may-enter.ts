@@ -23,10 +23,10 @@ type Guess = (typeof GUESSES)[number];
 const GATES = ['CSRF token sent?', 'Is Ben an admin?', 'Your method'];
 
 /** What Ben's request found at each gate, as far as it got. */
-function path(stoppedAt: string, rules: Rules): readonly string[] {
-  if (stoppedAt === 'csrf') return ['no: 403', 'not asked', 'not reached'];
-  if (stoppedAt === 'rule') return ['yes', 'no: 403', 'not reached'];
-  return ['yes', rules === 'removed' ? 'no rule asks' : 'yes', 'runs: 204'];
+function path(stoppedAt: string, status: number, rules: Rules): readonly string[] {
+  if (stoppedAt === 'csrf') return [`no: ${status}`, 'not asked', 'not reached'];
+  if (stoppedAt === 'rule') return ['yes', `no: ${status}`, 'not reached'];
+  return ['yes', rules === 'removed' ? 'no rule asks' : 'yes', `runs: ${status}`];
 }
 
 const EXPLANATIONS: Record<Rules, string> = {
@@ -61,8 +61,8 @@ export class TestWhoMayEnter {
   );
   protected readonly results = computed(() => this.requests().map(({ result }) => result));
   protected readonly gates = computed(() => {
-    const paths = this.requests().map(({ stoppedAt }) =>
-      this.answered() ? path(stoppedAt, this.rules()) : ['?', '?', '?'],
+    const paths = this.requests().map(({ stoppedAt, status }) =>
+      this.answered() ? path(stoppedAt, status, this.rules()) : ['?', '?', '?'],
     );
     return GATES.map((gate, row) => ({ gate, cells: paths.map((steps) => steps[row]) }));
   });

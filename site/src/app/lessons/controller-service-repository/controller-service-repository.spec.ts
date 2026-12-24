@@ -91,4 +91,12 @@ describe('Controller, service, repository', () => {
       recording.solutionController,
     ]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const [service, component] = ['@Service', '@Component'].map((above) => {
+      const { started, status, body } = recording.runs.find((run) => run.above === above)!;
+      return { started, status, body };
+    });
+    expect(service).toEqual(component);
+  });
 });

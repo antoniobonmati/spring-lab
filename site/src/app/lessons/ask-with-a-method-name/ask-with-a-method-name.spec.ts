@@ -109,4 +109,8 @@ describe('Ask with a method name', () => {
       recording.solutionController,
     ]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    expect(recording.runs.find(({ method }) => method === 'findByTitel')!.started).toBe(false);
+  });
 });

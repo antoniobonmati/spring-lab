@@ -105,8 +105,9 @@
   <section>
     <h3>A port of their own</h3>
     <p>
-      <code>management.server.port</code> moves these addresses to another port, which your platform
-      can reach and your customers cannot.
+      <code>management.server.port</code> moves these addresses to another port. That port is not
+      closed by itself: close it to the outside in your network, or bind it with
+      <code>management.server.address</code>.
     </p>
   </section>
 

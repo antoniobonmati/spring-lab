@@ -97,4 +97,10 @@ describe('Start only the part you test', () => {
 
     expect(TestBed.inject(Progress).isDone('start-only-the-part-you-test')).toBe(true);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const { result, parts } = recording.runs.slice;
+    expect(result.failure).toContain('No qualifying bean');
+    expect(parts.find(({ name }) => name === 'BookService')!.state).toBe('missing');
+  });
 });

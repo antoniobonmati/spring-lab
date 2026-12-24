@@ -111,4 +111,10 @@ describe('Group settings in a record', () => {
       recording.solution,
     ]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const typo = recording.starts.find(({ checked, file }) => !checked && file === 'typo')!;
+    expect(typo.problem).toBeNull();
+    expect(typo.answer).toContain('up to 0 books');
+  });
 });

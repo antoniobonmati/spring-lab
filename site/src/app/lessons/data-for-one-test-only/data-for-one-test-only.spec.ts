@@ -124,4 +124,10 @@ describe('Data for one test only', () => {
 
     expect(TestBed.inject(Progress).isDone('data-for-one-test-only')).toBe(true);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const { result, rows } = recording.runs.request.countingSecond;
+    expect(result.failure).not.toBe('');
+    expect(rows).toEqual(['Emma']);
+  });
 });

@@ -8,8 +8,9 @@ import { Setting } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = 'Got null, 474 pages';
-const GUESSES = ['400: bad request', 'Got Emma, 474 pages', RIGHT] as const;
+const GUESSES = ['400: bad request', 'Got Emma, 474 pages', 'Got null, 474 pages'] as const;
+/** What the method answered to the misspelled body. */
+const RIGHT = recording.exchanges.find(({ name }) => name === 'misspelled')!.answer;
 type Guess = (typeof GUESSES)[number];
 
 /** What is different about each recorded body. */

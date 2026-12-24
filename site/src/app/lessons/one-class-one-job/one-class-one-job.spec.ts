@@ -94,4 +94,9 @@ describe('One class, one job', () => {
     expect(lesson.buildIt()).toContain(recording.together.answer);
     expect(lesson.solutionCode()).toEqual([recording.guestList, recording.solution]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    expect(recording.greeter).not.toContain('@');
+    expect(recording.split.answer).toBe(recording.together.answer);
+  });
 });

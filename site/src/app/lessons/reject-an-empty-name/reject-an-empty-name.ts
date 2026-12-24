@@ -8,8 +8,9 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '“Welcome, !”';
-const GUESSES = ['400: bad request', '500: server error', RIGHT] as const;
+const GUESSES = ['400: bad request', '500: server error', '“Welcome, !”'] as const;
+/** What came back for the empty name with @NotBlank alone. */
+const RIGHT = `“${recording.exchanges.find(({ valid, name }) => !valid && name === 'empty')!.answer}”`;
 type Guess = (typeof GUESSES)[number];
 
 type Version = 'unchecked' | 'checked';

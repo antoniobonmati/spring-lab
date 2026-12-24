@@ -89,4 +89,9 @@ describe('What does the API show?', () => {
       recording.solutionController,
     ]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const { body } = recording.runs.find(({ version }) => version === 'after')!;
+    expect(JSON.parse(body).lentTo).toBe(recording.borrower);
+  });
 });

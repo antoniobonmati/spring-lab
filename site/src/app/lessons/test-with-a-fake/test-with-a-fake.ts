@@ -9,8 +9,11 @@ import { TestRun } from '../../lesson/test-run';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '0';
-const GUESSES = ['1', RIGHT, 'No number: a mock cannot run'] as const;
+const GUESSES = ['1', '0', 'No number: a mock cannot run'] as const;
+/** What the mock answered to count() in the test that adds Emma, then counts. */
+const RIGHT = recording.runs
+  .find(({ test }) => test === 'counts')!
+  .calls.find(({ asked }) => asked === 'count()')!.answered;
 type Guess = (typeof GUESSES)[number];
 
 type Version = 'counts' | 'asks' | 'told';

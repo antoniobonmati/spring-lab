@@ -8,8 +8,7 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '200, with nothing';
-const GUESSES = [RIGHT, '404: not found', '500: server error'] as const;
+const GUESSES = ['200, with nothing', '404: not found', '500: server error'] as const;
 type Guess = (typeof GUESSES)[number];
 
 type Version = 'null' | 'optional' | 'thrown';
@@ -44,6 +43,12 @@ const PATHS = [
   { value: MISSING, label: MISSING },
 ];
 
+/** The status of the missing book in the first version, and the guess it makes right. */
+const STATUS = recording.exchanges.find(
+  ({ version, path }) => version === 'null' && path === MISSING,
+)!.status;
+const RIGHT = GUESSES.find((guess) => guess.startsWith(`${STATUS}`));
+
 @Component({
   selector: 'app-it-is-not-there',
   imports: [BuildIt, CodeBehind, CodeSample, DeepDive, Experiment, Setting],
@@ -57,6 +62,7 @@ export class ItIsNotThere {
 
   protected readonly guesses = GUESSES;
   protected readonly right = RIGHT;
+  protected readonly status = STATUS;
   protected readonly springBoot = recording.springBoot;
   protected readonly versions = VERSIONS;
   protected readonly paths = PATHS;

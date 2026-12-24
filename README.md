@@ -4,7 +4,8 @@ A free, public website that teaches Spring Boot 4.2 in depth: you guess what Spr
 replay what a real Spring application did. It is the sibling of Angular Lab. You need basic Java:
 classes, interfaces, collections and records.
 
-There are three levels, each with nine topics and its own final project:
+There are three levels, each with nine topics and its own final project. The three final projects
+are not written yet.
 
 | Level          | For somebody who                        | Lessons |
 | -------------- | --------------------------------------- | ------- |

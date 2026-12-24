@@ -8,8 +8,7 @@ import { Setting } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '400: bad request';
-const GUESSES = ['Book number 0', '404: nothing there', RIGHT] as const;
+const GUESSES = ['Book number 0', '404: nothing there', '400: bad request'] as const;
 type Guess = (typeof GUESSES)[number];
 
 const keyOf = ({ path }: (typeof recording.exchanges)[number]) => path;
@@ -19,6 +18,8 @@ const REASONS: Record<number, string> = { 200: 'OK', 400: 'Bad Request', 404: 'N
 
 /** The path the question is about. */
 const ASKED = recording.exchanges[0];
+/** The guess that the recorded status makes right. */
+const RIGHT = GUESSES.find((guess) => guess.startsWith(`${ASKED.status}:`));
 
 @Component({
   selector: 'app-a-value-from-the-path',
@@ -33,6 +34,7 @@ export class AValueFromThePath {
 
   protected readonly guesses = GUESSES;
   protected readonly right = RIGHT;
+  protected readonly status = ASKED.status;
   protected readonly springBoot = recording.springBoot;
   protected readonly options = recording.exchanges.map((exchange) => ({
     value: keyOf(exchange),

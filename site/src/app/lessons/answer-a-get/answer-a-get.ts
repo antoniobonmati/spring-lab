@@ -8,8 +8,7 @@ import { Setting } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '405: not that way';
-const GUESSES = ['200: Hello!', '404: nothing there', RIGHT] as const;
+const GUESSES = ['200: Hello!', '404: nothing there', '405: not that way'] as const;
 type Guess = (typeof GUESSES)[number];
 
 const keyOf = ({ method, path }: (typeof recording.exchanges)[number]) => `${method} ${path}`;
@@ -23,6 +22,8 @@ const REASONS: Record<number, string> = {
 
 /** The request the question is about. */
 const ASKED = recording.exchanges.find(({ method }) => method === 'POST')!;
+/** The guess that the recorded status makes right. */
+const RIGHT = GUESSES.find((guess) => guess.startsWith(`${ASKED.status}:`));
 
 @Component({
   selector: 'app-answer-a-get',
@@ -37,6 +38,7 @@ export class AnswerAGet {
 
   protected readonly guesses = GUESSES;
   protected readonly right = RIGHT;
+  protected readonly status = ASKED.status;
   protected readonly springBoot = recording.springBoot;
   protected readonly options = recording.exchanges.map((exchange) => ({
     value: keyOf(exchange),

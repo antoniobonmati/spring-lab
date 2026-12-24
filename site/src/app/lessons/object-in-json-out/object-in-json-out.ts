@@ -8,8 +8,9 @@ import { Setting } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '4';
-const GUESSES = ['2', '3', RIGHT] as const;
+const GUESSES = ['2', '3', '4'] as const;
+/** The fields of the JSON that the first version received. */
+const RIGHT = String(Object.keys(JSON.parse(recording.isLong.received)).length);
 type Guess = (typeof GUESSES)[number];
 
 const METHODS = [

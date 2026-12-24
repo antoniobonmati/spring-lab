@@ -58,6 +58,8 @@ class TryAgainCarefullyTest {
                 Recording.source(springlab.tryagaincarefully.buildit.SupplierController.class));
         recording.put("bookOrders",
                 Recording.source(springlab.tryagaincarefully.buildit.BookOrders.class));
+        recording.put("supplierClient",
+                Recording.source(springlab.tryagaincarefully.buildit.Supplier.class));
         recording.put("properties", "supplier.url=http://localhost:8080");
         Recording.save("try-again-carefully", recording);
     }

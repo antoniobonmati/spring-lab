@@ -4,6 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.jose.jwk.source.CachingJWKSetSource;
+import com.nimbusds.jose.jwk.source.JWKSetBasedJWKSource;
+import com.nimbusds.jose.proc.JWSVerificationKeySelector;
+import com.nimbusds.jose.proc.SecurityContext;
+import com.nimbusds.jwt.proc.ConfigurableJWTProcessor;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -13,8 +18,10 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.JwkSetUriJwtDecoderBuilderCustomizer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -59,6 +66,22 @@ class InDepthTest {
     }
 
     @Test
+    void theDecoderKeepsTheKeysForFiveMinutesByDefault() throws Exception {
+        var processor = new AtomicReference<ConfigurableJWTProcessor<SecurityContext>>();
+        JwkSetUriJwtDecoderBuilderCustomizer watch =
+                builder -> builder.jwtProcessorCustomizer(processor::set);
+        try (var signIn = new SignIn()) {
+            new SpringApplicationBuilder(App.class)
+                    .initializers(context -> context.getBeanFactory().registerSingleton("watch", watch))
+                    .run(WhatATokenProvesTest.with(JWKS + signIn.keysAddress()))
+                    .close();
+        }
+        var keys = ((JWSVerificationKeySelector<?>) processor.get().getJWSKeySelector()).getJWKSource();
+        var kept = (CachingJWKSetSource<?>) ((JWKSetBasedJWKSource<?>) keys).getJWKSetSource();
+        assertThat(kept.getTimeToLive()).isEqualTo(Duration.ofMinutes(5).toMillis());
+    }
+
+    @Test
     void scopesBecomeAuthoritiesAndRolesDoNotUnlessAskedFor() throws Exception {
         try (var signIn = new SignIn()) {
             String token = SignIn.token(
@@ -67,6 +90,14 @@ class InDepthTest {
                 assertThat(get(app, "/authorities", token).body().split(" "))
                         .contains("SCOPE_orders.read")
                         .noneMatch(authority -> authority.contains("admin"));
+            }
+            try (var app = start(
+                    JWKS + signIn.keysAddress(),
+                    "--spring.security.oauth2.resourceserver.jwt.authorities-claim-name=roles")) {
+                // The claim is read now, still with the prefix for scopes.
+                assertThat(get(app, "/authorities", token).body().split(" "))
+                        .contains("SCOPE_admin")
+                        .doesNotContain("SCOPE_orders.read", "ROLE_admin");
             }
             try (var app = start(
                     JWKS + signIn.keysAddress(),

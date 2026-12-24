@@ -100,4 +100,9 @@ describe('Change it, delete it', () => {
     expect(lesson.code()).toEqual([recording.new, recording.book]);
     expect(lesson.solutionCode()).toEqual([recording.solution]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const [put] = recording.runs.find(({ saves }) => saves === 'new')!.steps;
+    expect(put.rows.map(({ title }) => title)).toEqual(['Emma', 'Emma, revised']);
+  });
 });

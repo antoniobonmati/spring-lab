@@ -9,7 +9,10 @@
       A notes application has two users, each with a note. Every request needs a sign-in, which is
       what Spring Boot does by default.
     </p>
-    <p>Ben is signed in. He sends <b>PUT /notes/1</b>, and note 1 is Ana’s.</p>
+    <p>
+      Ben is signed in. He sends <b>PUT /notes/1</b>, and note 1 is Ana’s. The recorded requests
+      carry a CSRF token: a plain curl PUT without one is refused, even for Ana.
+    </p>
     <app-setting
       legend="The method"
       name="variant"
@@ -108,9 +111,9 @@
     </p>
   </ng-container>
   <ng-container done-when>
-    Start with <code>--ana.password=</code> and <code>--ben.password=</code> and passwords of your
-    own. <code>curl -u ana:… localhost:8080/drafts/1</code> answers 200, and the same as
-    <code>ben</code> answers 403.
+    Start with <code>ANA_PASSWORD</code> and <code>BEN_PASSWORD</code> in the environment, each a
+    password of your own. <code>curl -u ana:… localhost:8080/drafts/1</code> answers 200, and the
+    same as <code>ben</code> answers 403.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="recording.buildDraftSecurity" mark="@EnableMethodSecurity" />

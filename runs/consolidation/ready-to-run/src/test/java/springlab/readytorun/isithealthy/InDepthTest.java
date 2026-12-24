@@ -1,11 +1,17 @@
 package springlab.readytorun.isithealthy;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.net.ConnectException;
+import java.net.URI;
+import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** What "In depth" says about what the outside may see. */
@@ -69,6 +75,25 @@ class InDepthTest {
             assertThat(Http.send(app, "local.management.port", HttpRequest.newBuilder(),
                     "/actuator/health").statusCode()).isEqualTo(200);
             assertThat(Http.get(app, "/actuator/health").statusCode()).isEqualTo(404);
+            // Bound to 127.0.0.1, it takes no connection to another address of the machine.
+            assertThatThrownBy(() -> healthOnTheOtherLoopback(app)).isInstanceOf(ConnectException.class);
+        }
+    }
+
+    @Test
+    void thatPortIsNotClosedByItself() throws Exception {
+        try (var app = IsItHealthyTest.start(DATABASE, "--management.server.port=0")) {
+            // server.address keeps the application on 127.0.0.1, and says nothing of this port.
+            assertThat(healthOnTheOtherLoopback(app)).isEqualTo(200);
+        }
+    }
+
+    private static int healthOnTheOtherLoopback(ConfigurableApplicationContext app) throws Exception {
+        var url = URI.create(
+                "http://[::1]:" + app.getEnvironment().getProperty("local.management.port") + "/actuator/health");
+        try (var http = HttpClient.newHttpClient()) {
+            return http.send(HttpRequest.newBuilder(url).build(), HttpResponse.BodyHandlers.discarding())
+                    .statusCode();
         }
     }
 }

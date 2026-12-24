@@ -18,7 +18,7 @@ public class SignIn {
                 .createDelegatingPasswordEncoder();
     }
 
-    // The password comes from outside the code: --app.password=...
+    // The password comes from outside the code: the variable APP_PASSWORD
     @Bean
     UserDetailsService users(
             PasswordEncoder encoder, @Value("${app.password}") String password) {

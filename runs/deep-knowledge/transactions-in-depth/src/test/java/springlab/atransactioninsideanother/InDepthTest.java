@@ -13,6 +13,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.vendor.HibernateJpaDialect;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.NestedTransactionNotSupportedException;
 import org.springframework.transaction.TransactionDefinition;
@@ -116,6 +117,8 @@ class InDepthTest {
             assertThatThrownBy(() -> app.getBean(Orders.class).place("coffee"))
                     .isInstanceOf(NestedTransactionNotSupportedException.class);
 
+            // Spring's class for Hibernate, not a Hibernate dialect.
+            assertThat(manager.getJpaDialect()).isExactlyInstanceOf(HibernateJpaDialect.class);
             manager.setNestedTransactionAllowed(true);
             assertThatThrownBy(() -> app.getBean(Orders.class).place("coffee"))
                     .isInstanceOf(NestedTransactionNotSupportedException.class)

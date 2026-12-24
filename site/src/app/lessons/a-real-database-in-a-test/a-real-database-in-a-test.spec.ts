@@ -122,4 +122,11 @@ describe('A real database in a test', () => {
 
     expect(TestBed.inject(Progress).isDone('a-real-database-in-a-test')).toBe(true);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const { answers, result } = recording.runs.catchingPostgres;
+    expect(answers[2]).toBe('duplicate');
+    expect(answers[3]).toBe('refused');
+    expect(result.failure).toContain('current transaction is aborted');
+  });
 });

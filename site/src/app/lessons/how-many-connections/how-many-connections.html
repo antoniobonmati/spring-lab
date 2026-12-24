@@ -84,14 +84,17 @@
     <h3>Why it is kept</h3>
     <p>
       Spring sets <code>hibernate.connection.handling_mode</code> to
-      <code>DELAYED_ACQUISITION_AND_HOLD</code>: the connection is taken at the first query and kept
-      until the persistence context closes.
+      <code>DELAYED_ACQUISITION_AND_HOLD</code>: the connection is taken when a transaction begins,
+      or at the first query outside one, and kept until the persistence context closes.
     </p>
   </section>
 
   <section>
     <h3>Nothing is taken before it is needed</h3>
-    <p>A request that sends no query holds no connection, however long it waits.</p>
+    <p>
+      A request that begins no transaction and sends no query holds no connection, however long it
+      waits.
+    </p>
   </section>
 
   <section>

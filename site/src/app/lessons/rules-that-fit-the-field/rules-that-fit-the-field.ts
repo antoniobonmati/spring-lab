@@ -8,8 +8,10 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = 0;
-const GUESSES: readonly number[] = [3, 1, RIGHT];
+const GUESSES: readonly number[] = [3, 1, 0];
+/** How many rules the empty body broke, with no @NotBlank or @NotNull. */
+const RIGHT = recording.exchanges.find(({ required, name }) => !required && name === 'nothing')!
+  .broken.length;
 
 type Version = 'optional' | 'required';
 

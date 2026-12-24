@@ -8,8 +8,9 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = 200;
-const GUESSES: readonly number[] = [RIGHT, 201, 204];
+const GUESSES: readonly number[] = [200, 201, 204];
+/** The status of the method that only returns the book. */
+const RIGHT = recording.exchanges.find(({ version }) => version === 'plain')!.status;
 
 type Version = 'plain' | 'status' | 'entity';
 

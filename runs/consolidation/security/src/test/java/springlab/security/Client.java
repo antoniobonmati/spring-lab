@@ -8,8 +8,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
+import org.springframework.web.context.support.StandardServletEnvironment;
 
 /** Starts an application of this topic and calls it as an API client does. */
 public final class Client {
@@ -18,6 +21,17 @@ public final class Client {
 
     public static ConfigurableApplicationContext start(Class<?>... sources) {
         return new SpringApplicationBuilder(sources)
+                .run("--server.address=127.0.0.1", "--server.port=0");
+    }
+
+    /** Starts it with these in its environment, as a shell would give them. */
+    public static ConfigurableApplicationContext startWithVariables(
+            Class<?> source, Map<String, Object> variables) {
+        var environment = new StandardServletEnvironment();
+        environment.getPropertySources().replace("systemEnvironment",
+                new SystemEnvironmentPropertySource("systemEnvironment", variables));
+        return new SpringApplicationBuilder(source)
+                .environment(environment)
                 .run("--server.address=127.0.0.1", "--server.port=0");
     }
 

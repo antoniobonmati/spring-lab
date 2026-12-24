@@ -110,4 +110,11 @@ describe('Where secrets do not go', () => {
     expect(lesson.code()).toEqual([recording.line, recording.settings, recording.controller]);
     expect(lesson.solutionCode()).toEqual([recording.solution, recording.solutionApplication]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const asked = recording.starts.find(
+      ({ line, variable }) => line && variable === 'SHOP_PAYMENTKEY',
+    )!;
+    expect(asked.answer).toBe('Ready to take payments');
+  });
 });

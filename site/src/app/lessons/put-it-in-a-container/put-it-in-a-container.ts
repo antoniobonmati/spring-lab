@@ -21,8 +21,9 @@ const MEMORIES: readonly SettingOption<Memory>[] = [
   { value: '2048', label: '2 GB' },
 ];
 
-const RIGHT = '128 MB';
-const GUESSES = ['512 MB', 'About 400 MB', RIGHT] as const;
+const GUESSES = ['512 MB', 'About 400 MB', '128 MB'] as const;
+/** The heap limit of java -jar in a container of 512 MB. */
+const RIGHT = `${recording.runs.plain.find(({ memoryMb }) => memoryMb === 512)!.heapLimitMb} MB`;
 type Guess = (typeof GUESSES)[number];
 
 const EXPLANATIONS: Record<Line, string> = {
@@ -72,8 +73,8 @@ export class PutItInAContainer {
 
   protected readonly verdict = computed(() =>
     this.answered() === RIGHT
-      ? 'Right: 128 MB.'
-      : `You said “${this.answered()}”. The heap may grow to 128 MB.`,
+      ? `Right: ${RIGHT}.`
+      : `You said “${this.answered()}”. The heap may grow to ${RIGHT}.`,
   );
 
   protected run(): void {

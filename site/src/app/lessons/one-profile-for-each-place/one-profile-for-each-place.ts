@@ -8,8 +8,11 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = 'Corner Books takes real money';
-const GUESSES = [RIGHT, 'null takes real money', 'Corner Books takes test money'] as const;
+const GUESSES = [
+  'Corner Books takes real money',
+  'null takes real money',
+  'Corner Books takes test money',
+] as const;
 type Guess = (typeof GUESSES)[number];
 
 /** The radio of a run with no profile: the recording names it with an empty text. */
@@ -22,6 +25,8 @@ const PROFILES: readonly SettingOption<string>[] = recording.starts.map(({ profi
 
 /** The profile the question is about. */
 const ASKED = 'prod';
+/** What /shop answered with it. */
+const RIGHT = recording.starts.find(({ profile }) => profile === ASKED)!.answer;
 
 /** The profile files of the recorded runs; a profile without one has no entry. */
 const PROFILE_FILES: Record<string, string> = { prod: recording.prod };

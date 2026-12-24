@@ -7,8 +7,9 @@ import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = 'GuestList';
-const GUESSES = ['HelloController', 'Greeter', RIGHT] as const;
+const GUESSES = ['HelloController', 'Greeter', 'GuestList'] as const;
+/** The class whose constructor printed first. */
+const RIGHT = recording.printed[0].replace(' made', '');
 type Guess = (typeof GUESSES)[number];
 
 /** Each class with what its recorded constructor asks for, and when it was made. */

@@ -80,7 +80,9 @@
     <h3>The shop never sees her password</h3>
     <p>
       The browser brings the shop a <code>code</code>. The shop takes it to the sign-in server
-      itself, with its client secret, and gets the tokens back there, out of the browser’s reach.
+      itself, with its client secret, and gets the tokens back there, not through the browser. Only
+      the second way of signing out sends one through it: the ID token, as
+      <code>id_token_hint</code>.
     </p>
   </section>
 
@@ -109,6 +111,11 @@
       The client secret is the shop’s own password: give it in the environment, never in the code.
       Codes and tokens travel in these requests, so in production every address is HTTPS.
     </p>
+    <p>
+      <code>&#123;noop&#125;</code> tells the server that the secret is kept as it is, which is only
+      for your machine. In production, give the server <code>&#123;bcrypt&#125;</code> and the
+      secret’s BCrypt hash instead.
+    </p>
   </section>
 </app-deep-dive>
 
@@ -120,7 +127,8 @@
     </p>
     <p>
       Start both with <code>SHOP_SECRET</code> in the environment, the server with
-      <code>ANA_PASSWORD</code> too, and the server first.
+      <code>ANA_PASSWORD</code> too, and the server first. Without <code>SHOP_SECRET</code>, neither
+      should start.
     </p>
   </ng-container>
   <ng-container done-when>
@@ -146,5 +154,12 @@
     </figure>
     <app-code-sample [code]="recording.account" />
     <app-code-sample [code]="recording.everywhere" />
+    <figure>
+      <figcaption>
+        In both projects. Without it, a missing secret is the text
+        <code>$&#123;SHOP_SECRET&#125;</code>, which anybody can guess
+      </figcaption>
+      <app-code-sample [code]="recording.needsSecret" />
+    </figure>
   </ng-container>
 </app-build-it>

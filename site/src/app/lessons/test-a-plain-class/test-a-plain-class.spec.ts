@@ -90,4 +90,9 @@ describe('Test a plain class', () => {
     expect(lesson.code()).toEqual([recording.inclusive, recording.two]);
     expect(lesson.solutionCode()).toEqual([recording.solution, recording.solutionTest]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const asked = recording.runs.find(({ code, tests }) => code === '>=' && tests === 2)!;
+    expect(asked.results.map(({ failure }) => failure)).toEqual(['', '']);
+  });
 });

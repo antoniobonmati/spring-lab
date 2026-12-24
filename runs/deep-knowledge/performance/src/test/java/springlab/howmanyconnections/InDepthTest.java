@@ -3,12 +3,14 @@ package springlab.howmanyconnections;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.zaxxer.hikari.HikariDataSource;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import springlab.testing.Database;
@@ -27,6 +29,38 @@ class InDepthTest {
 
         @GetMapping("/days")
         int days() {
+            return courier.days("coffee");
+        }
+    }
+
+    @RestController
+    static class TransactionWithNoQuery {
+        private final Courier courier;
+
+        TransactionWithNoQuery(Courier courier) {
+            this.courier = courier;
+        }
+
+        @Transactional
+        @GetMapping("/days")
+        int days() {
+            return courier.days("coffee");
+        }
+    }
+
+    @RestController
+    static class QueryOutsideATransaction {
+        private final EntityManager entities;
+        private final Courier courier;
+
+        QueryOutsideATransaction(EntityManager entities, Courier courier) {
+            this.entities = entities;
+            this.courier = courier;
+        }
+
+        @GetMapping("/days")
+        int days() {
+            entities.createQuery("select count(p) from Product p", Long.class).getSingleResult();
             return courier.days("coffee");
         }
     }
@@ -85,8 +119,18 @@ class InDepthTest {
     }
 
     @Test
-    void aRequestThatSendsNoQueryTakesNoConnection() {
+    void aRequestThatSendsNoQueryAndBeginsNoTransactionTakesNoConnection() {
         assertThat(heldWhileWaiting("/days", OnlyTheCourier.class)).isZero();
+    }
+
+    @Test
+    void aTransactionTakesItsConnectionWhenItBeginsBeforeAnyQuery() {
+        assertThat(heldWhileWaiting("/days", TransactionWithNoQuery.class)).isOne();
+    }
+
+    @Test
+    void aQueryOutsideATransactionTakesAConnectionThatIsKeptTooWithOpenInView() {
+        assertThat(heldWhileWaiting("/days", QueryOutsideATransaction.class)).isOne();
     }
 
     @Test

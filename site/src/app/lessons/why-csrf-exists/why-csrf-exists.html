@@ -137,10 +137,10 @@
     </p>
   </ng-container>
   <ng-container done-when>
-    Start with <code>--spring.security.user.password=</code> and a password of your own, and sign in
-    as <code>user</code> at <code>http://localhost:8080/transfer</code>. Your form answers
-    <code>sent 5 to ben</code>. Then save <code>evil.html</code> from above, open it in the same
-    browser and press its button: you never see <code>sent 50 to mallory</code>.
+    Start with <code>SPRING_SECURITY_USER_PASSWORD</code>, a password of your own, in the
+    environment, and sign in as <code>user</code> at <code>http://localhost:8080/transfer</code>.
+    Your form answers <code>sent 5 to ben</code>. Then save <code>evil.html</code> from above, open
+    it in the same browser and press its button: you never see <code>sent 50 to mallory</code>.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="recording.transferPage" mark="CsrfToken token" />

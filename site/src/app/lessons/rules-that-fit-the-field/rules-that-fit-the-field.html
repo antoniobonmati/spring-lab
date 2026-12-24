@@ -67,9 +67,9 @@
     <div class="answer">
       <h2>
         @if (answered() === right) {
-          Right: none.
+          Right: {{ right || 'none' }}.
         } @else {
-          Not quite: it breaks none.
+          Not quite: it breaks {{ right || 'none' }}.
         }
       </h2>
       <p>

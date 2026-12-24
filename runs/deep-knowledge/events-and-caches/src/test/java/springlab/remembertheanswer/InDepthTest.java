@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.transaction.support.TransactionTemplate;
 import springlab.testing.Database;
 import springlab.testing.JdbcWatch;
 
@@ -75,6 +76,21 @@ class InDepthTest {
             products.note("coffee");
             products.note("coffee");
             assertThat(products.calls()).isOne();
+        }
+    }
+
+    @Test
+    void evictingAtTheCommitLeavesTheOldPriceForTheSameTransactionToo() {
+        try (var app = start(Prices.class, EvictAfterCommit.class)) {
+            var prices = app.getBean(Prices.class);
+            prices.price("coffee");
+
+            app.getBean(TransactionTemplate.class).executeWithoutResult(status -> {
+                prices.change("coffee", 8);
+                assertThat(prices.price("coffee")).isEqualTo(10);
+            });
+
+            assertThat(prices.price("coffee")).isEqualTo(8);
         }
     }
 

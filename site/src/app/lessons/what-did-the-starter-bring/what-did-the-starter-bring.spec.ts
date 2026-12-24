@@ -86,4 +86,8 @@ describe('What did the starter bring?', () => {
     expect(lesson.buildIt()).toContain(recording.book);
     expect(lesson.solutionCode()).toEqual([recording.solution]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    expect(recording.total).toBeGreaterThan(30);
+  });
 });

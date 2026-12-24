@@ -124,7 +124,7 @@
     <p>
       With Spring Data JPA the manager is <code>JpaTransactionManager</code>, which refuses
       <code>NESTED</code> by default. Set <code>nestedTransactionAllowed</code> and it still fails:
-      Hibernate’s dialect offers no savepoints.
+      Spring’s <code>HibernateJpaDialect</code> offers no savepoints.
     </p>
   </section>
 

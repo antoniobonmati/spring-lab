@@ -101,4 +101,8 @@ describe('Save your first row', () => {
       recording.solutionController,
     ]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    expect(recording.runs.find(({ database }) => database === 'memory')!.after).toBe('[]');
+  });
 });

@@ -63,20 +63,36 @@ final class Both implements AutoCloseable {
     private final List<Got> got = new CopyOnWriteArrayList<>();
     private final Browser browser = new Browser();
     private final ConfigurableApplicationContext server;
-    private final ConfigurableApplicationContext shop;
+    final ConfigurableApplicationContext shop;
     final String shopAddress;
     private final int serverPort;
 
     Both(Class<?>... shopClasses) throws IOException {
-        String secret = UUID.randomUUID().toString();
+        this(UUID.randomUUID().toString(), shopClasses);
+    }
+
+    /** With no secret, as when SHOP_SECRET is not in the environment. */
+    Both(String secret, Class<?>... shopClasses) throws IOException {
+        this(secret, List.of(), shopClasses);
+    }
+
+    /** With more settings for the sign-in server, which beat its application.yaml. */
+    Both(String secret, List<String> serverSettings, Class<?>... shopClasses) throws IOException {
         int shopPort = freePort();
         serverPort = freePort();
         shopAddress = "http://127.0.0.1:" + shopPort;
+        var more = new ArrayList<>(serverSettings);
+        more.add("--ANA_PASSWORD=" + password);
         server = start("sign-in server", SERVER_YAML, shopPort, secret, new Class<?>[] {SignInServer.class},
-                "--ANA_PASSWORD=" + password);
+                more.toArray(String[]::new));
         var classes = new ArrayList<Class<?>>(List.of(App.class, AccountController.class));
         Collections.addAll(classes, shopClasses);
-        shop = start("shop", SHOP_YAML, shopPort, secret, classes.toArray(Class<?>[]::new));
+        try {
+            shop = start("shop", SHOP_YAML, shopPort, secret, classes.toArray(Class<?>[]::new));
+        } catch (RuntimeException refused) {
+            server.close();
+            throw refused;
+        }
         got.clear(); // the shop asked the server for its addresses as it started
     }
 
@@ -89,7 +105,7 @@ final class Both implements AutoCloseable {
         Files.writeString(settings, yaml.replace("8080", "" + shopPort).replace("9000", "" + serverPort));
         var args = new ArrayList<>(List.of(more));
         args.add("--spring.config.additional-location=file:" + settings);
-        args.add("--SHOP_SECRET=" + secret);
+        if (secret != null) args.add("--SHOP_SECRET=" + secret);
         args.add("--server.address=127.0.0.1");
         args.add("--server.port=" + (name.equals("shop") ? shopPort : serverPort));
         return new SpringApplicationBuilder(classes)
@@ -133,13 +149,18 @@ final class Both implements AutoCloseable {
         }
     }
 
-    /** Ana signs out of the shop: the page that asks "are you sure", then its button. */
-    void signOut() throws Exception {
+    /**
+     * Ana signs out of the shop: the page that asks "are you sure", then its button. Returns where
+     * her browser was sent on the way.
+     */
+    List<URI> signOut() throws Exception {
         var response = browser.submit(browser.get(shopAddress + "/logout"), "");
+        var sentTo = new ArrayList<URI>();
         while (response.statusCode() == 302) {
             var to = to(response);
+            sentTo.add(to);
             // Back at the shop. Where it sends her from there is not part of signing out.
-            if (to.getPort() != serverPort && !to.getPath().equals("/logout")) return;
+            if (to.getPort() != serverPort && !to.getPath().equals("/logout")) return sentTo;
             response = browser.get(to.toString());
         }
         throw new IllegalStateException("not sent on: " + response.statusCode());

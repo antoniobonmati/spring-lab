@@ -8,8 +8,7 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = 500;
-const GUESSES: readonly number[] = [404, 405, RIGHT];
+const GUESSES: readonly number[] = [404, 405, 500];
 
 type Version = 'none' | 'own' | 'all' | 'base';
 
@@ -35,6 +34,10 @@ const HANDLERS: Record<Version, readonly string[]> = {
 
 /** The request the question is about. */
 const ASKED = 'DELETE /books/1';
+/** Its status with an error class that handles Exception too. */
+const RIGHT = recording.exchanges.find(
+  ({ version, method, path }) => version === 'all' && `${method} ${path}` === ASKED,
+)!.status;
 
 const REQUESTS = recording.exchanges
   .filter(({ version }) => version === 'none')

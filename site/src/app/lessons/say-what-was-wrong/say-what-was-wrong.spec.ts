@@ -96,4 +96,9 @@ describe('Say what was wrong', () => {
     expect(lesson.code()).toEqual([recording.member, recording.handled, recording.setting]);
     expect(lesson.solutionCode()).toEqual([recording.solutionBook, recording.solution]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const { body } = recording.exchanges.find(({ version }) => version === 'plain')!;
+    expect(Object.keys(JSON.parse(body))).toEqual(['timestamp', 'status', 'error', 'path']);
+  });
 });

@@ -91,4 +91,11 @@ describe('Test an endpoint', () => {
     expect(lesson.code()).toEqual([recording.status, recording.works]);
     expect(lesson.solutionCode()).toEqual([recording.solution, recording.solutionTest]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const asked = recording.runs.find(
+      ({ method, checks }) => method === 'works' && checks === 'status',
+    )!;
+    expect(asked.result.failure).toBe('');
+  });
 });

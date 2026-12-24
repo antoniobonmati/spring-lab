@@ -99,4 +99,8 @@ describe('Test who may enter', () => {
 
     expect(TestBed.inject(Progress).isDone('test-who-may-enter')).toBe(true);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    expect(recording.runs.removed[0].result.failure).toBe('');
+  });
 });

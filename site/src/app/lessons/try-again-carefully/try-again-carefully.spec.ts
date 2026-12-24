@@ -120,6 +120,7 @@ describe('Try again, carefully', () => {
       recording.properties,
       recording.buildApp,
       recording.bookOrders,
+      recording.supplierClient,
       recording.supplier,
     ]);
   });

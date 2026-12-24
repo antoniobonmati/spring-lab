@@ -103,6 +103,7 @@ describe('Sign in with somebody else', () => {
       recording.shop,
       recording.account,
       recording.everywhere,
+      recording.needsSecret,
     ]);
   });
 

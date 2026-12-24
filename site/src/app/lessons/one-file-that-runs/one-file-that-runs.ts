@@ -21,8 +21,14 @@ const FROMS: readonly SettingOption<From>[] = [
   { value: 'jar', label: 'one jar: java -jar' },
 ];
 
-const RIGHT = '500: the file cannot be read';
-const GUESSES = ['200, with the same text', RIGHT, 'Nothing: the jar does not start'] as const;
+const GUESSES = [
+  '200, with the same text',
+  '500: the file cannot be read',
+  'Nothing: the jar does not start',
+] as const;
+/** The status of reading the file from the jar, and the guess it makes right. */
+const STATUS = recording.runs.fileFromJar.status;
+const RIGHT = GUESSES.find((guess) => guess.startsWith(`${STATUS}`));
 type Guess = (typeof GUESSES)[number];
 
 const EXPLANATIONS: Record<Reading, Record<From, string>> = {
@@ -68,8 +74,8 @@ export class OneFileThatRuns {
 
   protected readonly verdict = computed(() =>
     this.answered() === RIGHT
-      ? 'Right: 500, the file cannot be read.'
-      : `You said “${this.answered()}”. It answers 500: the file cannot be read.`,
+      ? `Right: ${STATUS}, the file cannot be read.`
+      : `You said “${this.answered()}”. It answers ${STATUS}: the file cannot be read.`,
   );
 
   protected run(): void {

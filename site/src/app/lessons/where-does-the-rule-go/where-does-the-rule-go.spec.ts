@@ -104,4 +104,9 @@ describe('Where does the rule go?', () => {
       recording.solutionService,
     ]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const { steps } = recording.runs.find(({ rule }) => rule === 'controller')!;
+    expect(steps[2].titles).toEqual(['Emma', 'Emma', 'Dune']);
+  });
 });

@@ -109,4 +109,9 @@ describe('Read the startup log', () => {
     expect(lesson.wholeLine()).toBe(recording.wholeLine);
     expect(lesson.solutionCode()).toEqual([recording.solution]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const error = recording.second.find(({ level }) => level === 'ERROR')!;
+    expect(error.message).toContain('Port 8080 was already in use');
+  });
 });

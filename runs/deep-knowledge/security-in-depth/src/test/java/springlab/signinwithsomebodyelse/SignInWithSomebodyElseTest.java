@@ -35,6 +35,11 @@ class SignInWithSomebodyElseTest {
                     .filteredOn(got -> got.from().equals("shop"))
                     .extracting(Got::request)
                     .contains("POST /oauth2/token");
+            // No token comes through the browser while she signs in.
+            assertThat(run.signIn())
+                    .filteredOn(got -> got.from().equals("browser"))
+                    .flatExtracting(Got::sent)
+                    .doesNotContain("access_token", "id_token", "id_token_hint");
         }
         Run kept = runs.get("default");
         assertThat(kept.askedAgain()).isFalse();
@@ -42,6 +47,9 @@ class SignInWithSomebodyElseTest {
         Run everywhere = runs.get("everywhere");
         assertThat(everywhere.askedAgain()).isTrue();
         assertThat(everywhere.signOut()).extracting(Got::request).contains("GET /connect/logout");
+        // The second way does send one through it, to say who is leaving.
+        assertThat(everywhere.signOut()).anyMatch(
+                got -> got.from().equals("browser") && got.sent().contains("id_token_hint"));
 
         Map<String, Object> recording = new LinkedHashMap<>();
         recording.put("springBoot", SpringBootVersion.getVersion());
@@ -53,6 +61,7 @@ class SignInWithSomebodyElseTest {
                 "serverDependency", Pom.dependency("spring-boot-starter-security-oauth2-authorization-server"));
         recording.put("account", Recording.source(AccountController.class));
         recording.put("everywhere", Recording.source(SignOutEverywhere.class));
+        recording.put("needsSecret", Recording.source(NeedsShopSecret.class));
         Recording.save("sign-in-with-somebody-else", recording);
     }
 

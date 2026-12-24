@@ -7,8 +7,11 @@ import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '2';
-const GUESSES = ['1', RIGHT, 'One for each request'] as const;
+const GUESSES = ['1', '2', 'One for each request'] as const;
+/** How many times the program said it made one. */
+const RIGHT = String(
+  recording.after.printed.filter((line) => line === 'A Greeter was made').length,
+);
 type Guess = (typeof GUESSES)[number];
 
 @Component({

@@ -105,4 +105,11 @@ describe('It is not there', () => {
     expect(lesson.code()).toEqual([recording.nothing, recording.setting]);
     expect(lesson.solutionCode()).toEqual([recording.solution]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const asked = recording.exchanges.find(
+      ({ version, path }) => version === 'null' && path === '/books/99',
+    )!;
+    expect(asked.body).toBe('');
+  });
 });

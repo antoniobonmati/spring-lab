@@ -9,8 +9,12 @@ import { Setting, SettingOption } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '500: server error';
-const GUESSES = ['200, with Dune', '404: not found', RIGHT] as const;
+const GUESSES = ['200, with Dune', '404: not found', '500: server error'] as const;
+/** The status of finding the book that has one constructor, and the guess it makes right. */
+const STATUS = recording.runs
+  .find(({ book }) => book === 'one')!
+  .answers.find(({ request }) => request === 'GET /books/1')!.status;
+const RIGHT = GUESSES.find((guess) => guess.startsWith(`${STATUS}:`));
 type Guess = (typeof GUESSES)[number];
 
 type Constructors = 'one' | 'both';
@@ -42,6 +46,7 @@ export class FindItAgain {
 
   protected readonly guesses = GUESSES;
   protected readonly right = RIGHT;
+  protected readonly status = STATUS;
   protected readonly constructors = CONSTRUCTORS;
   protected readonly paths = PATHS;
   protected readonly recording = recording;

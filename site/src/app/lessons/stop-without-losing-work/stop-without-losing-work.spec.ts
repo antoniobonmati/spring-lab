@@ -107,4 +107,8 @@ describe('Stop without losing work', () => {
 
     expect(TestBed.inject(Progress).isDone('stop-without-losing-work')).toBe(true);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    expect(recording.runs.sharedPool.written).toBe(false);
+  });
 });

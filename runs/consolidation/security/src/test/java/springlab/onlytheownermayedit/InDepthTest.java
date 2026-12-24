@@ -70,6 +70,18 @@ class InDepthTest {
         }
     }
 
+    @Test
+    void aPutWithNoCsrfTokenIsRefusedEvenForTheOwner() throws Exception {
+        try (var app = Client.start(ShopApp.class, Users.class, OwnerOnly.class, MethodSecurity.class)) {
+            String[] ana = {"Authorization", Client.basic("ana", Users.PASSWORD)};
+            // Her password is good: she is let through to an address that is not there.
+            assertThat(Client.send(app, "GET", "/nothing", ana).statusCode()).isEqualTo(404);
+
+            assertThat(Client.send(app, "PUT", "/notes/1", ana).statusCode()).isEqualTo(401);
+            assertThat(app.getBean(Notes.class).text(1)).isEqualTo("Call the dentist");
+        }
+    }
+
     private static org.springframework.context.ConfigurableApplicationContext start() {
         return Client.start(ShopApp.class, MethodSecurity.class, Editor.class);
     }

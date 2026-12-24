@@ -8,8 +8,10 @@ import { Setting } from '../../lesson/setting';
 import { Progress } from '../../progress';
 import recording from './recording.json';
 
-const RIGHT = '400: bad request';
-const GUESSES = ['All three books', 'An empty list', RIGHT] as const;
+const GUESSES = ['All three books', 'An empty list', '400: bad request'] as const;
+/** The status of /books with nothing after it, and the guess it makes right. */
+const STATUS = recording.required.find(({ path }) => path === '/books')!.status;
+const RIGHT = GUESSES.find((guess) => guess.startsWith(`${STATUS}:`));
 type Guess = (typeof GUESSES)[number];
 
 const VERSIONS = [
@@ -31,6 +33,7 @@ export class FilterWithTheQuery {
 
   protected readonly guesses = GUESSES;
   protected readonly right = RIGHT;
+  protected readonly status = STATUS;
   protected readonly versions = VERSIONS;
   protected readonly addresses = recording.required.map(({ path }) => ({
     value: path,

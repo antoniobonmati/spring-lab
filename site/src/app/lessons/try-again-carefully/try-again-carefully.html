@@ -139,11 +139,14 @@
       In your own project, make <code>POST /books/1/order</code> call a supplier that loses its
       first two answers.
     </p>
-    <p>Try again, and make sure the supplier records one order.</p>
+    <p>
+      Try again, and make sure the supplier records each order once, however many tries it takes.
+    </p>
   </ng-container>
   <ng-container done-when>
     <code>curl -i -X POST localhost:8080/books/1/order</code> answers 200, and
-    <code>curl localhost:8080/supplier/orders</code> answers 1.
+    <code>curl localhost:8080/supplier/orders</code> answers 1. Order the book again, and it answers
+    2.
   </ng-container>
   <ng-container solution>
     <figure>
@@ -151,7 +154,8 @@
       <app-code-sample [code]="recording.properties" />
     </figure>
     <app-code-sample [code]="recording.buildApp" mark="@EnableResilientMethods" />
-    <app-code-sample [code]="recording.bookOrders" mark='"book-" + id' />
+    <app-code-sample [code]="recording.bookOrders" mark="UUID.randomUUID().toString()" />
+    <app-code-sample [code]="recording.supplierClient" mark='"Idempotency-Key", order' />
     <figure>
       <figcaption>The other side</figcaption>
       <app-code-sample [code]="recording.supplier" />

@@ -80,4 +80,10 @@ describe('Why not just use new?', () => {
     ]);
     expect(lesson.solutionCode()).toEqual([recording.solutionMark, recording.solution]);
   });
+
+  it('gives the answer that the recorded run bears out', () => {
+    const { before, after } = recording.asked;
+    expect(after.helloController).toBe(before.helloController);
+    expect(after.byeController).toBe(before.byeController);
+  });
 });

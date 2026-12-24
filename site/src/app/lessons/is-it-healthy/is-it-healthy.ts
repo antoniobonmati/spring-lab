@@ -21,8 +21,14 @@ const DATABASES: readonly SettingOption<Database>[] = [
   { value: 'stopped', label: 'stopped' },
 ];
 
-const RIGHT = '200 UP';
-const GUESSES = [RIGHT, '503: the database is down', '404: you must switch it on first'] as const;
+const GUESSES = [
+  '200 UP',
+  '503: the database is down',
+  '404: you must switch it on first',
+] as const;
+/** What readiness answered by default, with the database stopped. */
+const ASKED = recording.runs.usual.stopped.find(({ path }) => path.endsWith('/readiness'))!;
+const RIGHT = `${ASKED.status} ${ASKED.health}`;
 type Guess = (typeof GUESSES)[number];
 
 const EXPLANATIONS: Record<Checks, Record<Database, string>> = {
@@ -71,8 +77,8 @@ export class IsItHealthy {
 
   protected readonly verdict = computed(() =>
     this.answered() === RIGHT
-      ? 'Right: 200 UP, by default.'
-      : `You said “${this.answered()}”. By default it answers 200 UP.`,
+      ? `Right: ${RIGHT}, by default.`
+      : `You said “${this.answered()}”. By default it answers ${RIGHT}.`,
   );
 
   protected run(): void {
