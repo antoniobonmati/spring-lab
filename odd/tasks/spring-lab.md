@@ -27,9 +27,10 @@ Branches: `feat/first-lesson` → `feat/three-levels` → one per level · Deliv
 - [x] T8 (S12) One Maven module for each topic; the guide lesson's "Now build it" solution. Route: parent inline. Commit: `refactor: give each topic its own Maven module`.
 - [x] T5 (S10, S11, S13) Shared site parts: "Now build it", progress, tests that read the registry, a test port that can be chosen. Route: gentle-ai-worker (context backstop). Commit: `feat: keep progress and end lessons with a task to build`.
 - [x] T12 (S13) One set of shared lesson pieces, after the first topic of each level. Route: gentle-ai-worker (context backstop); fixes by the parent. Commit: `refactor: build every lesson from one set of pieces`.
-- [ ] T9 Write First steps. Own agent: `odd/tasks/first-steps.md`.
-- [ ] T10 Write Consolidation. Own agent: `odd/tasks/consolidation.md`.
-- [ ] T11 Write Deep knowledge. Own agent: `odd/tasks/deep-knowledge.md`.
+- [x] T9 Write First steps (33 lessons). Own agent: `odd/tasks/first-steps.md`.
+- [x] T10 Write Consolidation (35 lessons). Own agent: `odd/tasks/consolidation.md`.
+- [x] T11 Write Deep knowledge (37 lessons). Own agent: `odd/tasks/deep-knowledge.md`.
+- [ ] T13 The three final projects (F10, C10, D10): proposed in the level files, not built. Waits for the owner.
 - [ ] T7 Deploy. Needs the owner's hosting account and explicit permission to publish.
 
 ## Log
@@ -49,3 +50,4 @@ Branches: `feat/first-lesson` → `feat/three-levels` → one per level · Deliv
 - L13: Second round merged: F2, F3, C2, C3, D2, D3. 36 of 105 lessons are written. On the merged branch: all JUnit tests pass and no recording changes, lint clean, 343 unit tests, 122 Playwright tests. The whole `./mvnw test` takes about a minute. Test helpers were being copied between topics, so each level may have one `testing` module.
 - L14: Third round merged: F4-F6, C4, C5, D4, D5. 64 of 105 lessons are written. On the merged branch: 343 JUnit tests and no recording changes, lint clean, 564 unit tests, 176 Playwright tests. `./mvnw test` takes about two minutes. Two agents running Testcontainers at once made Docker refuse a connection once; the rerun passed.
 - L15: Fourth round merged for First steps (F7-F9) and Consolidation (C6, C7). 81 of 105 lessons are on this branch; First steps has all 33, and its final project is proposed (F10) and waits for the owner. On the merged branch: 416 JUnit tests and no recording changes, lint clean, 676 unit tests, 210 Playwright tests. D6 and part of D7 are still in the Deep knowledge worktree after a rate limit. D8 and D9 move to their own worktree, `../spring-lab-production`, branch `feat/production`, test port 4704.
+- L16: All 105 lessons are written and merged. On the merged branch: 557 JUnit tests in about five minutes with no recording changes, lint clean, 882 unit tests, 256 Playwright tests, 105 prerendered lesson pages, 4.6 MB. An earlier run failed in `ThreadsThatCostLittleTest` because the Mac slept past a 30-second connection limit; use `caffeinate -i ./mvnw test` when it may sleep. Not checked: screen readers, Safari, Firefox, real phones.
