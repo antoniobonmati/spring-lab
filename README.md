@@ -159,3 +159,7 @@ odd/tasks/spring-lab.md    the specification
    can see with their own eyes, and a `solution`, hidden until asked for. The solution's Java comes
    from `recording.json` too, and a test in `runs/` proves that it does what `done-when` says.
    `how-many-objects` and its `BuildItTest` are the example.
+
+## Licence
+
+[MIT](LICENSE): use, change and share it, and keep the copyright notice.
